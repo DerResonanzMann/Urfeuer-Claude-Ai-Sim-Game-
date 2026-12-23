@@ -79,3 +79,4 @@ body.walk #vil,body.walk #res{display:none}
 @media(max-width:700px){#fen.blatt{place-items:end stretch;padding-top:0}#fen.blatt .fb{width:100%;height:min(47vh,420px)}#fen.blatt header{padding:4px 4px 2px 14px}#fen.blatt h2{font-size:15px}#fen.blatt main{padding:0 14px 16px}}
 @media(max-height:480px){#fen.blatt .fb{width:min(400px,60vw);grid-template-columns:1fr}}
 #fps{z-index:1!important}body.walk #fps{bottom:auto;top:calc(var(--t) + 92px)}@media(max-width:480px){#vil b{display:none}}
+body:has(#spd:not([hidden]),#tray:not([hidden]),#plc:not([hidden])) #fps{bottom:calc(var(--b) + 122px)}body.walk #fps{bottom:auto}
