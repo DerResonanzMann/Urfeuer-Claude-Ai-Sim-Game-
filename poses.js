@@ -27,6 +27,8 @@ export function humanPose(p, t, ph) {
     case 'pet': { const s = S(t * 3); arm(-1, 1.25 + s * .15, .1, .35 + s * .1); arm(1, .3, .1, .4); b(1, .1); b(2, .05, .15); break }
     case 'hose': { const s = S(t * 14) * .012; b(0, .06); b(1, .1 + s, -.15); two(1.05 + s, .55, .1, 0, .12); leg(1, .5, .45, .12); leg(-1, -.35, .15, .12); out.off = -.07; break }
     case 'chainsaw': { const s = S(t * 40) * .012; b(0, .16); b(1, .32 + s, -.12); two(.72 + s, .7, .12, 0, .34); leg(1, .5, .6, .14); leg(-1, -.25, .4, .14); out.off = -.13; b(2, .15); break }
+    case 'schaufel': { const T = 1.7, u = (q % T) / T, r = u < .35 ? ss(0, .35, u) : u < .65 ? 1 - ss(.35, .65, u) * 1.6 : -.6 * (1 - ss(.65, 1, u)), v = ss(.35, .65, u) * (1 - ss(.8, 1, u)); two(mix(1.0, .55, r) + v * .55, mix(.75, .35, r) + v * .35, mix(.5, 1.0, r) - v * .9, v * .75, mix(.42, .75, r) - v * .3); b(0, mix(.2, .34, r)); leg(1, .5, .6, .1); leg(-1, -.12, .4, .1); b(2, .2, v * .4); out.off = mix(-.08, -.16, r); out.k = 22; break }
+    case 'fahrer': { const s = S(t * .9 + i) * .22; leg(1, 1.45, 1.35, .12, .1); leg(-1, 1.45, 1.35, .12, .1); out.off = -.62; b(1, .06 + br); b(2, -.04, S(t * .5 + i) * .4); arm(1, 1.0 + s, -.05, .75); arm(-1, 1.0 - s, -.05, .75); break }
     case 'drill': { const s = S(t * 46) * .02; b(0, .12); b(1, .25 + s); two(.8 + s, .75, .55 + s, 0, .3); leg(1, .4, .45, .16); leg(-1, -.2, .3, .16); out.off = -.08 + s * .4; b(2, .2); break }
     case 'handsup': arm(1, 2.75, .35, .7); arm(-1, 2.75, .35, .7); b(2, .15); break;
     case 'walk': { gait(.54, .95, .045, .44, .035); const s = S(ph); P[33] += fpush(-s) ; P[42] += fpush(s); break }

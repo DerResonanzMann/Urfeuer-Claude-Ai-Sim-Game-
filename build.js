@@ -8,7 +8,8 @@ const NAMES = { holz: 'einen Stamm', stein: 'einen Stein', quader: 'einen Quader
 const BRING = { balken: 'Balken', ziegel: 'Ziegel', glas: 'Glas', holz: 'Holz', stein: 'Steine', leder: 'Leder', kohle: 'Kohle', bretter: 'Bretter', quader: 'Quader', eisen: 'Eisen' };
 export const PHASES = ['Fundament', 'Rohbau', 'Dach', 'Ausbau'];
 export const partsOf = b => { const M = BD[b.k].m; return PARTS[M[b.m % Math.max(1, M.length)]] };
-export const phaseOf = b => { const P = partsOf(b); if (!P) return b.prog < .5 ? 'Boden' : 'Zaun'; let i = 0; for (const q of P.ph) if (b.prog >= q - 1e-6 && q < 1) i++; return PHASES[Math.min(3, i)] };
+export const allesDa = b => { for (const k in b.cost) if ((b.got[k] || 0) < b.cost[k]) return false; return true };
+export const phaseOf = b => { if (!b.done && b.prog === 0 && !allesDa(b)) return 'Material sammeln'; const P = partsOf(b); if (!P) return b.prog < .5 ? 'Boden' : 'Zaun'; let i = 0; for (const q of P.ph) if (b.prog >= q - 1e-6 && q < 1) i++; return PHASES[Math.min(3, i)] };
 
 export function extendBuild(Sim) {
   Object.assign(Sim.prototype, {
@@ -31,8 +32,8 @@ export function extendBuild(Sim) {
       if (Math.abs(u) / hw > Math.abs(w) / hd) { u = Math.sign(u || 1) * hw; w = clamp(w, -hd, hd) } else { w = Math.sign(w || 1) * hd; u = clamp(u, -hw, hw) }
       return { ...this.local(b, u, w), f: this.local(b, c[0], c[1]) };
     },
-    construct(p, v) {
-      const nw = !((v.free || 0) >= 1), pr = b => (b.prio || 0) + (nw && BD[b.k].beds && !b.over ? 4.5 : 0), L = v.b.filter(b => !b.done).sort((a, b) => pr(b) - pr(a) || a.workers - b.workers);
+    construct(p, v, nur) {
+      const nw = !((v.free || 0) >= 1), hat = b => { let g = 0, c = 0; for (const k in b.cost) { c += b.cost[k]; g += Math.min(b.cost[k], b.got[k] || 0) } return g / Math.max(1, c) }, pr = b => (b.prio || 0) + (nw && BD[b.k].beds && !b.over ? 4.5 : 0) + (b.prog > 0 ? 2.5 : hat(b) * 2), L = nur ? [nur] : v.b.filter(b => !b.done && b.k !== 'mast' && this.darfBauen(p, v, b)).sort((a, b) => pr(b) - pr(a) || a.workers - b.workers);
       for (const b of L) {
         const D = BD[b.k], N = b.seq.length, ct = b.clear.map(i => this.w.trees[i]).find(t => t.st === 0 && !t.res);
         if (ct) { if (this.reach(v, ct)) { this.chop(p, v, ct, null, 0); p.why = `Macht Platz für: ${D.n}`; return true } ct.st = 4; this.emit('tree', { t: ct }) }
@@ -42,6 +43,8 @@ export function extendBuild(Sim) {
           for (let i = 0; i < 3; i++) { const q = this.local(b, (D.w / 2 + .4) * [-1, 1, 0][i], i === 2 ? D.d / 2 + .5 : this.rnd(-1, 1)); this.go(p, q.x, q.z, 0, .5); this.act(p, 'hoe', 3, { tool: 'hoe', face: b, every: 1, on2: () => this.emit('dig', { x: q.x, z: q.z }), free: () => { p.digs = 0 } }) }
           this.do(p, () => { b.dug = 1; p.digs = 0 }); p.why = `Ebnet den Boden für: ${D.n}`; return true;
         }
+        // Erst wenn wirklich alles Material an der Baustelle liegt, wird gebaut
+        if (!this.allesDa(b)) { if (this.liefern(p, v, b)) return true; continue }
         const i = this.unit(b), r = b.seq[i];
         if (this.teile && !p.me) { const t = this.teilBau(p, v, b); if (t === 1) return true; if (t === 2) continue }
         // Material liegt bereit: genau dieses Teil verbauen
@@ -63,10 +66,10 @@ export function extendBuild(Sim) {
       }
       if (L.length) {
         const m = {}; for (const b of L) for (const k in b.cost) if ((b.got[k] || 0) < b.cost[k] && v.store[k] < 1) m[k] = 1;
-        if (m.holz && this.j_holz(p, v)) { p.why = 'Baustelle braucht Holz, fällt einen Baum'; return true } if (m.stein && this.j_stein(p, v)) { p.why = 'Baustelle braucht Steine'; return true }
+        const fuer = nur && BD[nur.k].beds ? 'Das eigene Haus' : 'Baustelle'; if (m.holz && this.j_holz(p, v)) { p.why = fuer + ' braucht Holz, fällt einen Baum'; return true } if (m.stein && this.j_stein(p, v)) { p.why = fuer + ' braucht Steine'; return true }
         if (this.vorstufe(p, v, m)) return true; if (m.leder && this.j_jagen(p, v) || m.bretter && this.j_saeger(p, v) || m.quader && this.j_metz(p, v) || m.eisen && this.j_schmelzer(p, v)) return true;
       }
-      return !!(this.railWork(p, v) || this.roadWork(p, v));
+      if (nur) return false; return !!(this.railWork(p, v) || this.roadWork(p, v));
     },
     // ---------- Bauplatz: bevorzugt an einem bestehenden Weg, Tür zum Weg. Ohne Anbindung kein Bauplatz.
     site(v, k) {
@@ -90,12 +93,12 @@ export function extendBuild(Sim) {
     // ---------- Bewohner gestalten ihr Dorf, jedes Dorf hat eine eigene Vorliebe
     taste(v) { return ['blumen', 'baeume', 'stein', 'fahnen'][(v.id * 7 + this.seed) % 4] },
     beautify(p, v) {
-      if (v.age < 1 || v.crisis || this.t < (v.decT || 0) || p.mood < 50) return false; const n = this.of(v).length; if (v.b.some(b => !b.done && !BD[b.k].deco && b.prog === 0) && this.r() < .8) return false; const D = v.b.filter(b => BD[b.k].deco), pl = v.planted || 0; if (D.some(b => !b.done) || D.length + pl > n * .9 + 2) return false; const T = this.taste(v), c = k => D.filter(b => b.k === k).length;
+      if (v.age < 1 || v.crisis || this.t < (v.decT || 0) || p.mood < 50) return false; const n = this.of(v).length; if (v.b.some(b => !b.done && !BD[b.k].deco && b.prog === 0) && this.r() < .8) return false; const D = v.b.filter(b => BD[b.k].deco), pl = v.planted || 0; if (D.some(b => !b.done) || D.length + pl > (n * 1.15 + 3) * this.R('deko')) return false; const T = this.taste(v), c = k => D.filter(b => b.k === k).length;
       if (T === 'baeume' ? this.r() < .55 : this.r() < .2) { const s = this.roadSide(v, 2.4, .8); if (s) { v.decT = this.t + DAY * .12; this.go(p, s.x + .8, s.z, 0, .4); this.act(p, 'hoe', 4, { tool: 'hoe', face: s, every: 1, on2: () => this.emit('dig', s), end: () => { const t = this.w.mkTree(s.x, s.z, this.pick(['maple', 'birch', 'oak']), .75, .3); t.keep = 1; v.planted = (v.planted || 0) + 1; this.emit('newtree', { t }); p.mood = Math.min(100, p.mood + 6); this.note(p, 'Hat einen Baum im Dorf gepflanzt') } }); p.why = 'Pflanzt einen Baum am Weg'; return true } }
-      const W = { blumenkuebel: 1, beet: .8, hecke: .6, parkbank: .8, fahne: .3, blumenbogen: .2 }; if (T === 'blumen') { W.blumenkuebel = 2.4; W.beet = 2.4; W.blumenbogen = .7 } if (T === 'stein') { W.springbrunnen = .9; W.hecke = 1.2; W.parkbank = 1.4 } if (T === 'fahnen') W.fahne = 2;
+      const W = { blumenkuebel: 1.3, beet: .8, hecke: .6, parkbank: .8, fahne: .3, blumenbogen: .2, baumkuebel: 1, rundbeet: .6, ampelpfosten: .7, wegweiser: .8, vogelbad: .35 }; if (c('wegweiser') > n / 14) W.wegweiser = 0; if (c('vogelbad') > n / 16) W.vogelbad = 0; if (T === 'blumen') { W.blumenkuebel = 2.4; W.beet = 2.4; W.blumenbogen = .7 } if (T === 'stein') { W.springbrunnen = .9; W.hecke = 1.2; W.parkbank = 1.4 } if (T === 'fahnen') W.fahne = 2;
       if (v.age >= 2 && !c('springbrunnen')) W.springbrunnen = 1.1; if (v.age >= 3 && !c('pavillon')) W.pavillon = .8; if (c('springbrunnen')) W.springbrunnen = 0; if (c('fahne') > n / 8) W.fahne = 0;
       const L = Object.entries(W).filter(([k, w]) => w > 0 && BD[k].age <= v.age && Object.entries(BD[k].cost).every(([r, m]) => v.store[r] >= m + 6)); if (!L.length) return false; let x = this.r() * L.reduce((s, e) => s + e[1], 0), k = L[0][0]; for (const [q, w] of L) if ((x -= w) < 0) { k = q; break }
-      const big = BD[k].w > 3, s = big ? this.plaza(v, k) : this.roadSide(v, BD[k].d / 2 + 1.25, 0, k); if (!s) { v.decT = this.t + DAY * .05; return false } v.decT = this.t + DAY * (big ? .5 : .16);
+      const big = BD[k].w > 3, s = big ? this.plaza(v, k) : this.roadSide(v, BD[k].d / 2 + 1.25, 0, k); if (!s) { v.decT = this.t + DAY * .05; return false } v.decT = this.t + DAY * (big ? .5 : .16) / Math.max(.5, this.R('deko'));
       if (!big && this.make(p, v, k, s)) return true; const b = this.place(v, k, s.x, s.z, s.rot); b.by = p.id; this.note(p, `Verschönert ${v.name}: ${BD[k].n}`); this.act(p, 'point', 1.6, { face: b }); p.why = `Hat eine Idee: ${BD[k].n} fürs Dorf`; this.do(p, () => this.construct(p, v)); return true;
     },
     plaza(v, k) { let best = null, bs = 1e9; for (let i = 0; i < 60; i++) { const a = this.rnd(TAU), q = this.rnd(5, 24), x = v.x + Math.cos(a) * q, z = v.z + Math.sin(a) * q, rot = Math.atan2(v.x - x, v.z - z); if (q < bs && this.fits(x, z, k, rot, 1)) { bs = q; best = { x, z, rot } } } return best },
