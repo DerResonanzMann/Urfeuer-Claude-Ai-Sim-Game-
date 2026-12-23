@@ -38,7 +38,7 @@ export function extendLeitungen(Sim) {
     anschliessen(v) { if (v.age >= 5) for (let i = 0; i < 60; i++) { const s = this.mastPlatz(v); if (!s) break; const m = this.place(v, 'mast', s.x, s.z, s.rot, true); m.prog = 1 } if (v.age >= 4) { const L = v.roads.filter(r => r.t === 'str' && !r.trade && r.n >= r.pts.length); L.forEach((r, i) => { if (v.age >= 5 || i % 2 === 0) { r.wl = r.pts.length; this.hydrant(v, r) } }); v.wlD = 1 } if (v.age >= 5) this.netz(v) },
     addVillage(x, z, n, age) { const v = addVillage.call(this, x, z, n, age); if (v) this.anschliessen(v); return v },
     villageTick(v, dt) {
-      vt.call(this, v, dt); if (v.dead || v.age < 5) return; if ((v.nzT = (v.nzT || 0) - dt) < 0) { v.nzT = 5; if (!v.alt5 && !v.b.some(b => b.k === 'mast')) { v.alt5 = 1; if (this.alt) this.anschliessen(v) } this.netz(v) } if (this.hour > this.sun.set || this.hour < this.sun.rise) for (const b of v.b) if (b.k === 'laterne' && b.lit && !b.am) b.lit = 0
+      vt.call(this, v, dt); if (v.dead || v.age < 5) return; if ((v.nzT = (v.nzT || 0) - dt) < 0) { v.nzT = 5; if (!v.alt5 && !v.b.some(b => b.k === 'mast')) { v.alt5 = 1; if (this.alt) this.anschliessen(v) } this.netz(v) } if (this.hour > this.sun.set || this.hour < this.sun.rise) for (const b of v.b) if (b.k === 'laterne' && b.lit && b.m && !b.am) b.lit = 0
     }
   });
 }

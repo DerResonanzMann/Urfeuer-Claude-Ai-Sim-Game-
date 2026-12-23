@@ -5,7 +5,7 @@ const BC = [[132, 163, 84], [92, 133, 66], [62, 108, 72], [160, 178, 92], [158, 
 export class WorldMap {
   constructor(cv, o) {
     this.cv = cv; this.o = o; this.g = cv.getContext('2d'); this.z = 1; this.x = this.y = 0; this.pt = new Map(); this.sel = 0;
-    cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId) } catch (_) { } this.pt.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); if (this.pt.size === 1) this.mv = 0; this.pin = null });
+    cv.addEventListener('pointerdown', e => { if (e.isPrimary) this.pt.clear(); try { cv.setPointerCapture(e.pointerId) } catch (_) { } this.pt.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); if (this.pt.size === 1) this.mv = 0; this.pin = null });
     cv.addEventListener('pointermove', e => { const p = this.pt.get(e.pointerId); if (!p) return; const dx = e.offsetX - p.x, dy = e.offsetY - p.y; p.x = e.offsetX; p.y = e.offsetY; if (this.pt.size === 1) { this.mv += Math.hypot(dx, dy); if (this.mv > 6) { this.x -= dx / this.k; this.y -= dy / this.k } } else { this.mv = 99; const [a, b] = [...this.pt.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; if (this.pin) this.zoom(d / this.pin, mx, my); this.pin = d } this.draw() });
     const up = e => { if (!this.pt.delete(e.pointerId)) return; this.pin = null; if (e.type === 'pointerup' && this.mv < 7) this.tap(e.offsetX, e.offsetY) }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('wheel', e => { e.preventDefault(); this.zoom(Math.exp(-clamp(e.deltaY, -120, 120) * .002), e.offsetX, e.offsetY); this.draw() }, { passive: false });
   }

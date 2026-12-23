@@ -12,7 +12,7 @@ export function extendTerra(Sim) {
     // Bewohner tragen Hügel im Ort ab und füllen Mulden auf
     levelWork(p, v) {
       if (v.age < 1 || this.t < (v.lvT || 0)) return false; const W = this.w, T = this.townR(v) + 5; let b = null, bd = .4; for (let i = 0; i < 26; i++) { const a = this.rnd(TAU), q = Math.sqrt(this.r()) * T, x = v.x + Math.cos(a) * q, z = v.z + Math.sin(a) * q; if (!W.walk(x, z) || W.soil[W.idx(x, z)] || W.h(x, z) < .6) continue; const e = Math.abs(W.h(x, z) - this.townH(v, x, z)); if (e > bd) { bd = e; b = { x, z } } } if (!b) { v.lvT = this.t + 45; return false }
-      const up = W.h(b.x, b.z) < this.townH(v, b.x, b.z); this.go(p, b.x, b.z, 0, .6); for (let i = 0; i < 3; i++) this.act(p, up ? 'hoe' : 'pick', 3, { tool: up ? 'hoe' : 'pick', every: 1, on2: () => this.emit('dig', b), end: () => { W.grade(b.x, b.z, v.age >= 5 ? 9 : 6, (x, z) => this.townH(v, x, z), v.age >= 5 ? .75 : .5); this.emit('lvl', { x: b.x, z: b.z, R: 12 }); this.learn(p, 'bauen', .003) } }); p.why = up ? 'Füllt eine Mulde mit Erde auf' : 'Trägt einen Hügel ab, damit gebaut werden kann'; return true;
+      const up = W.h(b.x, b.z) < this.townH(v, b.x, b.z); this.go(p, b.x, b.z, 0, .6); for (let i = 0; i < 3; i++) this.act(p, up ? 'hoe' : 'pick', 3, { tool: up ? 'hoe' : 'pick', every: 1, on2: () => this.emit('dig', b), end: () => { W.grade(b.x, b.z, this.ka(v) >= 5 ? 9 : 6, (x, z) => this.townH(v, x, z), this.ka(v) >= 5 ? .75 : .5); this.emit('lvl', { x: b.x, z: b.z, R: 12 }); this.learn(p, 'bauen', .003) } }); p.why = up ? 'Füllt eine Mulde mit Erde auf' : 'Trägt einen Hügel ab, damit gebaut werden kann'; return true;
     },
     // ---------- Kanal
     planCanal(v) {

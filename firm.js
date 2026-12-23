@@ -7,11 +7,11 @@ export const LIM = n => ({ forst: 3 + n / 30 | 0, bruch: 3 + n / 30 | 0, agrar: 
 export function extendFirm(Sim) {
   const demand = Sim.prototype.demand; Object.assign(Sim.prototype, {
     demand(v) {
-      const D = demand.call(this, v), S = v.store, n = v.ad || 0, H = k => this.has(v, k); D.wirt = H('gasthaus') ? .4 : 0; for (const j of ['forst', 'bruch', 'agrar', 'versorg', 'laden', 'buero', 'polizist', 'feuerw']) D[j] = 0; if (v.age < 5) return D; const food = S.essen + S.fleisch, days = v.foodDays, few = clamp(1.4 - days / 5, 0, 1.4);
+      const D = demand.call(this, v), S = v.store, n = v.ad || 0, H = k => this.has(v, k); D.wirt = H('gasthaus') ? .4 : 0; for (const j of ['forst', 'bruch', 'agrar', 'versorg', 'laden', 'buero', 'polizist', 'feuerw']) D[j] = 0; if (this.ka(v) < 5) return D; const food = S.essen + S.fleisch, days = v.foodDays, few = clamp(1.4 - days / 5, 0, 1.4);
       if (H('forsthof')) { D.forst = .25 + D.holz * 1.2; D.holz = 0 } if (H('steinwerk')) { D.bruch = .25 + Math.max(D.stein, D.kohle) * 1.2; D.stein = D.kohle = 0 } if (H('agrarhof')) { D.agrar = .3 + (this.season < 3 ? D.farm + few * .7 : 0); D.farm = 0 } if (H('wasserwerk')) { D.versorg = .25 + D.wasser; D.wasser = 0 } if (H('supermarkt')) D.laden = .45 + few; if (H('rathaus')) D.buero = .5; if (H('polizei')) D.polizist = .8; if (H('feuerwehr')) D.feuerw = .8; if (H('agrarhof') || H('supermarkt')) if (days > .7) { D.sammeln = D.jagen = D.fischen = 0 } else D.jagen *= .3; return D;
     },
     firmTick(v, d, n) {
-      if (v.age < 5) return; const S = v.store; if (this.has(v, 'wasserwerk') && v.strom) this.add(v, 'wasser', d * n * 2.6); if (this.has(v, 'supermarkt')) { v.lief = (v.lief || 0) + d; if (v.lief > .3) { v.lief = 0; if (S.essen + S.fleisch < n * 5 && S.geld >= 6) { const k = Math.min(4, S.geld / 6 | 0); S.geld -= k * 6; this.add(v, 'essen', k * 13) } } }
+      if (this.ka(v) < 5) return; const S = v.store; if (this.has(v, 'wasserwerk') && v.strom) this.add(v, 'wasser', d * n * 2.6); if (this.has(v, 'supermarkt')) { v.lief = (v.lief || 0) + d; if (v.lief > .3) { v.lief = 0; if (S.essen + S.fleisch < n * 5 && S.geld >= 6) { const k = Math.min(4, S.geld / 6 | 0); S.geld -= k * 6; this.add(v, 'essen', k * 13) } } }
       for (const k in FIRM) for (const b of v.b) { if (b.k !== k || !b.done) continue; const C = v.cars.filter(c => c.fw === b.id); if (C.length < 1 + (n > 70) + (n > 160)) { const q = this.carSpot(v, b, 60); if (q) v.cars.push({ id: this.uid++, fw: b.id, ty: FIRM[k].ty, x: q.x, z: q.z, r: q.r, c: v.cars.length % 7, by: 0, t: this.t }) } for (const c of C) if (!c.by && dist(c, b) > 60 && this.t - c.t > 40) { const q = this.carSpot(v, b, 60); if (q) { c.x = q.x; c.z = q.z; c.r = q.r; if (c.load) { this.add(v, c.lk, c.load); c.load = 0 } } c.t = this.t } }
       for (const c of v.cars) if (c.fw && !this.byId.get(c.fw)) c.dead = 1; v.cars = v.cars.filter(c => !c.dead);
     },
@@ -43,6 +43,6 @@ export function extendFirm(Sim) {
     j_versorg(p, v) { return this.desk(p, v, 'wasserwerk', 'Prüft im Wasserwerk die Pumpen', () => { this.add(v, 'wasser', 14); this.learn(p, 'versorg', .02) }) },
     j_laden(p, v) { return this.desk(p, v, 'supermarkt', this.pick(['Sitzt an der Kasse', 'Räumt die Regale ein', 'Backt Brötchen im Laden auf']), () => { this.add(v, 'geld', 2); this.learn(p, 'laden', .015) }, 20) },
     j_buero(p, v) { return this.desk(p, v, 'rathaus', this.pick(['Arbeitet im Büro am Rechner', 'Sitzt in einer Besprechung', 'Bearbeitet Anträge']), () => { this.add(v, 'geld', 2); v.wissen += .8; this.learn(p, 'buero', .015) }, 24) },
-    j_wirt(p, v) { return this.desk(p, v, 'gasthaus', v.age >= 5 ? 'Macht Kaffee im Café' : 'Schenkt im Gasthaus aus', () => { this.add(v, 'geld', 1); this.learn(p, 'wirt', .015) }, 18) }
+    j_wirt(p, v) { return this.desk(p, v, 'gasthaus', this.ka(v) >= 5 ? 'Macht Kaffee im Café' : 'Schenkt im Gasthaus aus', () => { this.add(v, 'geld', 1); this.learn(p, 'wirt', .015) }, 18) }
   });
 }

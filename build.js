@@ -35,7 +35,7 @@ export function extendBuild(Sim) {
     construct(p, v, nur) {
       const nw = !((v.free || 0) >= 1), hat = b => { let g = 0, c = 0; for (const k in b.cost) { c += b.cost[k]; g += Math.min(b.cost[k], b.got[k] || 0) } return g / Math.max(1, c) }, pr = b => (b.prio || 0) + (nw && BD[b.k].beds && !b.over ? 4.5 : 0) + (b.prog > 0 ? 2.5 : hat(b) * 2), L = nur ? [nur] : v.b.filter(b => !b.done && b.k !== 'mast' && this.darfBauen(p, v, b)).sort((a, b) => pr(b) - pr(a) || a.workers - b.workers);
       for (const b of L) {
-        const D = BD[b.k], N = b.seq.length, ct = b.clear.map(i => this.w.trees[i]).find(t => t.st === 0 && !t.res);
+        const D = BD[b.k], N = b.seq.length, ct = b.clear.map(i => this.w.trees[i]).find(t => { if (t.st === 0 && t.res && this.byId.get(t.res)?.rsv !== t) t.res = 0; return t.st === 0 && !t.res });
         if (ct) { if (this.reach(v, ct)) { this.chop(p, v, ct, null, 0); p.why = `Macht Platz für: ${D.n}`; return true } ct.st = 4; this.emit('tree', { t: ct }) }
         if (b.clear.some(i => this.w.trees[i].st < 3)) continue;
         if (!b.dug && D.w > 3 && !b.over && b.prog === 0) {

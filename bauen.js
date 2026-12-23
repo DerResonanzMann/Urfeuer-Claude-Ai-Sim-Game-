@@ -17,7 +17,7 @@ export function extendBauen(Sim) {
     hausFuer(v) {
       const S = v.b.filter(b => !b.done && privat(b) && !b.over); if (!S.length) return; const nimm = new Set(S.map(b => b.fuer).filter(Boolean)); let G = null; for (const b of S) if (!b.fuer) { G = G || this.haushalte(v, this.of(v)).filter(g => !g.some(p => p.home && BD[this.byId.get(p.home)?.k]?.age > 0) && !g.some(p => nimm.has(p.id)) && g.some(p => p.age >= 16)).sort((a, b) => b.length - a.length); const g = G.shift(); if (!g) break; b.fuer = g[0].id; b.fuT = this.t; if (g.wg) b.wg = g.map(p => p.id); nimm.add(g[0].id) }
     },
-    darfBauen(p, v, b) { const L = this.bauherren(v, b); return !L || L.includes(p) || !L.some(q => q.age >= 15 && !q.army && q.state === 'live') || this.t - (b.fuT || (b.fuT = this.t)) > DAY * 3.5 },
+    darfBauen(p, v, b) { const L = this.bauherren(v, b); return !L || L.includes(p) || !L.some(q => q.age >= 15 && !q.army && q.state === 'live') || this.t - (b.fuT || (b.fuT = this.t)) > DAY * (L.some(q => q.age >= 15 && !q.army && q.job !== 'soldat' && !(q.ill > 0)) ? 1.2 : 0) },
     eigenBau(p, v) { for (const b of v.b) if (!b.done && privat(b)) { const L = this.bauherren(v, b); if (L && L.includes(p)) return b } return null },
     // Alles, was an der Baustelle noch fehlt, möglichst in einer Fuhre: mit der Schubkarre gleich mehrere Sorten
     liefern(p, v, b) {
@@ -32,7 +32,7 @@ export function extendBauen(Sim) {
     finish(b, v, p) { const L = !b.over && this.bauherren(v, b); finish.call(this, b, v, p); b.inc = null; if (L && b.done) { for (const q of L) q.home = b.id; b.fam = L[0].fam; const n = L[0]; if (L.length > 1) this.chron(v, `Familie ${n.fam} zieht in ihr neues Haus: ${BD[b.k].n}.`, 'haus', b) } },
     // Wer ein eigenes Haus baut, arbeitet daran, sobald das Nötigste erledigt ist
     think(p) {
-      if (!(p.cool > 0) && !p.me && !p.army && p.state === 'live' && p.age >= 15 && !p.inside && !p.carry && !p.cart && !p.car && !this.night && p.hunger < 65 && p.thirst < 65 && p.rest > 22 && !p.fix && p.job !== 'soldat' && p.cr !== this.t) { const v = this.V(p); if (v && !v.crisis && !v.dead && v.b.some(b => !b.done && b.fuer !== undefined || !b.done && b.over)) { const b = this.eigenBau(p, v); if (b && this.r() < .85) { p.cr = this.t; if (this.construct(p, v, b)) { if (!p.why.includes('eigene')) p.why = p.why.replace(BD[b.k].n, `das eigene ${BD[b.k].n === 'Hütte' || BD[b.k].n === 'Villa' ? 'Zuhause' : BD[b.k].n === 'Zelt' ? 'Zelt' : 'Haus'}`); return true } } } }
+      if (!(p.cool > 0) && !p.me && !p.army && p.state === 'live' && p.age >= 15 && !p.inside && !p.carry && !p.cart && !p.car && !this.night && p.hunger < 65 && p.thirst < 65 && p.rest > 22 && !p.fix && p.job !== 'soldat' && p.cr !== this.t) { const v = this.V(p); if (v && !(v.crisis && v.foodDays < .7) && !v.dead && v.b.some(b => !b.done && b.fuer !== undefined || !b.done && b.over)) { const b = this.eigenBau(p, v); if (b && this.r() < .85) { p.cr = this.t; if (this.construct(p, v, b)) { if (!p.why.includes('eigene')) p.why = p.why.replace(BD[b.k].n, `das eigene ${BD[b.k].n === 'Hütte' || BD[b.k].n === 'Villa' ? 'Zuhause' : BD[b.k].n === 'Zelt' ? 'Zelt' : 'Haus'}`); return true } } } }
       return think.call(this, p)
     }
   });
