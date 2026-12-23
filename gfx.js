@@ -9,7 +9,7 @@ const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 export const G = {}, META = {};
 const loadImg = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = u });
 export async function loadAssets(prog = () => { }) {
-  const res = await fetch('./models.json'); if (!res.ok) throw new Error('models ' + res.status); const rd = res.body.getReader(), parts = []; let n = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; prog(Math.min(.85, n / 13.2e6 * .85)) }
+  const res = await fetch('./models.json'); if (!res.ok) throw new Error('models ' + res.status); const rd = res.body.getReader(), parts = []; let n = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; prog(Math.min(.85, n / 16e6 * .85)) }
   const d = JSON.parse(await new Blob(parts).text()); prog(.88);
   for (const k in d) {
     const m = d[k], g = new T.BufferGeometry(), p = new Int16Array(b64(m.p).buffer), q = new Float32Array(m.n * 3); for (let i = 0; i < m.n; i++)for (let j = 0; j < 3; j++)q[i * 3 + j] = p[i * 4 + j] / 32767 * m.s;
