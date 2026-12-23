@@ -1,7 +1,7 @@
 // Spieldaten: Rohstoffe, Gebäude, Berufe, Namen
 export const RES = { holz: 'Holz', stein: 'Stein', kohle: 'Kohle', fleisch: 'Fleisch', essen: 'Essen', wasser: 'Wasser', leder: 'Leder', bretter: 'Bretter', quader: 'Quader', korn: 'Korn', eisen: 'Eisen', energie: 'Energie', geld: 'Geld' };
 export const AGES = ['Lagerfeuerzeit', 'Holzzeit', 'Handwerkszeit', 'Marktzeit', 'Dampfzeit', 'Moderne'];
-export const AGE_NEED = [{ pop: 4, wissen: 24, holz: 14 }, { pop: 10, wissen: 170, holz: 24, stein: 16 }, { pop: 18, wissen: 520, bretter: 24, quader: 24, kohle: 6 }, { pop: 24, wissen: 1150, bretter: 34, quader: 34, eisen: 12 }, { pop: 26, wissen: 2300, quader: 50, eisen: 44 }];
+export const AGE_NEED = [{ pop: 4, wissen: 24, holz: 14 }, { pop: 10, wissen: 110, holz: 24, stein: 16 }, { pop: 13, wissen: 340, bretter: 24, quader: 24, kohle: 6 }, { pop: 17, wissen: 760, bretter: 34, quader: 34, eisen: 12 }, { pop: 21, wissen: 1500, quader: 50, eisen: 44 }];
 // w/d: Grundfläche, beds: Schlafplätze, cap: Lagerplatz
 export const BD = {
   feuer: { n: 'Lagerfeuer', age: 0, m: ['campfire'], w: 1.6, d: 1.6, cost: { holz: 2 } },

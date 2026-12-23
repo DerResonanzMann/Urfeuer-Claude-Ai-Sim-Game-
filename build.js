@@ -47,14 +47,14 @@ export function extendBuild(Sim) {
         if ((b.got[r] || 0) - this.used(b, r, i) > 0 && b.workers < 1 + N / 9) {
           const q = this.spotAt(b); let on = 1; const rel = () => { if (on) { on = 0; b.workers-- } }; b.workers++;
           this.go(p, q.x, q.z, 0, .4, { free: rel, fail: rel });
-          this.act(p, 'hammer', 4.5, { tool: 'hammer', face: q.f, every: .75, free: rel, on2: () => this.emit('hammer', { x: q.x, z: q.z }), tick: d => {
-            let left = d * this.work(p, 'bauen') / (3.1 * N); while (left > 0 && !b.done) { const j = this.unit(b), k = b.seq[j]; if ((b.got[k] || 0) - this.used(b, k, j) <= 0) return; const e = (j + 1) / N, m = Math.min(left, e - b.prog); b.prog += m; left -= m; if (b.prog >= e - 1e-6) { b.prog = e; this.emit('part', { b, r: k }); if (j + 1 >= N) { this.finish(b, v, p); return } } else return }
+          this.act(p, 'hammer', 9, { tool: 'hammer', face: q.f, every: .75, free: rel, on2: () => this.emit('hammer', { x: q.x, z: q.z }), tick: d => {
+            let left = d * this.work(p, 'bauen') / (2.2 * N); while (left > 0 && !b.done) { const j = this.unit(b), k = b.seq[j]; if ((b.got[k] || 0) - this.used(b, k, j) <= 0) return; const e = (j + 1) / N, m = Math.min(left, e - b.prog); b.prog += m; left -= m; if (b.prog >= e - 1e-6) { b.prog = e; this.emit('part', { b, r: k }); if (j + 1 >= N) { this.finish(b, v, p); return } } else return }
           }, end: () => { rel(); this.learn(p, 'bauen', .012) } }); p.why = `Verbaut ${NAMES[r]}: ${D.n}, ${phaseOf(b)}`; return true;
         }
         // Sonst das Material holen, das als Nächstes gebraucht wird
         const have = {}; for (let j = i; j < N; j++) {
           const k = b.seq[j]; if (have[k] === undefined) have[k] = (b.got[k] || 0) - this.used(b, k, i) + (b.inc?.[k] || 0); if (have[k]-- > 0) continue; if (v.store[k] < 1) { if (j > i + 6) break; continue }
-          let miss = 1; for (let q = j + 1; q < N; q++) if (b.seq[q] === k) miss++; const q = this.storeP(v), n = Math.min(this.carryN(p, k), miss, Math.floor(v.store[k])); b.inc = b.inc || {}; b.inc[k] = (b.inc[k] || 0) + n; let held = 1; const rel = () => { if (held) { held = 0; b.inc[k] -= n } };
+          let miss = 1; for (let q = j + 1; q < N; q++) if (b.seq[q] === k) miss++; const q = this.storeP(v), n = Math.min(this.carryN(p, k) + 2, miss, Math.floor(v.store[k])); b.inc = b.inc || {}; b.inc[k] = (b.inc[k] || 0) + n; let held = 1; const rel = () => { if (held) { held = 0; b.inc[k] -= n } };
           this.go(p, q.x, q.z, 0, .5, { free: rel, fail: rel }); this.act(p, 'pickup', .9, { free: rel, end: () => { const m = Math.min(n, Math.floor(v.store[k])); v.store[k] -= m; if (m > 0) p.carry = { k, n: m, site: b.id } } });
           const s = this.local(b, (D.w / 2 + 1.1) * (STONE.includes(k) ? -1 : 1), this.rnd(-1, 1)); this.go(p, s.x, s.z, 0, .5, { free: rel, fail: rel });
           this.act(p, 'drop', .7, { face: b, free: rel, end: () => { rel(); if (p.carry) { b.got[k] = Math.min(b.cost[k], (b.got[k] || 0) + p.carry.n); p.carry = null; this.emit('drop', { x: s.x, z: s.z }) } } }); p.why = `Bringt ${BRING[k]} zur Baustelle: ${D.n}`; return true;
@@ -89,7 +89,7 @@ export function extendBuild(Sim) {
     // ---------- Bewohner gestalten ihr Dorf, jedes Dorf hat eine eigene Vorliebe
     taste(v) { return ['blumen', 'baeume', 'stein', 'fahnen'][(v.id * 7 + this.seed) % 4] },
     beautify(p, v) {
-      if (v.age < 1 || v.crisis || this.t < (v.decT || 0) || p.mood < 50) return false; const n = this.of(v).length, D = v.b.filter(b => BD[b.k].deco), pl = v.planted || 0; if (D.some(b => !b.done) || D.length + pl > n * .9 + 2) return false; const T = this.taste(v), c = k => D.filter(b => b.k === k).length;
+      if (v.age < 1 || v.crisis || this.t < (v.decT || 0) || p.mood < 50) return false; const n = this.of(v).length; if (v.b.some(b => !b.done && !BD[b.k].deco && b.prog === 0) && this.r() < .8) return false; const D = v.b.filter(b => BD[b.k].deco), pl = v.planted || 0; if (D.some(b => !b.done) || D.length + pl > n * .9 + 2) return false; const T = this.taste(v), c = k => D.filter(b => b.k === k).length;
       if (T === 'baeume' ? this.r() < .55 : this.r() < .2) { const s = this.roadSide(v, 2.4, .8); if (s) { v.decT = this.t + DAY * .12; this.go(p, s.x + .8, s.z, 0, .4); this.act(p, 'hoe', 4, { tool: 'hoe', face: s, every: 1, on2: () => this.emit('dig', s), end: () => { const t = this.w.mkTree(s.x, s.z, this.pick(['maple', 'birch', 'oak']), .75, .3); t.keep = 1; v.planted = (v.planted || 0) + 1; this.emit('newtree', { t }); p.mood = Math.min(100, p.mood + 6); this.note(p, 'Hat einen Baum im Dorf gepflanzt') } }); p.why = 'Pflanzt einen Baum am Weg'; return true } }
       const W = { blumenkuebel: 1, beet: .8, hecke: .6, parkbank: .8, fahne: .3, blumenbogen: .2 }; if (T === 'blumen') { W.blumenkuebel = 2.4; W.beet = 2.4; W.blumenbogen = .7 } if (T === 'stein') { W.springbrunnen = .9; W.hecke = 1.2; W.parkbank = 1.4 } if (T === 'fahnen') W.fahne = 2;
       if (v.age >= 2 && !c('springbrunnen')) W.springbrunnen = 1.1; if (v.age >= 3 && !c('pavillon')) W.pavillon = .8; if (c('springbrunnen')) W.springbrunnen = 0; if (c('fahne') > n / 8) W.fahne = 0;
