@@ -18,9 +18,7 @@ const col = h => { const c = new T.Color(h); return [c.r, c.g, c.b] }, cc = new 
 // Jedes Dorf hat seinen eigenen, einheitlichen Baustil: Putz, Dachziegel, Fensterläden (2)
 const STYLE = [['#eadfc6', '#a3553a', '#4f6f6a', '#5f7d72'], ['#e8d2a2', '#6b5a4c', '#7a3f35', '#8a4f3d'], ['#e4e0d4', '#5f7078', '#3f5f8a', '#54749a'], ['#e6c7a4', '#8a4a34', '#5f7a4a', '#6d8a55'], ['#ddd6c4', '#7a6a4a', '#8a6a35', '#9a7a42'], ['#ecd9b8', '#94614a', '#5a4a6a', '#6a5a7a']];
 const LEAF = { oak: [['#ffffff', '#ffffff', '#ffa838', '#a8794a'], .5], maple: [['#f6ffd8', '#ffffff', '#ff9a4a', '#8c5a3a'], .5], birch: [['#f4ffd0', '#ffffff', '#ffe04a', '#a8904a'], .5], fir: [['#ffffff', '#ffffff', '#f6fff0', '#e6f2ee'], 1], pine: [['#ffffff', '#ffffff', '#fbfff0', '#e6f2ea'], 1] };
-// iPhone als App vom Startbildschirm: innerHeight ist dort um die Statusleiste zu klein
-let sat = -1; const satop = () => { if (sat < 0) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top,0px)'; document.body.append(d); sat = d.offsetHeight; d.remove() } return sat };
-globalThis.VH = () => { if (!/iPhone|iPod/.test(navigator.userAgent) || innerWidth > innerHeight) return innerHeight; const g = Math.max(screen.width, screen.height) - innerHeight, t = satop(), k = t > 15 && Math.abs(g - t) < 4; document.documentElement.classList.toggle('kurz', k); return k ? innerHeight + g : innerHeight };
+globalThis.VH = () => innerHeight;
 export class View {
   constructor(cv, mobile) {
     this.mobile = mobile; const r = this.r = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; this.sc = new T.Scene(); this.cam = new T.PerspectiveCamera(42, 1, .3, 1400); this.sc.fog = new T.Fog('#cfe0e8', 120, 420);
