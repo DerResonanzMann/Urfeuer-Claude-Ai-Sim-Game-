@@ -1,0 +1,36 @@
+// Pferde: fangen, versorgen, züchten, handeln. Fuhrwerke für große Ladungen.
+import { dist, clamp, lerp } from './world.js';
+import { BD, RES } from './data.js';
+import { DAY } from './time.js';
+export const WAGON = 40; // Ladung eines Fuhrwerks, zu Fuß sind es etwa 5, mit Handkarren 12
+export function extendHorses(Sim) {
+  Object.assign(Sim.prototype, {
+    herdOf(v) { return this.animals.filter(a => a.own === v.id && a.st !== 'dead') },
+    freeHorse(v) { return this.animals.find(a => a.own === v.id && a.st !== 'dead' && !a.busy && a.care > .22) },
+    stallPlace(v, a) { const s = this.has(v, 'stall'); if (!s) return { x: v.x + 5, z: v.z + 5 }; const L = this.herdOf(v), i = Math.max(0, L.indexOf(a)); return i < 3 ? { ...this.local(s, -2.4 + i * 2.4, .3), r: s.rot } : { ...this.local(s, -3 + (i - 3) * 2, 4.6), r: s.rot + 1 } },
+    j_stall(p, v) {
+      const st = this.has(v, 'stall'), S = v.store; if (!st) return false; const L = this.herdOf(v), cap = 6 * this.count(v, 'stall'), hungry = L.filter(a => !a.busy && a.care < .62).sort((a, b) => a.care - b.care)[0];
+      if (hungry) { const f = S.korn >= 2 ? 'korn' : 'essen'; if (S[f] >= 2 && S.wasser >= 1) { const q = this.storeP(v); this.go(p, q.x, q.z, 0, .5); this.act(p, 'pickup', .9, { end: () => { if (S[f] < 2) { this.abort(p); return } S[f] -= 2; S.wasser = Math.max(0, S.wasser - 1); p.carry = { k: f, n: 2, grain: f === 'korn', site: 1 } } }); const h = this.stallPlace(v, hungry); this.go(p, h.x + 1, h.z + 1, 0, 1); this.act(p, 'gather', 5, { face: hungry, end: () => { p.carry = null; for (const a of L) if (dist(a, hungry) < 8) a.care = Math.min(1, a.care + (a === hungry ? .6 : .25)); this.learn(p, 'stall', .015); p.fun += 10 } }); p.why = 'Füttert und striegelt die Pferde'; return true } }
+      if (L.length < cap && (S.korn + S.essen > this.of(v).length * 4)) { const w = this.nearest(this.animals, v, a => a.k === 'horse' && !a.own && a.st !== 'dead' && !a.lead, 210); if (w && this.reach(v, w)) { this.tame(p, v, w, 0); return true } } return false;
+    },
+    tame(p, v, a, n) {
+      if (a.own || a.st === 'dead') return; if (n > 5) { p.why = 'Das Wildpferd war zu scheu'; this.act(p, 'idle', 2); return } const d = dist(p, a); p.prey = a.id; if (d > 6) { const L = Math.min(d - 4.5, 22), x = p.x + (a.x - p.x) / d * L, z = p.z + (a.z - p.z) / d * L; this.go(p, x, z, d > 30 ? 1.2 : .7, .6); this.do(p, () => this.tame(p, v, a, n + (d > 30 ? .1 : .5))); p.why = 'Nähert sich vorsichtig einem Wildpferd'; return }
+      this.act(p, 'point', 5, { face: a, start: () => { a.st = 'graze'; a.t = 9 } }); this.do(p, () => { if (dist(p, a) < 9 && this.r() < .35 + p.tal.natur * .35 + p.skill.stall * .4) { a.own = v.id; a.lead = p.id; a.care = .6; a.H = { x: v.x, z: v.z }; this.learn(p, 'stall', .05); this.emit('heart', { x: a.x, z: a.z }); const s = this.stallPlace(v, a); this.go(p, s.x, s.z, 0, 1.2, { free: () => { a.lead = 0 }, fail: () => { a.lead = 0 } }); this.do(p, () => { a.lead = 0; this.chron(v, `${p.name} hat ein Wildpferd gezähmt. ${v.name} besitzt jetzt ${this.herdOf(v).length} ${this.herdOf(v).length === 1 ? 'Pferd' : 'Pferde'}.`, 'tier', a) }); p.why = 'Führt ein Wildpferd in den Stall' } else { this.flee(a, p); this.act(p, 'idle', 1.5); this.do(p, () => this.tame(p, v, a, n + 1)); p.why = 'Das Pferd ist ausgerissen, er versucht es noch einmal' } }); p.why = 'Gewöhnt ein Wildpferd an sich';
+    },
+    // Fuhrwerk anspannen und abstellen
+    hitch(p, v, k, n) { const a = this.freeHorse(v); if (!a) return false; a.busy = p.id; p.wagon = { h: a.id, k, n }; return true },
+    unhitch(p) { if (!p.wagon) return; const a = this.animals.find(q => q.id === p.wagon.h); if (a) { a.busy = 0; a.x = p.x; a.z = p.z; a.care = Math.max(0, a.care - .06) } p.wagon = null },
+    // Große Haufen draußen holt ein Fuhrwerk
+    wagonHaul(p, v) {
+      if (!this.freeHorse(v)) return false; const L = this.piles.filter(q => q.n >= 2 && !q.res && dist(q, v) > 22 && dist(q, v) < 150 && v.store[q.k] < this.cap(v) - 8 && this.reach(v, q)); if (!L.length) return false; const f = L.sort((a, b) => b.n - a.n || dist(a, v) - dist(b, v))[0], G = L.filter(q => q.k === f.k && dist(q, f) < 30).slice(0, 5); if (G.reduce((s, q) => s + q.n, 0) < 9) return false; for (const q of G) q.res = p.id; const free = () => { for (const q of G) if (q.res === p.id) q.res = 0 }, s = this.stallPlace(v, this.freeHorse(v)); if (!this.w.walk(s.x, s.z)) { const d = this.door(this.has(v, 'stall'), 1.5); s.x = d.x; s.z = d.z }
+      this.go(p, s.x, s.z, 0, 1.5, { free }); this.act(p, 'gather', 2.5, { free, end: () => { if (!this.hitch(p, v, f.k, 0)) { free(); this.abort(p) } } }); for (const q of G) { this.go(p, q.x, q.z, 1, 1.8, { free }); this.act(p, 'pickup', 2, { free, face: q, end: () => { const m = Math.min(q.n, WAGON - p.wagon.n); q.n -= m; p.wagon.n += m; q.res = 0 } }) } const z = this.storeP(v); this.go(p, z.x, z.z, 1, 1.2, { free }); this.act(p, 'drop', 2.5, { free, end: () => { this.add(v, f.k, p.wagon.n); this.emit('store', { x: p.x, z: p.z }); p.wagon.n = 0; this.learn(p, 'stall', .01) } }); this.go(p, s.x, s.z, 1, 1.5); this.do(p, () => this.unhitch(p)); p.why = `Holt mit dem Fuhrwerk ${RES[f.k]} aus der Umgebung`; return true;
+    },
+    horseTick(v, d) { // d = vergangene Tage
+      const L = this.herdOf(v); if (!L.length) return; for (const a of L) { a.care = Math.max(0, a.care - d * .42); if (a.care <= 0 && !a.busy && this.r() < d * .8) { a.own = 0; a.H = { x: a.x + this.rnd(-40, 40), z: a.z + this.rnd(-40, 40) }; this.chron(v, `Ein vernachlässigtes Pferd ist aus ${v.name} davongelaufen.`, 'tier', a) } } const G = L.filter(a => a.care > .55); if (G.length >= 2 && L.length < 6 * this.count(v, 'stall') && this.has(v, 'stall') && this.r() < d * .05) { const s = this.stallPlace(v, G[0]); this.herd('horse', 1, s); const f = this.animals[this.animals.length - 1]; f.own = v.id; f.care = .8; f.s = .6; f.x = s.x; f.z = s.z; this.chron(v, `Im Stall von ${v.name} ist ein Fohlen geboren.`, 'tier', s) }
+    },
+    ownAnimal(a, dt) { // Pferd im Besitz: steht am Stall, folgt beim Führen, läuft vor dem Wagen
+      const p = this.byId.get(a.lead || a.busy); if (a.s < 1) a.s = Math.min(1, a.s + dt / DAY * .06); if (p && p.state === 'live' && (a.lead || p.wagon || p.mount === a.id)) { const D = a.lead ? 1.8 : 0, d = dist(p, a); if (d > D + .05) { const k = Math.min(1, dt * 6), tx = p.x - Math.sin(p.rot) * D, tz = p.z - Math.cos(p.rot) * D, ox = a.x, oz = a.z; a.x = lerp(a.x, tx, k); a.z = lerp(a.z, tz, k); a.sp = Math.hypot(a.x - ox, a.z - oz) / dt } else a.sp = 0; a.rot = a.lead ? Math.atan2(p.x - a.x, p.z - a.z) : p.rot; a.anim = p.mv && (p.anim === 'walk' || p.anim === 'run') ? (a.lead ? 'walk' : 'run') : 'stand'; return } a.lead = 0; if (a.busy && !(p && (p.wagon || p.mount === a.id))) a.busy = 0;
+      const v = this.villages.find(q => q.id === a.own); if (!v || v.dead) { a.own = 0; return } const s = this.stallPlace(v, a), d = Math.hypot(s.x - a.x, s.z - a.z); if (d > 1) { const L = Math.min(d, 2 * dt); this.turn(a, Math.atan2(s.x - a.x, s.z - a.z), dt * 5); a.x += (s.x - a.x) / d * L; a.z += (s.z - a.z) / d * L; a.sp = 2; a.anim = 'walk' } else { a.sp = 0; if (s.r !== undefined) this.turn(a, s.r, dt * 3); a.anim = (this.t * .13 + a.id) % 3 < 1.4 ? 'graze' : 'stand' }
+    }
+  });
+}

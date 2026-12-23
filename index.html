@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Urfeuer Dorfwelt</title>
+<meta name="claude:search" content="Urfeuer ist eine 3D-Dorf-Simulation im Browser für PC und Handy. Menschen leben selbstständig, fällen Bäume, jagen, bauen Häuser, gründen Familien, wählen einen König, treiben Handel, züchten Pferde, führen Kriege und bauen moderne Städte. Der Spieler schaut zu oder baut mit, zieht Straßen und greift mit Naturkräften ein. Aufbauspiel, Lebenssimulation, Götterspiel, World-Sandbox.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="apple-touch-icon" href="./icon.png"><link rel="icon" href="./icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Urfeuer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+:root{--bg:#10262bd9;--bg2:#1b3a40;--ln:#ffffff1f;--ink:#f7f4ea;--mu:#b4c7c4;--ac:#ffce54;--ok:#8fd16a;--bad:#ff7d63;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:max(10px,env(safe-area-inset-left,0px));--r:max(10px,env(safe-area-inset-right,0px));color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#16323a;color:var(--ink);font:500 15px/1.35 "Baloo 2",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+svg{width:22px;height:22px;display:block;flex:none}[hidden]{display:none!important}
+.box{background:var(--bg);border:1px solid var(--ln);border-radius:14px;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Spielwelt"></canvas>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}#hud>*{pointer-events:auto;position:absolute}
+.ib{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;flex:none}.ib:hover{background:#ffffff14}.ib.on{background:var(--ac);color:#1d2a20}
+#top{left:var(--l);right:var(--r);top:calc(var(--t) + 6px);display:flex;gap:6px;align-items:center;pointer-events:none!important}#top>*{pointer-events:auto;height:44px}
+#vil{display:flex;align-items:center;gap:8px;padding:0 11px 0 6px;text-align:left;flex:0 1 auto}#vil i{width:6px;height:28px;border-radius:3px;flex:none}#vil span{overflow:hidden}#vil b{display:block;font-weight:700;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vil small{display:block;color:var(--mu);font-size:13px;line-height:1.1;white-space:nowrap}
+#res{display:flex;align-items:center;gap:9px;padding:0 10px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;flex:none}#res div{display:flex;align-items:center;gap:3px}#res svg{width:19px;height:19px}.low{color:var(--bad)}
+#time{margin-left:auto;display:flex;align-items:center;gap:7px;padding:0 10px;flex:none;text-align:left}#time span{font-weight:700;font-size:14px;line-height:1.1;white-space:nowrap}#time small{display:block;color:var(--mu);font-weight:500;font-size:13px}#time>svg{color:var(--ac);width:20px;height:20px}
+#resx{left:var(--l);right:var(--r);top:calc(var(--t) + 56px);max-width:430px;padding:10px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px 10px;font-size:14px}#resx div{display:flex;gap:6px;align-items:center}#resx b{margin-left:auto;font-variant-numeric:tabular-nums}#resx svg{width:18px;height:18px}#resx p{grid-column:1/-1;margin:0;color:var(--mu)}
+#dock{left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 8px);display:flex;padding:3px;gap:1px;max-width:calc(100vw - 12px)}#dock .w{height:46px;min-width:48px;padding:0 5px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-weight:600;font-size:12px;line-height:1.15}#dock .w svg{width:21px;height:21px}#dock .w:hover{background:#ffffff14}#dock .w.on{background:var(--ac);color:#1d2a20}#dock hr{width:1px;border:0;background:var(--ln);margin:6px 3px}#dock .sp b{font-size:16px;line-height:21px;font-weight:700}
+#spd{left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 68px);width:min(350px,calc(100vw - 20px));padding:10px 14px;display:flex;gap:12px;align-items:center}#spd b{width:52px;text-align:right;font-size:18px;font-variant-numeric:tabular-nums}#spd input{flex:1;accent-color:var(--ac);height:34px;margin:0;touch-action:none}
+#tray{left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 68px);width:max-content;max-width:min(720px,calc(100vw - 12px));padding:6px}#tray .row{display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}#tray .row+.row{margin-top:5px}#tray .it{flex:none;width:88px;min-height:62px;padding:4px 2px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;text-align:center;line-height:1.08}#tray .it:hover{background:#ffffff14}#tray .it.on{background:var(--ac);color:#1d2a20}#tray .it svg{width:23px;height:23px}#tray .it:disabled{opacity:.38}
+#plc{left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 68px);width:min(400px,calc(100vw - 12px));padding:9px 12px}#plc h2{margin:0;font-size:18px;line-height:1.1}#plc p{margin:3px 0 8px;font-size:14px;color:var(--mu);display:flex;flex-wrap:wrap;gap:3px 10px}#plc p span{display:flex;gap:3px;align-items:center}#plc p svg{width:17px;height:17px}#plc .ac{grid-template-columns:auto auto 1fr;margin:0}
+#hint{left:50%;transform:translateX(-50%);top:calc(var(--t) + 58px);padding:7px 14px;font-weight:600;background:var(--ac);color:#1d2a20;border:0;width:max-content;max-width:calc(100vw - 24px);text-align:center;line-height:1.2}
+#alert{left:50%;transform:translateX(-50%);top:calc(var(--t) + 58px);width:min(420px,calc(100vw - 16px));display:flex;gap:10px;align-items:center;padding:8px 8px 8px 12px;background:#6b2219f2;border-color:#ff9a7a66;font-weight:600;line-height:1.2;z-index:2}#alert span{flex:1}#alert>svg{color:var(--ac);width:26px;height:26px}#alert button{background:var(--ac);color:#1d2a20;border-radius:10px;min-height:40px;padding:0 13px;font-weight:700}#alert.good{background:#23503cf2}
+#news{left:var(--l);top:calc(var(--t) + 58px);display:flex;flex-direction:column;gap:5px;max-width:min(340px,calc(100vw - 20px));pointer-events:none!important}#news button{pointer-events:auto;display:flex;gap:8px;align-items:center;text-align:left;padding:4px 11px 4px 8px;font-size:14px;line-height:1.2;animation:in .3s ease-out;transition:opacity .6s;min-height:32px}#news svg{width:18px;height:18px;color:var(--ac)}@keyframes in{from{transform:translateX(-24px);opacity:0}}
+#pan{right:var(--r);top:calc(var(--t) + 58px);bottom:calc(var(--b) + 68px);width:min(340px,calc(100vw - 20px));display:flex;flex-direction:column;overflow:hidden}#pan header{display:flex;align-items:center;gap:6px;padding:8px 5px 6px 14px;flex:none}#pan header div{flex:1}#pan h2{margin:0;font-size:20px;line-height:1.1;font-weight:700}#pan header small{color:var(--mu);font-size:14px}#grip{display:none}
+#pb{overflow-y:auto;flex:1;padding:0 14px 14px;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}#pb h3{margin:14px 0 5px;font-size:15px;color:var(--ac);font-weight:700}#pb p{margin:0 0 6px}
+.tabs{display:flex;gap:4px;margin:0 0 10px;position:sticky;top:0;background:#15313a;padding:2px 0 5px;z-index:1}.tabs button{flex:1;min-height:38px;border-radius:10px;background:var(--bg2);font-weight:600;font-size:14px}.tabs .on{background:var(--ac);color:#1d2a20}
+.say{background:var(--ink);color:#1a2d2d;border-radius:12px 12px 12px 3px;padding:7px 12px;font-weight:600;font-size:15px;line-height:1.25;margin-bottom:8px}
+.ac{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 2px}.ac button,.chip{background:var(--bg2);border-radius:10px;min-height:42px;padding:4px 10px;display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;text-align:left;line-height:1.15}.ac button:hover,.chip:hover{background:#28525a}.ac .on,.chip.on{background:var(--ac);color:#1d2a20}.ac .bad{background:#6b2219}.ac svg{width:19px;height:19px}.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{min-height:38px}
+.m{display:grid;grid-template-columns:92px 1fr 28px;gap:8px;align-items:center;font-size:14px;margin:3px 0}.m i{height:9px;border-radius:5px;background:#ffffff1c;overflow:hidden}.m i b{display:block;height:100%;border-radius:5px;background:var(--ok)}.m span:last-child{text-align:right;color:var(--mu);font-variant-numeric:tabular-nums}
+.li{display:flex;width:100%;gap:9px;align-items:center;text-align:left;padding:6px 0;border-bottom:1px solid var(--ln);line-height:1.2;font-size:14px;min-height:42px}.li svg{width:18px;height:18px;color:var(--ac)}.li span{flex:1}.li small{color:var(--mu)}
+#tag{transform:translate(-50%,-100%);padding:3px 10px;font-size:14px;font-weight:600;text-align:center;pointer-events:none!important;max-width:220px;line-height:1.15;left:0;top:0}#tag small{display:block;color:var(--mu);font-weight:500;font-size:13px}
+#eye{display:none;right:var(--r);bottom:calc(var(--b) + 10px)}.clean #hud>*{display:none!important}.clean #hud>#eye{display:grid!important;opacity:.6}
+@media(min-width:900px) and (min-height:600px){#tray .row{flex-wrap:wrap}}
+@media(max-width:700px){#news{top:calc(var(--t) + 55px)}#pan{left:6px;right:6px;width:auto;top:auto;height:47dvh;transition:height .2s ease-out;border-radius:18px}#pan[data-h="0"]{height:auto;max-height:176px}#pan[data-h="2"]{height:calc(100dvh - var(--t) - var(--b) - 130px)}#pan header{padding-top:16px;position:relative;touch-action:none;cursor:grab}#grip{display:block;position:absolute;left:50%;top:6px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#ffffff55}}
+@media(max-width:430px){#top{gap:5px}#vil{padding:0 8px 0 5px;gap:6px}#vil b{font-size:14px}#res{padding:0 8px;gap:7px}#time{padding:0 8px;gap:5px}#top .ib{width:40px}}
+@media(max-width:372px){#dock .w{min-width:42px;padding:0 3px}#time small{display:none}}
+</style>
+<div id="hud" hidden>
+  <div id="top"><button id="vil" class="box" aria-label="Dorf öffnen"><i></i><span><b></b><small></small></span></button><button id="res" class="box" aria-label="Alle Vorräte zeigen"></button><button id="time" class="box" aria-label="Zeit und Wetter"><svg></svg><span></span></button><button class="box ib" id="mn" aria-label="Menü"></button></div>
+  <div id="resx" class="box" hidden></div><div id="news"></div><div id="alert" class="box" role="alert" hidden></div>
+  <div id="tag" class="box" hidden></div>
+  <aside id="pan" class="box" data-h="1" hidden><header id="ph"><i id="grip"></i><div><h2></h2><small></small></div><button class="ib" id="px" aria-label="Schließen"></button></header><div id="pb"></div></aside>
+  <div id="tray" class="box" hidden></div><div id="spd" class="box" hidden><button class="ib" id="pz" aria-label="Pause"></button><input id="sl" type="range" min="0" max="9" step="1" aria-label="Spielgeschwindigkeit"><b></b></div><div id="plc" class="box" hidden></div><div id="hint" class="box" hidden></div>
+  <div id="dock" class="box"></div><button id="eye" class="box ib" aria-label="Oberfläche wieder zeigen"></button>
+</div>
+<style>
+#map{position:fixed;inset:0;background:#16323a;z-index:5}#map canvas{position:absolute;inset:0;width:100%;height:100%}
+#mc{position:absolute;right:var(--r);top:calc(var(--t) + 8px)}#mt{position:absolute;left:var(--l);top:calc(var(--t) + 8px);padding:8px 14px;font-weight:700;font-size:17px;pointer-events:none}
+#mi{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 12px);width:min(430px,calc(100vw - 20px));padding:12px 14px}#mi h2{margin:0;font-size:21px;line-height:1.1}#mi p{margin:4px 0 0;color:var(--mu);font-size:14px}#mi .ac{margin-top:10px}
+</style>
+<div id="map" hidden><canvas></canvas><div id="mt" class="box">Weltkarte</div><button id="mc" class="box ib" aria-label="Karte schließen"></button><div id="mi" class="box"></div></div>
+<style>
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--t) + 14px) max(22px,var(--r)) calc(var(--b) + 22px) max(22px,var(--l));background:linear-gradient(0deg,#0b1d21f2 0,#0b1d21a8 38%,#0b1d2100 72%);overflow-y:auto;touch-action:pan-y}
+#menu h1{font-size:clamp(46px,11vh,104px);line-height:.92;margin:auto 0 4px;font-weight:800;letter-spacing:-.02em;text-shadow:0 3px 24px #0007}#menu>p{margin:0 0 16px;font-size:clamp(16px,2.6vh,20px);max-width:34em;text-shadow:0 1px 8px #000a}
+#go{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:1040px}#go button{background:#1b3a40ee;border:1px solid var(--ln);border-radius:16px;padding:12px 15px;text-align:left;min-height:84px;transition:transform .15s,background .15s}#go button:hover{transform:translateY(-3px);background:#28525a}#go b{display:flex;gap:8px;align-items:center;font-size:19px;font-weight:700;line-height:1.15}#go small{color:var(--mu);font-size:14px;line-height:1.25;display:block;margin-top:3px}#go .hot{background:var(--ac);color:#1d2a20}#go .hot small{color:#4b4425}
+#opt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;font-size:14px}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#10262b;font-size:18px;font-weight:600}#load b{font-size:44px;font-weight:800;line-height:1}#load i{display:block;width:min(320px,70vw);height:10px;border-radius:6px;background:#ffffff1c;overflow:hidden}#load i u{display:block;height:100%;width:3%;background:var(--ac);border-radius:6px;transition:width .2s}
+@media(max-width:760px){#go{grid-template-columns:1fr 1fr}}@media(max-height:430px){#go button{min-height:0;padding:9px 12px}#go b{font-size:16px}#go small{font-size:13px}#menu>p{margin-bottom:9px}}
+</style>
+<div id="menu" hidden><h1>Urfeuer</h1><p>Aus einem Lagerfeuer wird ein Dorf. Schau zu, wie die Menschen leben, oder greif selbst ein.</p><div id="go"></div><div id="opt"></div></div>
+<div id="load"><b>Urfeuer</b><span id="lt">Welt wird geladen</span><i><u></u></i></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module" src="./main.js"></script>
+</body></html>

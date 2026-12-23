@@ -1,0 +1,67 @@
+// Spieldaten: Rohstoffe, Gebäude, Berufe, Namen
+export const RES = { holz: 'Holz', stein: 'Stein', kohle: 'Kohle', fleisch: 'Fleisch', essen: 'Essen', wasser: 'Wasser', leder: 'Leder', bretter: 'Bretter', quader: 'Quader', korn: 'Korn', eisen: 'Eisen', energie: 'Energie', geld: 'Geld' };
+export const AGES = ['Lagerfeuerzeit', 'Holzzeit', 'Handwerkszeit', 'Marktzeit', 'Dampfzeit', 'Moderne'];
+export const AGE_NEED = [{ pop: 4, wissen: 24, holz: 14 }, { pop: 10, wissen: 170, holz: 24, stein: 16 }, { pop: 18, wissen: 520, bretter: 24, quader: 24, kohle: 6 }, { pop: 24, wissen: 1150, bretter: 34, quader: 34, eisen: 12 }, { pop: 26, wissen: 2300, quader: 50, eisen: 44 }];
+// w/d: Grundfläche, beds: Schlafplätze, cap: Lagerplatz
+export const BD = {
+  feuer: { n: 'Lagerfeuer', age: 0, m: ['campfire'], w: 1.6, d: 1.6, cost: { holz: 2 } },
+  zelt: { n: 'Zelt', age: 0, m: ['tent_a', 'tent_b', 'tent_c'], w: 3.4, d: 3.4, beds: 3, cost: { holz: 8  } },
+  lager0: { n: 'Offenes Lager', age: 0, m: ['store0'], w: 5.2, d: 3.6, cap: 60, store: 1, cost: { holz: 12  } },
+  huette: { n: 'Blockhütte', age: 1, m: ['hut_a', 'hut_b', 'hut_c'], w: 5, d: 4.4, beds: 4, cost: { holz: 21, stein: 6  } },
+  lager1: { n: 'Lagerhaus', age: 1, m: ['store1'], w: 6.8, d: 5.2, cap: 160, store: 1, cost: { holz: 27, stein: 12  } },
+  brunnen: { n: 'Brunnen', age: 1, m: ['well'], w: 2, d: 2, cost: { holz: 4, stein: 12  } },
+  jagd: { n: 'Jagdhütte', age: 1, m: ['hunter'], w: 5.6, d: 3.8, job: 'jagen', cost: { holz: 15, stein: 3  } },
+  feld: { n: 'Feld', age: 1, m: [], w: 10, d: 7, job: 'farm', cost: { holz: 4 } },
+  haus: { n: 'Fachwerkhaus', age: 2, m: ['house_a', 'house_b', 'house_c'], w: 5.8, d: 5, beds: 5, cost: { bretter: 18, stein: 9, quader: 9  } },
+  schmiede: { n: 'Schmiede', age: 2, m: ['smithy'], w: 5.8, d: 4.8, job: 'schmied', cost: { bretter: 12, stein: 24  } },
+  schneider: { n: 'Schneiderei', age: 2, m: ['tailor'], w: 6.6, d: 4.6, job: 'schneider', cost: { bretter: 18, stein: 9  } },
+  scheune: { n: 'Scheune', age: 2, m: ['barn'], w: 7.8, d: 5.4, cap: 160, cost: { holz: 33, stein: 12  } },
+  halle: { n: 'Ratshalle', age: 2, m: ['hall'], w: 9.2, d: 7.6, cost: { bretter: 30, quader: 27  } },
+  mine: { n: 'Bergwerk', age: 1, m: ['mine'], w: 5, d: 4.2, job: 'kohle', cost: { holz: 21  } },
+  stadthaus: { n: 'Stadthaus', age: 3, m: ['town_a', 'town_b', 'town_c'], w: 6.2, d: 5.2, beds: 7, cost: { bretter: 27, quader: 27  } },
+  markt: { n: 'Marktplatz', age: 3, m: ['market'], w: 7.6, d: 6, job: 'handel', cost: { bretter: 21, leder: 6  } },
+  muehle: { n: 'Windmühle', age: 3, m: ['mill'], w: 5, d: 5, cost: { bretter: 27, quader: 21  } },
+  schule: { n: 'Schule', age: 3, m: ['school'], w: 6.2, d: 5, job: 'lehrer', cost: { bretter: 21, quader: 15  } },
+  burg: { n: 'Burg', age: 3, m: ['keep'], w: 10.8, d: 9, cost: { bretter: 39, quader: 69  } },
+  laterne: { n: 'Laterne', age: 2, m: ['lantern', 'mlamp'], w: .6, d: .6, cost: { holz: 1, stein: 1 } },
+  // Gestaltung: stellen Bewohner aus eigenem Antrieb auf
+  springbrunnen: { n: 'Springbrunnen', deco: 1, age: 2, m: ['fountain'], w: 4, d: 4, cost: { quader: 12, stein: 6 } },
+  pavillon: { n: 'Pavillon', deco: 1, age: 3, m: ['pavilion'], w: 4.6, d: 4.6, cost: { bretter: 12, quader: 6 } },
+  blumenbogen: { n: 'Blumenbogen', deco: 1, age: 1, m: ['arch'], w: 2.6, d: .7, cost: { holz: 3 } },
+  blumenkuebel: { n: 'Blumenkübel', deco: 1, age: 1, m: ['planter'], w: .9, d: .9, cost: { stein: 1 } },
+  hecke: { n: 'Hecke', deco: 1, age: 1, m: ['hedge'], w: 2.2, d: .7, cost: { holz: 1 } },
+  fahne: { n: 'Dorffahne', deco: 1, age: 1, m: ['banner'], w: .8, d: .6, cost: { holz: 2, leder: 1 } },
+  parkbank: { n: 'Parkbank', deco: 1, age: 1, m: ['dec_bench'], w: 1.4, d: .7, cost: { holz: 2 } },
+  beet: { n: 'Blumenbeet', deco: 1, age: 1, m: ['dec_flower'], w: 2, d: .6, cost: { stein: 1 } },
+  raeucher: { n: 'Räucherhaus', age: 1, m: ['smoker'], w: 5.4, d: 3.8, job: 'koch', wp: [1.0, 1.6], cost: { holz: 12, stein: 15  } },
+  saegewerk: { n: 'Sägewerk', age: 1, m: ['sawmill'], w: 8.2, d: 6.6, job: 'saeger', wp: [-1.2, 1.15], cost: { holz: 27, stein: 9  } },
+  steinmetz: { n: 'Steinmetzhütte', age: 2, m: ['mason'], w: 6.6, d: 5.2, job: 'metz', wp: [1.7, 1.75], cost: { holz: 18, stein: 24  } },
+  baeckerei: { n: 'Bäckerei', age: 2, m: ['bakery'], w: 6.8, d: 5, job: 'baecker', wp: [2.95, 1.6], cost: { bretter: 18, stein: 18  } },
+  schmelze: { n: 'Schmelzhütte', age: 3, m: ['smelter'], w: 6.2, d: 5.2, job: 'schmelzer', wp: [-.3, 2.35], cost: { bretter: 12, quader: 27, stein: 15  } },
+  bahnhof: { n: 'Bahnhof', age: 4, m: ['station'], w: 12.4, d: 6.2, cost: { bretter: 36, quader: 39, eisen: 12  } },
+  stall: { n: 'Pferdestall', age: 2, m: ['stable'], w: 8, d: 5.4, job: 'stall', cost: { holz: 27, stein: 9 } },
+  waffenkammer: { n: 'Waffenkammer', age: 2, m: ['armory'], w: 6, d: 5.2, cost: { bretter: 12, stein: 27 } },
+  wohnblock: { n: 'Wohnblock', age: 5, m: ['flats_a', 'flats_b'], w: 9.6, d: 7.6, beds: 14, cost: { quader: 42, bretter: 12, eisen: 14 } },
+  villa: { n: 'Modernes Haus', age: 5, m: ['villa_a', 'villa_b'], w: 8.2, d: 6.2, beds: 8, cost: { quader: 26, bretter: 20, eisen: 6 } },
+  hochhaus: { n: 'Hochhaus', age: 5, m: ['tower'], w: 9.8, d: 9.4, beds: 34, cost: { quader: 84, bretter: 18, eisen: 42 } },
+  supermarkt: { n: 'Supermarkt', age: 5, m: ['market2'], w: 11.6, d: 9.4, cap: 240, cost: { quader: 36, bretter: 12, eisen: 18 } },
+  klinik: { n: 'Klinik', age: 5, m: ['clinic'], w: 11.6, d: 7.8, job: 'arzt', cost: { quader: 48, bretter: 12, eisen: 18 } },
+  rathaus: { n: 'Rathaus', age: 5, m: ['office'], w: 10.6, d: 8, cost: { quader: 54, bretter: 12, eisen: 20 } },
+  kraftwerk: { n: 'Kraftwerk', age: 5, m: ['factory'], w: 13.2, d: 8.6, job: 'technik', cost: { quader: 48, eisen: 30 } },
+  windrad: { n: 'Windrad', age: 5, m: ['turbine'], w: 2.6, d: 2.6, cost: { eisen: 18, stein: 9 } },
+  statue: { n: 'Goldstatue', age: 1, m: ['statue'], w: 2.2, d: 2.2, cost: { stein: 24 } }
+};
+// Beruf: Name, Talent, Tätigkeit
+export const JOBS = {
+  sammeln: ['Sammler', 'natur'], jagen: ['Jäger', 'jagd'], fischen: ['Fischer', 'natur'], holz: ['Holzfäller', 'kraft'], stein: ['Steinbrecher', 'kraft'], kohle: ['Bergmann', 'kraft'],
+  wasser: ['Wasserträger', 'kraft'], bauen: ['Baumeister', 'handwerk'], farm: ['Bauer', 'natur'], schmied: ['Schmied', 'handwerk'], schneider: ['Schneider', 'handwerk'], handel: ['Händler', 'klug'], lehrer: ['Lehrer', 'klug'],
+  saeger: ['Säger', 'handwerk'], metz: ['Steinmetz', 'handwerk'], koch: ['Räucherer', 'natur'], baecker: ['Bäcker', 'handwerk'], schmelzer: ['Schmelzer', 'kraft'], stall: ['Pferdepfleger', 'natur'], technik: ['Techniker', 'klug'], arzt: ['Arzt', 'klug']
+};
+export const JOBF = { sammeln: 'Sammlerin', jagen: 'Jägerin', fischen: 'Fischerin', holz: 'Holzfällerin', stein: 'Steinbrecherin', kohle: 'Bergfrau', wasser: 'Wasserträgerin', bauen: 'Baumeisterin', farm: 'Bäuerin', schmied: 'Schmiedin', schneider: 'Schneiderin', handel: 'Händlerin', lehrer: 'Lehrerin', saeger: 'Sägerin', metz: 'Steinmetzin', koch: 'Räucherin', baecker: 'Bäckerin', schmelzer: 'Schmelzerin', stall: 'Pferdepflegerin', technik: 'Technikerin', arzt: 'Ärztin' };
+export const TAL = { kraft: 'Kraft', natur: 'Naturgespür', jagd: 'Jagdgeschick', handwerk: 'Handwerk', klug: 'Klugheit', charme: 'Ausstrahlung' };
+export const TRAITS = { mut: ['mutig', 'ängstlich'], fleiss: ['fleißig', 'faul'], gier: ['gierig', 'bescheiden'], hilfe: ['hilfsbereit', 'eigensinnig'], froh: ['fröhlich', 'mürrisch'] };
+export const NM = 'Arvid,Bero,Conrad,Darian,Edgar,Falk,Gero,Hanno,Ivo,Jaro,Kuno,Leif,Milan,Nils,Odo,Piet,Quirin,Ragnar,Silas,Tamo,Ulf,Veit,Wim,Yaro,Zeno,Anton,Bruno,Emil,Finn,Gustav,Henrik,Jonas,Karl,Lasse,Magnus,Oskar,Rune,Theo,Valentin,Willem'.split(',');
+export const NF = 'Alva,Berta,Clara,Dora,Edda,Frida,Greta,Hanna,Ida,Jette,Kira,Lina,Mila,Nora,Oda,Pia,Runa,Svea,Tilda,Ulla,Vera,Wilma,Yara,Zoe,Anna,Birte,Elsa,Fenja,Gesa,Hedda,Ilse,Juna,Karla,Lotte,Marta,Nele,Rieke,Stina,Thea,Wanda'.split(',');
+export const FAM = 'Birkner,Moosbach,Steinert,Falkner,Eichholz,Bachmann,Rotwald,Hügel,Lindner,Kiesel,Wolfram,Sommer,Winterfeld,Aschauer,Dornbusch,Feldmann,Grauwind,Hirschau,Laubach,Morgenrot'.split(',');
+export const VN = [['Birken', 'Moos', 'Stein', 'Eichen', 'Hirsch', 'Falken', 'Sonnen', 'Wolfs', 'Linden', 'Apfel', 'Nebel', 'Gold', 'Silber', 'Raben', 'Fuchs'], ['dorf', 'heim', 'bach', 'furt', 'hain', 'tal', 'berg', 'au', 'feld', 'wiek']];
+export const VC = ['#c4473c', '#3f78b8', '#d9a53a', '#5f8f4a', '#8a5aa8', '#d07a3a', '#3f9a94'];
