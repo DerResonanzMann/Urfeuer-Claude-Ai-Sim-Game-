@@ -41,6 +41,6 @@ export function extendCraft(Sim) {
       if ((m.vis || 0) < Math.min(12, n * .3) && p.mkb !== this.day && this.r() < .3 && this.z_markt(p, v)) { p.mkb = this.day; return true } return false
     },
     byP(id) { return this.people.find(p => p.id === id && p.state === 'live') },
-    think(p) { if (p.carry && p.carry.k === 'deko') p.carry = null; if (this.marketVisit(p)) return true; return think.call(this, p) }
+    think(p) { if (p.carry && p.carry.k === 'deko') p.carry = null; if (this.marketVisit(p)) return true; if (p.cool <= 0 || !p.cool) { const v = this.V(p); if (v && !p.me && !p.fix && !p.carry && p.state === 'live' && this.r() < .16 && this.teamster(p, v)) return true } return think.call(this, p) }
   });
 }

@@ -1,0 +1,3 @@
+Fototexturen in den Grafikstufen "Sehr schön" und "Ultra": Poly Haven (polyhaven.com), Lizenz CC0.
+Bezogen über die GitHub-Sammlung zuujis-cc0/polyhaven-textures-*.
+Verwendet: brown_planks_03, bark_willow_02, thatch_roof_angled, medieval_blocks_05, white_plaster_02, grey_plaster_02, rough_linen, rock_boulder_dry, castle_brick_07, farm_soil, fabric_leather_02, forest_leaves_03, brown_mud_dry, coast_sand_01, mud_cracked_dry_03, brown_mud_02, gravel_floor_02, leafy_grass, asphalt_04, rock_face_03.
