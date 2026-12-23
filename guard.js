@@ -7,7 +7,7 @@ export function extendGuard(Sim) {
   Object.assign(Sim.prototype, {
     soldiersOf(v) { return this.of(v).filter(p => p.job === 'soldat') },
     nightWatch(p) { return (p.id + this.day) % 3 === 0 },
-    quota(v, ad) { if (ad < 7) return 0; const q = Math.round(ad * (this.warOn ? .15 : .07) * (v.enemy ? 1.3 : 1) * (v.crisis ? .6 : 1)); return clamp(q, ad > 9 ? 3 : 2, this.has(v, 'kaserne') || v.age < 1 ? 40 : 5) },
+    quota(v, ad) { if (ad < 7) return 0; const q = Math.round(ad * (this.warOn ? .15 : .07) * (v.enemy ? 1.3 : 1) * (v.crisis ? .6 : 1)); return clamp(q, v.enemy ? 2 : ad > 14 ? 2 : 1, this.has(v, 'kaserne') || v.age < 1 ? 40 : 5) },
     // Einberufen und entlassen
     armyTick(v, L, all) {
       if (!all && (v.at1 = (v.at1 || 0) + 1) % 5) return; const A = L.filter(p => p.age >= 16), S = A.filter(p => p.job === 'soldat'), q = this.quota(v, A.length); for (const p of S) if (p.age > 57 && !p.army && !p.fix) { p.job = null; p.jt = 0; p.sk = null; p.vk = null; this.note(p, 'Scheidet aus dem Wachdienst aus') } let n = S.filter(p => p.job).length;

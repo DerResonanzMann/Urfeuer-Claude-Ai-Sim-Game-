@@ -24,6 +24,8 @@ export function extendWohnen(Sim) {
       for (const g of G) { const n = {}; for (const p of g) if (p.home) n[p.home] = (n[p.home] || 0) + 1; for (const [id] of Object.entries(n).sort((a, b) => b[1] - a[1])) { const b = this.byId.get(+id); if (b && F.get(b) > 0 && this.passt(g, b)) { put(g, b); break } } }
       const best = g => { let r = null, bs = -1e9; for (const [b, f] of F) if (f > 0 && this.passt(g, b)) { const s = rank(b) * 2 - Math.max(0, jeWohnung(b) - g.length) * .5; if (s > bs) { bs = s; r = b } } return r };
       for (const g of G) if (!g.b) { let b = best(g); if (!b && g.length > 2) { b = null; let m = -1; for (const [x, f] of F) if (f > 0 && jeWohnung(x) > m) { m = jeWohnung(x); b = x } } if (b) put(g, b); else for (const p of g) p.home = 0 } else if (!g.wg && this.r() < .2) { const b = best(g); if (b && rank(b) > rank(g.b)) { F.set(g.b, F.get(g.b) + 1); put(g, b) } }
+      // Jeder Erwachsene bekommt sein eigenes Haus: Wohngemeinschaften lösen sich auf, sobald etwas frei ist
+      v.wgZ = 0; if (v.age >= 1) for (const g of G) if (g.wg && g.b) for (const p of g.slice(1)) { const b = best([p]); if (b) { p.home = b.id; F.set(b, F.get(b) - 1) } else v.wgZ++ }
       v.hw = G.reduce((s, g) => s + (g.b ? 0 : 1), 0); v.bc = null; this.guests(v, L)
     },
     // Wirksame Betten: bewohnte Häuser zählen so viel wie ihre Bewohner, freie Wohnungen je drei Plätze
