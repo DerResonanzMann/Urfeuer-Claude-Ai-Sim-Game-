@@ -39,6 +39,7 @@ export const BD = {
   baeckerei: { n: 'Bäckerei', age: 2, m: ['bakery'], w: 6.8, d: 5, job: 'baecker', wp: [2.95, 1.6], cost: { bretter: 18, stein: 18  } },
   schmelze: { n: 'Schmelzhütte', age: 3, m: ['smelter'], w: 6.2, d: 5.2, job: 'schmelzer', wp: [-.3, 2.35], cost: { bretter: 12, quader: 27, stein: 15  } },
   bahnhof: { n: 'Bahnhof', age: 4, m: ['station'], w: 12.4, d: 6.2, cost: { bretter: 36, quader: 39, eisen: 12  } },
+  viehhof: { n: 'Viehhof', age: 1, m: ['pasture'], w: 12, d: 9, job: 'vieh', cost: { holz: 24 } },
   stall: { n: 'Pferdestall', age: 2, m: ['stable'], w: 8, d: 5.4, job: 'stall', cost: { holz: 27, stein: 9 } },
   waffenkammer: { n: 'Waffenkammer', age: 2, m: ['armory'], w: 6, d: 5.2, cost: { bretter: 12, stein: 27 } },
   wohnblock: { n: 'Wohnblock', age: 5, m: ['flats_a', 'flats_b'], w: 9.6, d: 7.6, beds: 14, cost: { quader: 42, bretter: 12, eisen: 14 } },
