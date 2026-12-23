@@ -22,7 +22,7 @@ else if(k<6.5){vec3 t=TX(vec2(q.x*.9,q.y*.25),1.);float b=smoothstep(.0,.05,min(
 else if(k<7.5){vec3 t=TX(vec2(p.x+p.y,vWp.y)*.5,9.);c=vec3(.38,.35,.31)*t.r*2.;}
 else if(k<8.5){c=vec3(.5,.5,.48)*(.75+.5*TX(vec2(p.x+p.y,vWp.y)*.3,5.).r);}
 else{float z=step(.5,fract(q.x*2.6));c=mix(vec3(.085),vec3(.7),z*(.75+.25*n1));}
-c*=mix(1.,.6,uWet*.8);rR=mix(rR,.32,uWet*(k<2.5?.8:.45));float up=smoothstep(.4,.8,abs(normalize(cross(dFdx(vWp),dFdy(vWp))).y));float sn=smoothstep(.35,.75,uSnow*up+(n1-.5)*.5-(k<2.5&&abs(q.x)>.35&&abs(q.x)<.75?.28:.08));c=mix(c,vec3(.84,.88,.95),sn*.92);diffuseColor.rgb=c;`.replace('WALKW', WALK.toFixed(2)));
+c*=mix(1.,.6,uWet*.8);rR=mix(rR,.32,uWet*(k<2.5?.8:.45));float up=smoothstep(.4,.8,abs(normalize(cross(dFdx(vWp),dFdy(vWp))).y));float ed=smoothstep(.62,1.05,abs(q.x)+(n1-.5)*.3);float sn=smoothstep(.12,.6,uSnow)*up;sn*=k<1.5?mix(.1+.3*smoothstep(.5,.25,rN.r),.95,ed*ed):k<2.5?mix(.05+.16*smoothstep(.45,.7,n1),.55,ed*ed*ed):k<3.5?.22+.45*smoothstep(.48,.72,n1):k<4.5||k>8.5?.18:.72;c=mix(c,vec3(.84,.88,.95),sn*.92);diffuseColor.rgb=c;`.replace('WALKW', WALK.toFixed(2)));
       R('fragmentShader', '#include <roughnessmap_fragment>', 'float roughnessFactor=rR;'); R('fragmentShader', '#include <normal_fragment_maps>', 'if(k<1.5)normal=bmp(normal,p*.55,(rN.gb-.5)*1.5*(1.-uFar*.8),-vViewPosition);'); R('fragmentShader', '#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.5,.18)*texture2D(uGlow,(vWp.xz+uMap.x)/uMap.y).r*uNight*5.5;')
     }
   }

@@ -19,7 +19,7 @@ export const BD = {
   halle: { n: 'Ratshalle', age: 2, m: ['hall'], w: 9.2, d: 7.6, cost: { bretter: 30, quader: 27  } },
   mine: { n: 'Bergwerk', age: 1, m: ['mine'], w: 5, d: 4.2, job: 'kohle', cost: { holz: 21  } },
   stadthaus: { n: 'Stadthaus', age: 3, m: ['town_a', 'town_b', 'town_c'], w: 6.2, d: 5.2, beds: 7, cost: { bretter: 27, quader: 27  } },
-  markt: { n: 'Marktplatz', age: 3, m: ['market'], w: 7.6, d: 6, job: 'handel', cost: { bretter: 21, leder: 6  } },
+  markt: { n: 'Wochenmarkt', age: 2, m: ['market'], w: 7.6, d: 6, job: 'handel', cost: { bretter: 21, leder: 6  } },
   muehle: { n: 'Windmühle', age: 3, m: ['mill'], w: 5, d: 5, cost: { bretter: 27, quader: 21  } },
   schule: { n: 'Schule', age: 3, m: ['school'], w: 6.2, d: 5, job: 'lehrer', cost: { bretter: 21, quader: 15  } },
   burg: { n: 'Burg', age: 3, m: ['keep'], w: 10.8, d: 9, cost: { bretter: 39, quader: 69  } },
@@ -59,6 +59,7 @@ export const BD = {
   polizei: { n: 'Polizei', age: 5, m: ['police'], w: 10.4, d: 7.2, job: 'polizist', cost: { quader: 30, bretter: 9, eisen: 12 } },
   feuerwehr: { n: 'Feuerwehr', age: 5, m: ['firestation'], w: 11.4, d: 7.6, job: 'feuerw', cost: { quader: 33, bretter: 9, eisen: 14 } },
   haltestelle: { n: 'Bushaltestelle', age: 5, m: ['busstop'], w: 3, d: 1.5, cost: { eisen: 3, quader: 3 } },
+  tankstelle: { n: 'Tankstelle', age: 5, m: ['fuel'], w: 10.4, d: 8.2, cost: { quader: 21, eisen: 14 } },
   flugplatz: { n: 'Flugplatz', age: 5, m: ['airport'], w: 86, d: 24, cost: { quader: 90, eisen: 45, bretter: 15 } },
   statue: { n: 'Goldstatue', age: 1, m: ['statue'], w: 2.2, d: 2.2, cost: { stein: 24 } }
 };
