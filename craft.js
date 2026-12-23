@@ -18,6 +18,7 @@ export function extendCraft(Sim) {
     marketDay(v) { return (this.day + v.id) % 7 === 3 },
     marketOpen(v) { const h = this.hour; return this.marketDay(v) && h > this.sun.rise + .6 && h < 16 },
     marketTick(v, L) {
+      for (const b of v.b) if (b.fr && !b.done && b.prog > .02) { b.fr = 0; if (b.k !== 'markt') this.shut(b) }
       const b = v.b.find(b => b.k === 'markt' && b.done); if (!b) return; const o = this.marketOpen(v) ? 1 : 0; b.vis = o ? L.reduce((n, p) => n + (p.why === 'Kauft auf dem Wochenmarkt ein'), 0) : 0; if (b.open === o) return; const was = b.open; b.open = o; this.block(b, !!o); if (o) { for (const p of L) if (!p.inside && Math.abs(p.x - b.x) < 5 && Math.abs(p.z - b.z) < 5 && !this.w.walk(p.x, p.z)) { this.abort(p); const d = this.door(b, 1.4, this.rnd(-2, 2)); p.x = d.x; p.z = d.z } this.chron(v, `Heute ist Wochenmarkt in ${v.name}.`, 'stern', b); this.emit('done', { b }) } else if (was) { const g = Math.round(L.length * .5); this.add(v, 'geld', g); this.emit('gone', { b }) }
     },
     sell(p, v) { const m = this.has(v, 'markt'); if (m && !this.marketOpen(v)) return false; return sell.call(this, p, v) },
