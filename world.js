@@ -119,7 +119,8 @@ export class World {
   fine(ax, az, bx, bz, limit = 14000) {
     const N = SIZE, nav = this.nav; let s = this.idx(ax, az), e = this.idx(bx, bz);
     if (!nav[e]) { let best = -1, bd = 1e9; const ex = e % N, ey = e / N | 0; for (let q = 1; q < 7 && best < 0; q++)for (let j = -q; j <= q; j++)for (let i = -q; i <= q; i++) { const X = ex + i, Y = ey + j; if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const k = Y * N + X; if (nav[k]) { const d = Math.hypot(X + .5 - HALF - ax, Y + .5 - HALF - az) * .3 + Math.hypot(i, j); if (d < bd) { bd = d; best = k } } } if (best < 0) return null; e = best; bx = e % N - HALF + .5; bz = (e / N | 0) - HALF + .5 }
-    if (this.line(ax, az, bx, bz)) return [{ x: bx, z: bz }];
+    // Der gerade Weg gilt nur, wenn er nicht quer über Wiesen führt, während daneben eine Straße liegt
+    if (this.line(ax, az, bx, bz) && (this.eil || this.frei(ax, az, bx, bz))) return [{ x: bx, z: bz }];
     if (!this.lab) this.regions(); const la = this.lab[s], lb = this.lab[e]; if (la && lb && la !== lb) return null;
     if (!this.G || this.G.length !== N * N) { this.G = new Float32Array(N * N); this.Pn = new Int32Array(N * N); this.St = new Uint32Array(N * N); this.run = 0; this.hk = new Float32Array(120000); this.hv = new Int32Array(120000) }
     const { G, Pn, St, hk, hv } = this, run = this.run += 2; let n = 0; const ex = e % N, ey = e / N | 0;
@@ -130,21 +131,27 @@ export class World {
       const c = pop(); if (St[c] === run + 1) continue; St[c] = run + 1; if (c === e) { ok = true; break } const cx = c % N, cy = c / N | 0;
       for (let q = 0; q < 8; q++) {
         const dx = [1, -1, 0, 0, 1, 1, -1, -1][q], dy = [0, 0, 1, -1, 1, -1, 1, -1][q], k = c + dx + dy * N; if (!nav[k] || St[k] === run + 1) continue; if (q > 3 && (!nav[c + dx] || !nav[c + dy * N])) continue;
-        const g = G[c] + (q > 3 ? 1.414 : 1) * nav[k] * (this.ln[k] === 2 ? 1.25 : 1 - .5 * Math.min(1, Math.max(this.wear[k], this.rd[k]))); if (St[k] === run && g >= G[k]) continue; G[k] = g; Pn[k] = c; St[k] = run; push(g + Math.hypot(ex - cx - dx, ey - cy - dy) * 6.5, k);
+        const g = G[c] + (q > 3 ? 1.414 : 1) * nav[k] * this.pk(k); if (St[k] === run && g >= G[k]) continue; G[k] = g; Pn[k] = c; St[k] = run; push(g + Math.hypot(ex - cx - dx, ey - cy - dy) * (this.eil ? 6.5 : 4.4), k);
       }
     }
     if (!ok) return null; const P = []; for (let c = e; c >= 0; c = Pn[c])P.push({ x: c % N - HALF + .5, z: (c / N | 0) - HALF + .5 }); P.reverse(); P[P.length - 1] = { x: bx, z: bz };
-    const o = []; let i = 0; while (i < P.length - 1) { let j = Math.min(P.length - 1, i + 9); while (j > i + 1 && !this.line(P[i].x, P[i].z, P[j].x, P[j].z)) j--; o.push(P[j]); i = j } return o;
+    const o = []; let i = 0; while (i < P.length - 1) { let j = Math.min(P.length - 1, i + 9); while (j > i + 1 && !(this.line(P[i].x, P[i].z, P[j].x, P[j].z) && (this.eil || this.eben(P, i, j)))) j--; o.push(P[j]); i = j } return o;
   }
+  // Kosten für Fußgänger: Wege und Gehwege sind am angenehmsten, die Fahrbahn meidet man, Trampelpfade helfen ein wenig
+  pk(k) { return this.ln[k] === 2 ? 1.5 : this.ln[k] || this.rd[k] > .35 ? .4 : 1 - .3 * Math.min(1, this.wear[k]) }
+  weg(k) { return this.ln[k] === 1 || this.ln[k] === 3 || this.rd[k] > .35 && this.ln[k] !== 2 }
+  frei(ax, az, bx, bz) { const d = Math.hypot(bx - ax, bz - az); if (d < 5) return true; const n = Math.ceil(d / 2); let on = 0, near = 0; for (let i = 0; i <= n; i++) { const t = i / n, x = lerp(ax, bx, t), z = lerp(az, bz, t); if (this.weg(this.idx(x, z))) on++; else if (!near) for (const [a, b] of [[4, 0], [-4, 0], [0, 4], [0, -4], [9, 0], [-9, 0], [0, 9], [0, -9]]) if (this.weg(this.idx(x + a, z + b))) { near = 1; break } } return !on && !near || on > n * .85 }
+  // Eine Abkürzung beim Glätten darf nicht mehr Wiese enthalten als der gefundene Weg
+  eben(P, i, j) { let a = 0; for (let k = i; k <= j; k++) if (this.weg(this.idx(P[k].x, P[k].z))) a++; const n = j - i; let b = 0; for (let k = 0; k <= n; k++) if (this.weg(this.idx(lerp(P[i].x, P[j].x, k / n), lerp(P[i].z, P[j].z, k / n)))) b++; return b >= a - (n > 5 ? 1 : 0) }
   // Zusammenhängende Gebiete, damit unerreichbare Ziele sofort erkannt werden
-  regions() { const N = SIZE, L = this.lab = new Uint16Array(N * N), q = new Int32Array(N * N), nav = this.nav; let id = 0; for (let i = 0; i < N * N; i++) { if (!nav[i] || L[i]) continue; id++; let a = 0, b = 0; q[b++] = i; L[i] = id; while (a < b) { const c = q[a++]; for (const d of [1, -1, N, -N]) { const k = c + d; if (nav[k] && !L[k]) { L[k] = id; q[b++] = k } } } } this.labN = 0; const n = N / 4, C = this.cn = new Uint8Array(n * n); for (let j = 0; j < n; j++)for (let i = 0; i < n; i++) { let c = 0, s = 0; for (let b = 0; b < 4; b++)for (let a = 0; a < 4; a++) { const k = (j * 4 + b) * N + i * 4 + a; if (nav[k]) { c++; s += nav[k] * (1 - .5 * Math.min(1, Math.max(this.wear[k], this.rd[k]))) } } if (c > 9) C[j * n + i] = Math.max(1, Math.min(250, s / c)) } }
+  regions() { const N = SIZE, L = this.lab = new Uint16Array(N * N), q = new Int32Array(N * N), nav = this.nav; let id = 0; for (let i = 0; i < N * N; i++) { if (!nav[i] || L[i]) continue; id++; let a = 0, b = 0; q[b++] = i; L[i] = id; while (a < b) { const c = q[a++]; for (const d of [1, -1, N, -N]) { const k = c + d; if (nav[k] && !L[k]) { L[k] = id; q[b++] = k } } } } this.labN = 0; const n = N / 4, C = this.cn = new Uint8Array(n * n); for (let j = 0; j < n; j++)for (let i = 0; i < n; i++) { let c = 0, s = 0; for (let b = 0; b < 4; b++)for (let a = 0; a < 4; a++) { const k = (j * 4 + b) * N + i * 4 + a; if (nav[k]) { c++; s += nav[k] * (1 - .62 * Math.min(1, Math.max(this.wear[k] * .4, this.rd[k]))) } } if (c > 9) C[j * n + i] = Math.max(1, Math.min(250, s / c)) } }
   // Dieselbe Rechnung in kleinen Portionen: die alten Gebiete gelten weiter, bis die neuen fertig sind
   regStep(n) {
     const N = SIZE, nav = this.nav; let J = this.rj; if (!J) { if (!this.regD || !this.lab) return; this.regD = 0; J = this.rj = { L: new Uint16Array(N * N), q: this.rq || (this.rq = new Int32Array(N * N)), i: 0, id: 0, a: 0, b: 0, c: 0, C: null } } const { L, q } = J;
     if (!J.C) { while (n > 0) { if (J.a < J.b) { const c = q[J.a++]; n--; for (let d = 0; d < 4; d++) { const k = c + (d === 0 ? 1 : d === 1 ? -1 : d === 2 ? N : -N); if (nav[k] && !L[k]) { L[k] = J.id; q[J.b++] = k } } } else { let i = J.i; const e = Math.min(N * N, i + n * 4); while (i < e && (!nav[i] || L[i])) i++; n -= (i - J.i) / 4 + .1; J.i = i; if (i >= N * N) { J.C = new Uint8Array((N / 4) ** 2); return } if (nav[i] && !L[i]) { J.id++; J.a = 0; J.b = 1; q[0] = i; L[i] = J.id } } } return }
     const m = N / 4, e = Math.min(m * m, J.c + (n >> 3)); for (; J.c < e; J.c++) J.C[J.c] = this.cellCost(J.c % m, J.c / m | 0); if (J.c >= m * m) { this.lab = L; this.cn = J.C; this.rj = null }
   }
-  cellCost(i, j) { const N = SIZE, nav = this.nav; let c = 0, s = 0; for (let b = 0; b < 4; b++)for (let a = 0; a < 4; a++) { const k = (j * 4 + b) * N + i * 4 + a; if (nav[k]) { c++; s += nav[k] * (1 - .5 * Math.min(1, Math.max(this.wear[k], this.rd[k]))) } } return c > 9 ? Math.max(1, Math.min(250, s / c)) : 0 }
+  cellCost(i, j) { const N = SIZE, nav = this.nav; let c = 0, s = 0; for (let b = 0; b < 4; b++)for (let a = 0; a < 4; a++) { const k = (j * 4 + b) * N + i * 4 + a; if (nav[k]) { c++; s += nav[k] * (1 - .62 * Math.min(1, Math.max(this.wear[k] * .4, this.rd[k]))) } } return c > 9 ? Math.max(1, Math.min(250, s / c)) : 0 }
   line(ax, az, bx, bz) { const d = Math.hypot(bx - ax, bz - az); if (d > 40) return false; const n = Math.ceil(d * 1.6); let w0 = 0; for (let i = 0; i <= n; i++) { const t = i / n, k = this.idx(lerp(ax, bx, t), lerp(az, bz, t)); if (!this.nav[k] || (this.nav[k] > 26 || this.ln[k] === 2) && i > 1 && i < n - 1) return false } return true }
   tread(x, z, a) { const k = this.idx(x, z); if (this.wear[k] < 1.6) { this.wear[k] += a; this.wearDirty = true } }
   decay(f) { for (let i = 0; i < this.wear.length; i++)if (this.wear[i] > 0) this.wear[i] = Math.max(0, this.wear[i] * f - .002); this.wearDirty = true }

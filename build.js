@@ -4,8 +4,8 @@ import { BD } from './data.js';
 import { PARTS } from './parts.js';
 import { DAY } from './time.js';
 const TAU = Math.PI * 2, STONE = ['stein', 'quader'];
-const NAMES = { holz: 'einen Stamm', stein: 'einen Stein', quader: 'einen Quader', bretter: 'ein Brett', leder: 'Leder', eisen: 'ein Eisenteil', kohle: 'Kohle' };
-const BRING = { holz: 'Holz', stein: 'Steine', leder: 'Leder', kohle: 'Kohle', bretter: 'Bretter', quader: 'Quader', eisen: 'Eisen' };
+const NAMES = { holz: 'einen Stamm', stein: 'einen Stein', quader: 'einen Quader', bretter: 'ein Brett', balken: 'einen Balken', ziegel: 'Ziegel', glas: 'eine Scheibe', leder: 'Leder', eisen: 'ein Eisenteil', kohle: 'Kohle' };
+const BRING = { balken: 'Balken', ziegel: 'Ziegel', glas: 'Glas', holz: 'Holz', stein: 'Steine', leder: 'Leder', kohle: 'Kohle', bretter: 'Bretter', quader: 'Quader', eisen: 'Eisen' };
 export const PHASES = ['Fundament', 'Rohbau', 'Dach', 'Ausbau'];
 export const partsOf = b => { const M = BD[b.k].m; return PARTS[M[b.m % Math.max(1, M.length)]] };
 export const phaseOf = b => { const P = partsOf(b); if (!P) return b.prog < .5 ? 'Boden' : 'Zaun'; let i = 0; for (const q of P.ph) if (b.prog >= q - 1e-6 && q < 1) i++; return PHASES[Math.min(3, i)] };
@@ -32,7 +32,7 @@ export function extendBuild(Sim) {
       return { ...this.local(b, u, w), f: this.local(b, c[0], c[1]) };
     },
     construct(p, v) {
-      const L = v.b.filter(b => !b.done).sort((a, b) => (b.prio || 0) - (a.prio || 0) || a.workers - b.workers);
+      const nw = !((v.free || 0) >= 1), pr = b => (b.prio || 0) + (nw && BD[b.k].beds && !b.over ? 4.5 : 0), L = v.b.filter(b => !b.done).sort((a, b) => pr(b) - pr(a) || a.workers - b.workers);
       for (const b of L) {
         const D = BD[b.k], N = b.seq.length, ct = b.clear.map(i => this.w.trees[i]).find(t => t.st === 0 && !t.res);
         if (ct) { if (this.reach(v, ct)) { this.chop(p, v, ct, null, 0); p.why = `Macht Platz für: ${D.n}`; return true } ct.st = 4; this.emit('tree', { t: ct }) }
@@ -43,6 +43,7 @@ export function extendBuild(Sim) {
           this.do(p, () => { b.dug = 1; p.digs = 0 }); p.why = `Ebnet den Boden für: ${D.n}`; return true;
         }
         const i = this.unit(b), r = b.seq[i];
+        if (this.teile && !p.me) { const t = this.teilBau(p, v, b); if (t === 1) return true; if (t === 2) continue }
         // Material liegt bereit: genau dieses Teil verbauen
         if ((b.got[r] || 0) - this.used(b, r, i) > 0 && b.workers < 1 + N / 9) {
           const q = this.spotAt(b); let on = 1; const rel = () => { if (on) { on = 0; b.workers-- } }; b.workers++;
@@ -63,7 +64,7 @@ export function extendBuild(Sim) {
       if (L.length) {
         const m = {}; for (const b of L) for (const k in b.cost) if ((b.got[k] || 0) < b.cost[k] && v.store[k] < 1) m[k] = 1;
         if (m.holz && this.j_holz(p, v)) { p.why = 'Baustelle braucht Holz, fällt einen Baum'; return true } if (m.stein && this.j_stein(p, v)) { p.why = 'Baustelle braucht Steine'; return true }
-        if (m.leder && this.j_jagen(p, v) || m.bretter && this.j_saeger(p, v) || m.quader && this.j_metz(p, v) || m.eisen && this.j_schmelzer(p, v)) return true;
+        if (this.vorstufe(p, v, m)) return true; if (m.leder && this.j_jagen(p, v) || m.bretter && this.j_saeger(p, v) || m.quader && this.j_metz(p, v) || m.eisen && this.j_schmelzer(p, v)) return true;
       }
       return !!(this.railWork(p, v) || this.roadWork(p, v));
     },
