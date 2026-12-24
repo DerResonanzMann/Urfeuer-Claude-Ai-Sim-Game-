@@ -5,6 +5,7 @@ import { Pool, G, U, traufe } from './gfx.js';
 import { typ, AN } from './haustyp.js';
 import { hoehe } from './baum.js';
 import { schippW } from './poses.js';
+import { LAGE } from './seile.js';
 import { SIZE, HALF } from './world.js';
 import { DOORS } from './doors.js';
 import { BD } from './data.js';
@@ -16,7 +17,7 @@ export function winter(V, B) {
   const s = V.sim, w = s.w, cp = V.cam.position, L = V.gLod || 1, nah = (x, y, z, D) => Math.hypot(x - cp.x, y - cp.y, z - cp.z) < D * L && V.seenB(x, y, z), frost = s.weather.ground > .4;
   for (const o of s.schnee || []) { if (o.ph !== undefined && o.g < 1) continue; const y = w.h(o.x, o.z); if (!nah(o.x, y, o.z, 80)) continue; const Q = B[o.k ? 'schneemann2' : 'schneemann'], f = Math.min(1, o.g); eins(Q, Q.put(o.x, y - (o.weg ? .1 : 0), o.z, o.r, .55 + .45 * f), Math.max(.18, f)) }
   for (const v of s.villages) {
-    if (v.dead) continue; if (v.fb && v.fb.g > .02) { const y = w.h(v.fb.x, v.fb.z); if (nah(v.fb.x, y, v.fb.z, 170)) eins(B.festbaum, B.festbaum.put(v.fb.x, y, v.fb.z, v.id, v.age > 3 ? 1.25 : 1), v.fb.g); if (v.fb.g >= 1 && (s.hour > 15 || s.hour < 8.5)) V.fires.push({ x: v.fb.x, y: y + 4.2, z: v.fb.z, s: .3, l: .3, i: .3, r: 6.5, k: 1 }) }
+    if (v.dead) continue; if (v.fb && v.fb.g > .02) { const y = w.h(v.fb.x, v.fb.z); if (nah(v.fb.x, y, v.fb.z, 170)) { const l = LAGE(v.fb, y); eins(B.festbaum, l ? B.festbaum.put(l.x, l.y, l.z, l.r, v.fb.gr || 1, { rx: l.rx }) : B.festbaum.put(v.fb.x, y, v.fb.z, v.id, v.fb.gr || (v.age > 3 ? 1.25 : 1)), 1) } if (v.fb.g >= 1 && !v.fb.a && (s.hour > 15 || s.hour < 8.5)) V.fires.push({ x: v.fb.x, y: y + 4.2, z: v.fb.z, s: .3, l: .3, i: .3, r: 6.5, k: 1 }) }
     const La = []; for (const b of v.b) {
       if (b.k === 'laterne') { if (b.wi > 0 && b.done) La.push(b); continue } const an = b.wk > 0 && b.done, kind = frost && b.done && BD[b.k].beds && b.id % 5 === 0; if (!an && !kind) continue; const D = DOORS[modell(b)]?.[0], y = w.h(b.x, b.z); if (!nah(b.x, y + 1, b.z, 75)) continue; const S = Math.sin(b.rot), C = Math.cos(b.rot), q = b.sx || 1, at = (u, z) => [b.x + (u * C + z * S) * q, b.z + (-u * S + z * C) * q]; if (D) { const S1 = Math.sin(D[3]), C1 = Math.cos(D[3]), fz = .13; if (an) { let [x, z] = at(D[0] + S1 * fz, D[2] + C1 * fz); eins(B.winterkranz, B.winterkranz.put(x, y + (D[1] + D[5] * .7) * q, z, b.rot + D[3], .85)); [x, z] = at(D[0] + S1 * .2, D[2] + C1 * .2); const bw = Math.min(BD[b.k].w * .42, 2.4) / 2; for (const k of [-1, 1]) { const [X, Z] = at(D[0] + S1 * .2 + C1 * bw * k, D[2] + C1 * .2 - S1 * bw * k); eins(B.lichterkette, B.lichterkette.put(X, y + (D[1] + D[5] + .32) * q, Z, b.rot + D[3], q, { sx: bw })) } } if (kind) { const [x, z] = at(D[0] + D[4] * .5 + .75, D[2] + .75); eins(B.schlitten, B.schlitten.put(x, w.h(x, z) + .02, z, b.rot + 1.2)) } }
     }

@@ -9,7 +9,7 @@ const leg = (s, a, k, o = 0, f) => { const i = s > 0 ? 9 : 12; b(i, -a, 0, o * s
 // Schwung der Sense: langsam ausholen, schnell durchziehen
 export const senseW = q => { const u = (q % 1.6) / 1.6; return u < .6 ? mix(.85, -.75, ss(0, .6, u)) : mix(-.75, .85, ss(.6, 1, u)) };
 // Schaufelwurf: [Drehung zur Seite 0-1, Höhe 0-1, Phase]
-export const schippW = q => { const k = (q % 2.1) / 2.1; return [ss(.38, .6, k) * (1 - ss(.72, .94, k)), ss(.28, .5, k) * (1 - ss(.7, .96, k)), k] };
+export const schippW = q => { const k = (q % 1.75) / 1.75; return [ss(.38, .6, k) * (1 - ss(.72, .94, k)), ss(.28, .5, k) * (1 - ss(.7, .96, k)), k] };
 const step1 = x => x > 0 ? 1 : 0;
 const fpush = s => ss(.35, .95, s) * .5;
 export function humanPose(p, t, ph) {
@@ -47,6 +47,13 @@ export function humanPose(p, t, ph) {
     // Schneekugel rollen: gebückt, beide Hände an der Kugel, kleine Schritte
     case 'rollen': { const s = S(ph), T = 1 - cl(((p.kug || .1) - .08) / .32, 0, 1); b(0, .34 + T * .26); b(1, .3 + T * .16); b(2, -.45); arm(1, 1.35 + s * .1, -.04, .25); arm(-1, 1.35 - s * .1, -.04, .25); leg(1, .55 + s * .42, .75 - s * .3, .08); leg(-1, .55 - s * .42, .75 + s * .3, .08); out.off = -.12 - T * .1; out.k = 20; break }
     case 'heben': { const u = ss(0, .9, q); b(0, mix(.45, -.05, u)); b(1, mix(.4, .02, u)); arm(1, mix(.9, 1.75, u), -.08, mix(.2, .5, u)); arm(-1, mix(.9, 1.75, u), -.08, mix(.2, .5, u)); leg(1, mix(.9, .1, u), mix(1.2, .15, u), .1); leg(-1, mix(.8, .05, u), mix(1.2, .15, u), .1); out.off = mix(-.3, 0, u); break }
+    // Stamm tragen: eine Hand hält ihn auf der Schulter, die andere sichert von unten
+    case 'schultern': { gait(.34, .7, .06, .1, .03); const u = p.id & 1 ? 1 : -1; arm(1, 1.5, .1, 1.75); arm(-1, 1.45, .1, 1.7); b(2, .02, u * .25, u * .12); b(1, .12, 0, u * .06); break }
+    // Seil ziehen: vorfassen, dann mit dem ganzen Gewicht nach hinten lehnen
+    case 'seilziehen': case 'seilhalten': { const k = (q % 2.2) / 2.2, z = a === 'seilhalten' ? .55 + S(t * 1.6 + i) * .06 : ss(.1, .42, k) * (1 - ss(.66, .95, k)); b(0, -.12 - .3 * z, .25); b(1, mix(.3, -.08, z), .15); b(2, mix(-.05, .22, z), -.35); arm(1, mix(1.45, 1.02, z), -.12, mix(.12, .95, z)); arm(-1, mix(1.2, .72, z), -.14, mix(.3, 1.3, z)); leg(1, mix(.45, .85, z), mix(.35, .3, z), .1, .25); leg(-1, mix(-.05, .28, z), mix(.35, .75, z), .14); out.off = mix(-.07, -.17, z); out.k = 16; break }
+    // Den Fuß des Stamms mit Schuh und Händen gegenhalten
+    case 'stemmen': { const k = (q % 2.2) / 2.2, z = ss(.1, .42, k) * (1 - ss(.66, .95, k)); leg(1, 1.15, .85, .1, .3); leg(-1, .1, 1.25, .16, .5); out.off = -.34 - z * .04; b(0, .1 - z * .22); b(1, .34); b(2, -.1); arm(1, 1.02, -.1, .3 + z * .2); arm(-1, 1.02, -.1, .3 + z * .2); out.k = 18; break }
+    case 'hochdruecken': { const k = (q % 2.2) / 2.2, z = ss(.1, .42, k) * (1 - ss(.7, .95, k)); b(0, .12); b(1, -.05 - z * .08); b(2, -.35); arm(1, mix(2.0, 2.55, z), .05, mix(.95, .2, z)); arm(-1, mix(2.0, 2.55, z), .05, mix(.95, .2, z)); leg(1, .4, mix(.5, .15, z), .08); leg(-1, -.25, mix(.35, .1, z), .1); out.off = mix(-.07, -.03, z); out.k = 18; break }
     case 'husten': { const u = Math.max(0, S(t * 7 + i)); b(0, .08); b(1, .22 + u * .2); b(2, .3 + u * .12); arm(-1, 1.5, -.12, 2.05); arm(1, .5, .05, 1.1); leg(1, .05, .05, .06); leg(-1, 0, .05, .06); break }
     case 'schaufel': { const T = 1.7, u = (q % T) / T, r = u < .35 ? ss(0, .35, u) : u < .65 ? 1 - ss(.35, .65, u) * 1.6 : -.6 * (1 - ss(.65, 1, u)), v = ss(.35, .65, u) * (1 - ss(.8, 1, u)); two(mix(1.0, .55, r) + v * .55, mix(.75, .35, r) + v * .35, mix(.5, 1.0, r) - v * .9, v * .75, mix(.42, .75, r) - v * .3); b(0, mix(.2, .34, r)); leg(1, .5, .6, .1); leg(-1, -.12, .4, .1); b(2, .2, v * .4); out.off = mix(-.08, -.16, r); out.k = 22; break }
     case 'fahrer': { const s = S(t * .9 + i) * .22; leg(1, 1.45, 1.35, .12, .1); leg(-1, 1.45, 1.35, .12, .1); out.off = -.62; b(1, .06 + br); b(2, -.04, S(t * .5 + i) * .4); arm(1, 1.0 + s, -.05, .75); arm(-1, 1.0 - s, -.05, .75); break }
