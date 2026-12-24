@@ -8,7 +8,7 @@ export class Flora {
   // near/far: Listen von Pools. dn: Entfernung für den Wechsel, dm: Sichtweite
   kind(o) { const k = { cells: Array.from({ length: this.n * this.n }, () => []), M: new Float32Array(o.cap * 16), A: new Float32Array(o.cap * 4).fill(1), F: new Float32Array(o.cap), H: new Uint8Array(o.cap), cell: new Int32Array(o.cap).fill(-1), far: null, dn: 1e9, dm: 1e9, ...o }; this.kinds.push(k); return k }
   cellOf(x, z) { const f = v => Math.max(0, Math.min(this.n - 1, (v + HALF) / CS | 0)); return f(z) * this.n + f(x) }
-  set(k, i, x, y, z, ry, s, pre) { if (i >= k.cap) return; Q.setFromAxisAngle(Y, ry); if (pre) Q.premultiply(pre); M4.compose(P.set(x, y, z), Q, S.setScalar(s)); M4.toArray(k.M, i * 16); k.H[i] = s > .001 ? 1 : 0; if (k.cell[i] < 0) { const c = this.cellOf(x, z); k.cell[i] = c; k.cells[c].push(i) } this.dirty = 1 }
+  set(k, i, x, y, z, ry, s, pre, sy) { if (i >= k.cap) return; Q.setFromAxisAngle(Y, ry); if (pre) Q.premultiply(pre); M4.compose(P.set(x, y, z), Q, S.set(s, sy ?? s, s)); M4.toArray(k.M, i * 16); k.H[i] = s > .001 ? 1 : 0; if (k.cell[i] < 0) { const c = this.cellOf(x, z); k.cell[i] = c; k.cells[c].push(i) } this.dirty = 1 }
   attr(k, i, a, b, c, d, f = 0) { if (i >= k.cap) return; const j = i * 4; k.A[j] = a; k.A[j + 1] = b; k.A[j + 2] = c; k.A[j + 3] = d; k.F[i] = f }
   // D: Grenze zwischen scharfer Nähe und weicher Ferne. Ferne Bäume verteilen sich auf eigene Listen, damit keiner doppelt gezeichnet wird
   update(cam, frustum, occ, scale, margin, w, D = 0, sn = 9) {

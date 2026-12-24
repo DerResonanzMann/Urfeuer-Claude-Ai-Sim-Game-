@@ -3,15 +3,15 @@ import { LISTE } from './tasten.js';
 import { schalter, wahl, regler, gruppe, knopf } from './fenster.js';
 export const STUFEN = ['Schnell', 'Schön', 'Sehr schön', 'Ultra', 'Max'];
 // Max: Stufe Ultra, dazu jeder Schalter an und jeder Detailregler am Anschlag
-export const MAX = { aa: 3, sh: 4, ao: 1, bl: 1, gr: 1, dof: 1, sp: 1, we: 1, hd: 1, lod: 2, ud: 5 };
+export const MAX = { aa: 3, sh: 4, ao: 1, bl: 1, gr: 1, dof: 1, sp: 1, we: 1, hd: 1, lod: 2, ud: 5, sn: 2 };
 // Geschmack statt Leistung: bleibt beim Wechsel der Stufe erhalten
-export const STIL = ['hell', 'satt', 'kon', 'vig', 'wo', 'nb'], BILD = ['hell', 'satt', 'kon', 'vig'], FERNE = ['nb', 'nd', 'ud', 'lod'];
+export const STIL = ['hell', 'satt', 'kon', 'vig', 'wo', 'nb', 'sn'], BILD = ['hell', 'satt', 'kon', 'vig'], FERNE = ['nb', 'nd', 'ud', 'lod'];
 const DET = max => ({ gd: max ? 2 : 1, gr: max ? 2.5 : 1, fr: max ? 1 : .5, rs: 1 });
 export const detail = DET;
 export const autoAn = opt => (opt.spar ? opt.sdyn : opt.dyn) !== 0;
 export function angepasst(opt, mo) { const g = opt.g || {}, D = DET(opt.max); return Object.keys(g).some(k => !STIL.includes(k) && g[k] !== (opt.max ? MAX[k] ?? VOR[k][mo ? 0 : 1][3] : opt.spar && k === 'sh' ? 0 : VOR[k][mo ? 0 : 1][opt.q])) || Object.keys(D).some(k => Math.abs((opt[k] ?? D[k]) - D[k]) > .01) }
 // Vorgaben je Grafikstufe: [Handy], [PC]. Eigene Werte liegen in opt.g und gehen vor
-export const VOR = { aa: [[1, 2, 2, 2], [1, 3, 3, 3]], sh: [[1, 2, 3, 3], [1, 2, 3, 4]], ao: [[0, 0, 0, 1], [0, 0, 1, 1]], bl: [[0, 1, 1, 1], [0, 1, 1, 1]], gr: [[0, 0, 0, 0], [0, 0, 1, 1]], dof: [[0, 0, 0, 0], [0, 0, 0, 1]], sp: [[0, 0, 0, 0], [0, 0, 0, 1]], we: [[0, 0, 1, 1], [0, 0, 1, 1]], hd: [[0, 0, 1, 1], [0, 0, 1, 1]], lod: [[1, 1, 1, 1], [1, 1, 1, 1]], hell: [[1, 1, 1, 1], [1, 1, 1, 1]], satt: [[1, 1, 1, 1], [1, 1, 1, 1]], kon: [[1, 1, 1, 1], [1, 1, 1, 1]], nh: [[1, 1, 1, 1], [1, 1, 1, 1]], nm: [[1, 1, 1, 1], [1, 1, 1, 1]], vig: [[1, 1, 1, 1], [1, 1, 1, 1]], wo: [[1, 1, 1, 1], [1, 1, 1, 1]], nb: [[1, 1, 1, 1], [1, 1, 1, 1]], nd: [[.35, .4, .45, .5], [.45, .5, .55, .7]], ud: [[.8, 1.1, 1.2, 1.5], [1.1, 1.4, 1.8, 3]] };
+export const VOR = { aa: [[1, 2, 2, 2], [1, 3, 3, 3]], sh: [[1, 2, 3, 3], [1, 2, 3, 4]], ao: [[0, 0, 0, 1], [0, 0, 1, 1]], bl: [[0, 1, 1, 1], [0, 1, 1, 1]], gr: [[0, 0, 0, 0], [0, 0, 1, 1]], dof: [[0, 0, 0, 0], [0, 0, 0, 1]], sp: [[0, 0, 0, 0], [0, 0, 0, 1]], we: [[0, 0, 1, 1], [0, 0, 1, 1]], hd: [[0, 0, 1, 1], [0, 0, 1, 1]], lod: [[1, 1, 1, 1], [1, 1, 1, 1]], hell: [[1, 1, 1, 1], [1, 1, 1, 1]], satt: [[1, 1, 1, 1], [1, 1, 1, 1]], kon: [[1, 1, 1, 1], [1, 1, 1, 1]], nh: [[1, 1, 1, 1], [1, 1, 1, 1]], nm: [[1, 1, 1, 1], [1, 1, 1, 1]], sn: [[1, 1, 1, 1], [1, 1, 1, 1]], vig: [[1, 1, 1, 1], [1, 1, 1, 1]], wo: [[1, 1, 1, 1], [1, 1, 1, 1]], nb: [[1, 1, 1, 1], [1, 1, 1, 1]], nd: [[.35, .4, .45, .5], [.45, .5, .55, .7]], ud: [[.8, 1.1, 1.2, 1.5], [1.1, 1.4, 1.8, 3]] };
 export const gwert = (g, k, q, mo) => g?.[k] ?? VOR[k][mo ? 0 : 1][q];
 export function einstellungen(A) { // A: opt, I, mobile, S(), V(), spielt(), tu(name, wert)
   const { opt, I, mobile } = A, g = k => gwert(opt.g, k, opt.q, mobile), pr = x => Math.round((x ?? 1) * 100);
@@ -25,6 +25,7 @@ export function einstellungen(A) { // A: opt, I, mobile, S(), V(), spielt(), tu(
         + gruppe('Kanten', wahl('g.aa', [[0, 'Aus'], [1, 'Einfach'], [2, 'Gut'], [3, 'Sehr gut']], g('aa'), 'Kantenglättung'));
       if (t === 'detail') return gruppe('Modelle', schalter('g.nh', g('nh'), 'Neue Häuser', 'Häuser aus der Bauapp mit 15 Ausbaustufen. Aus: die bisherigen Häuser'), schalter('g.nm', g('nm'), 'Neue Menschen', 'Mann und Frau aus der Bauapp mit wechselnder Kleidung'), schalter('g.hd', g('hd'), 'Feine Modelle und Texturen', 'Lädt mehr Daten und braucht mehr Speicher'))
         + gruppe('Gras', regler('gd', 10, 200, 10, pr(opt.gd), 'Dichte'), regler('gr', 40, 250, 10, pr(opt.gr), 'Sichtweite'))
+        + gruppe('Schnee', wahl('g.sn', [[0, 'Flach'], [1, 'Normal'], [2, 'Hoch'], [3, 'Sehr hoch']], g('sn'), 'Schneehöhe', 'Schnee liegt als dicke Schicht auf Boden und Dächern. Wege werden freigetreten'))
         + gruppe('Wasser', schalter('g.we', g('we'), 'Wellen und Schaum'), schalter('g.sp', g('sp'), 'Spiegelungen', 'Kostet viel Leistung')) + gruppe('Kamera', schalter('g.dof', g('dof'), 'Unschärfe ganz nah', 'Wie bei einer Kamera, wenn du nah dran bist'));
       if (t === 'bild') return gruppe('Farben', regler('g.hell', 60, 150, 5, pr(g('hell')), 'Helligkeit'), regler('g.satt', 40, 160, 5, pr(g('satt')), 'Farbkraft'), regler('g.kon', 60, 150, 5, pr(g('kon')), 'Kontrast'), schalter('g.vig', g('vig'), 'Dunklere Bildränder'), BILD.some(k => opt.g?.[k] !== undefined) && '<div class="kg">' + knopf('neu.bild', I.zurueck || I.stern, 'Farben zurücksetzen') + '</div>')
         + gruppe('Kamera', regler('wz', 40, 250, 10, pr(opt.wz), 'Abstand beim Laufen')) + gruppe('Anzeige', schalter('say', opt.say !== 0, 'Sprechblasen'), (document.fullscreenEnabled || document.webkitFullscreenEnabled) && schalter('full', document.fullscreenElement || document.webkitFullscreenElement, 'Vollbild'));
