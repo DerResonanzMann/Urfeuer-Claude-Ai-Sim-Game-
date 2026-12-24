@@ -1,0 +1,1820 @@
+{
+"efh_a_z0_s1": {
+"name": "Einfamilienhaus A, Frühzeit 1",
+"tris": {
+"haus": 2216,
+"lod1": 636,
+"garten": 8508
+},
+"teile": {
+"garten": [
+0.2035,
+-0.1724,
+1.4007
+]
+}
+},
+"efh_a_z0_s2": {
+"name": "Einfamilienhaus A, Frühzeit 2",
+"tris": {
+"haus": 2430,
+"lod1": 1456,
+"garten": 8448
+},
+"teile": {
+"garten": [
+0.1971,
+-0.1784,
+1.8757
+]
+}
+},
+"efh_a_z0_s3": {
+"name": "Einfamilienhaus A, Frühzeit 3",
+"tris": {
+"haus": 4612,
+"lod1": 2746,
+"fassade": 810,
+"garten": 8384
+},
+"teile": {
+"fassade": [
+-1.2251,
+-0.2695,
+-0.0876
+],
+"garten": [
+-0.9085,
+-0.3021,
+1.8198
+]
+}
+},
+"efh_a_z1_s1": {
+"name": "Einfamilienhaus A, Mittelalter 1",
+"tris": {
+"haus": 4457,
+"lod1": 1832,
+"fassade": 480,
+"garten": 8965
+},
+"teile": {
+"fassade": [
+0.5428,
+0.05,
+-0.2292
+],
+"garten": [
+-1.1251,
+-0.3021,
+1.6602
+]
+}
+},
+"efh_a_z1_s2": {
+"name": "Einfamilienhaus A, Mittelalter 2",
+"tris": {
+"haus": 5350,
+"lod1": 2538,
+"fassade": 1452,
+"garten": 8995
+},
+"teile": {
+"fassade": [
+-0.0504,
+-0.176,
+-0.699
+],
+"garten": [
+-0.0051,
+-0.3021,
+1.41
+]
+}
+},
+"efh_a_z1_s3": {
+"name": "Einfamilienhaus A, Mittelalter 3",
+"tris": {
+"haus": 6993,
+"lod1": 3308,
+"fassade": 1924,
+"garten": 9184
+},
+"teile": {
+"fassade": [
+-0.062,
+0.05,
+-0.4667
+],
+"garten": [
+0.0449,
+-0.3021,
+1.409
+]
+}
+},
+"efh_a_z2_s1": {
+"name": "Einfamilienhaus A, Industriezeit 1",
+"tris": {
+"haus": 5193,
+"lod1": 1917,
+"fassade": 868,
+"garten": 7368
+},
+"teile": {
+"fassade": [
+-0.0747,
+-0.3155,
+-0.2912
+],
+"garten": [
+-0.0051,
+-0.3221,
+1.66
+]
+}
+},
+"efh_a_z2_s2": {
+"name": "Einfamilienhaus A, Industriezeit 2",
+"tris": {
+"haus": 5154,
+"lod1": 1963,
+"fassade": 1710,
+"garten": 7398
+},
+"teile": {
+"fassade": [
+-0.0767,
+0.03,
+-0.4659
+],
+"garten": [
+-0.0051,
+-0.3221,
+1.4098
+]
+}
+},
+"efh_a_z2_s3": {
+"name": "Einfamilienhaus A, Industriezeit 3",
+"tris": {
+"haus": 6278,
+"lod1": 2471,
+"fassade": 2156,
+"garten": 7424
+},
+"teile": {
+"fassade": [
+-0.2198,
+-0.2649,
+-0.4328
+],
+"garten": [
+0.0449,
+-0.3221,
+1.4429
+]
+}
+},
+"efh_a_z3_s1": {
+"name": "Einfamilienhaus A, Moderne 1",
+"tris": {
+"haus": 2308,
+"lod1": 965,
+"fassade": 54,
+"garten": 7170
+},
+"teile": {
+"fassade": [
+-1.6065,
+-0.3195,
+-5.2216
+],
+"garten": [
+0.0375,
+-0.3521,
+1.4982
+]
+}
+},
+"efh_a_z3_s2": {
+"name": "Einfamilienhaus A, Moderne 2",
+"tris": {
+"haus": 2941,
+"lod1": 1295,
+"fassade": 328,
+"garten": 7198
+},
+"teile": {
+"fassade": [
+-0.9029,
+-0.3195,
+-0.7786
+],
+"garten": [
+0.0375,
+-0.3521,
+1.3407
+]
+}
+},
+"efh_a_z3_s3": {
+"name": "Einfamilienhaus A, Moderne 3",
+"tris": {
+"haus": 3627,
+"lod1": 1588,
+"fassade": 344,
+"garten": 7196
+},
+"teile": {
+"fassade": [
+-1.0671,
+-0.3551,
+-0.8353
+],
+"garten": [
+0.0875,
+-0.3521,
+1.3407
+]
+}
+},
+"efh_a_z4_s1": {
+"name": "Einfamilienhaus A, Zukunft 1",
+"tris": {
+"haus": 2525,
+"lod1": 1173,
+"fassade": 188,
+"garten": 7239
+},
+"teile": {
+"fassade": [
+1.8009,
+-0.2392,
+-0.4329
+],
+"garten": [
+0.0375,
+-0.3521,
+1.5332
+]
+}
+},
+"efh_a_z4_s2": {
+"name": "Einfamilienhaus A, Zukunft 2",
+"tris": {
+"haus": 3584,
+"lod1": 1769,
+"fassade": 464,
+"garten": 7257
+},
+"teile": {
+"fassade": [
+1.3508,
+-0.2451,
+-0.4285
+],
+"garten": [
+0.0375,
+-0.3521,
+1.3757
+]
+}
+},
+"efh_a_z4_s3": {
+"name": "Einfamilienhaus A, Zukunft 3",
+"tris": {
+"haus": 4406,
+"lod1": 2094,
+"fassade": 700,
+"garten": 7312
+},
+"teile": {
+"fassade": [
+1.6636,
+-0.2451,
+-0.5322
+],
+"garten": [
+0.0875,
+-0.3521,
+1.3507
+]
+}
+},
+"efh_b_z0_s1": {
+"name": "Einfamilienhaus B, Frühzeit 1",
+"tris": {
+"haus": 2226,
+"lod1": 634,
+"garten": 9316
+},
+"teile": {
+"garten": [
+0.2035,
+-0.1608,
+0.9812
+]
+}
+},
+"efh_b_z0_s2": {
+"name": "Einfamilienhaus B, Frühzeit 2",
+"tris": {
+"haus": 2469,
+"lod1": 1468,
+"garten": 9441
+},
+"teile": {
+"garten": [
+0.1971,
+-0.174,
+1.4797
+]
+}
+},
+"efh_b_z0_s3": {
+"name": "Einfamilienhaus B, Frühzeit 3",
+"tris": {
+"haus": 4993,
+"lod1": 2794,
+"fassade": 1116,
+"garten": 9493
+},
+"teile": {
+"fassade": [
+-1.997,
+-0.2129,
+-0.4306
+],
+"garten": [
+-0.9085,
+-0.3021,
+1.4003
+]
+}
+},
+"efh_b_z1_s1": {
+"name": "Einfamilienhaus B, Mittelalter 1",
+"tris": {
+"haus": 4400,
+"lod1": 1762,
+"fassade": 1270,
+"garten": 9846
+},
+"teile": {
+"fassade": [
+-1.1053,
+0.0,
+-0.131
+],
+"garten": [
+-1.0681,
+-0.3021,
+1.1837
+]
+}
+},
+"efh_b_z1_s2": {
+"name": "Einfamilienhaus B, Mittelalter 2",
+"tris": {
+"haus": 5251,
+"lod1": 2444,
+"fassade": 702,
+"garten": 9872
+},
+"teile": {
+"fassade": [
+0.4203,
+-0.1865,
+-0.6043
+],
+"garten": [
+-0.0051,
+-0.3021,
+0.9335
+]
+}
+},
+"efh_b_z1_s3": {
+"name": "Einfamilienhaus B, Mittelalter 3",
+"tris": {
+"haus": 7496,
+"lod1": 3388,
+"fassade": 2976,
+"garten": 9857
+},
+"teile": {
+"fassade": [
+-0.2421,
+-0.3538,
+-1.0587
+],
+"garten": [
+0.0449,
+-0.3021,
+0.9335
+]
+}
+},
+"efh_b_z2_s1": {
+"name": "Einfamilienhaus B, Industriezeit 1",
+"tris": {
+"haus": 4510,
+"lod1": 1791,
+"fassade": 746,
+"garten": 7350
+},
+"teile": {
+"fassade": [
+-0.0771,
+0.03,
+-0.4986
+],
+"garten": [
+-0.0051,
+-0.3221,
+1.2405
+]
+}
+},
+"efh_b_z2_s2": {
+"name": "Einfamilienhaus B, Industriezeit 2",
+"tris": {
+"haus": 5181,
+"lod1": 1897,
+"fassade": 1544,
+"garten": 7406
+},
+"teile": {
+"fassade": [
+-0.2947,
+-0.2065,
+-0.69
+],
+"garten": [
+-0.0051,
+-0.3221,
+0.9335
+]
+}
+},
+"efh_b_z2_s3": {
+"name": "Einfamilienhaus B, Industriezeit 3",
+"tris": {
+"haus": 7470,
+"lod1": 3039,
+"fassade": 2276,
+"garten": 7349
+},
+"teile": {
+"fassade": [
+-0.0163,
+-0.3155,
+-0.7138
+],
+"garten": [
+0.0449,
+-0.3221,
+0.9662
+]
+}
+},
+"efh_b_z3_s1": {
+"name": "Einfamilienhaus B, Moderne 1",
+"tris": {
+"haus": 2957,
+"lod1": 1337,
+"fassade": 232,
+"garten": 7481
+},
+"teile": {
+"fassade": [
+-2.9376,
+-0.2629,
+-4.6437
+],
+"garten": [
+0.0375,
+-0.3521,
+0.9212
+]
+}
+},
+"efh_b_z3_s2": {
+"name": "Einfamilienhaus B, Moderne 2",
+"tris": {
+"haus": 2918,
+"lod1": 1265,
+"fassade": 232,
+"garten": 7407
+},
+"teile": {
+"fassade": [
+-2.9376,
+-0.2629,
+-5.8937
+],
+"garten": [
+0.0375,
+-0.3521,
+0.9212
+]
+}
+},
+"efh_b_z3_s3": {
+"name": "Einfamilienhaus B, Moderne 3",
+"tris": {
+"haus": 4358,
+"lod1": 2070,
+"fassade": 524,
+"garten": 7431
+},
+"teile": {
+"fassade": [
+-0.0013,
+-0.3771,
+-0.8822
+],
+"garten": [
+0.0875,
+-0.3521,
+0.9212
+]
+}
+},
+"efh_b_z4_s1": {
+"name": "Einfamilienhaus B, Zukunft 1",
+"tris": {
+"haus": 3229,
+"lod1": 1661,
+"fassade": 456,
+"garten": 8525
+},
+"teile": {
+"fassade": [
+-0.0937,
+-0.2318,
+-0.5304
+],
+"garten": [
+0.0375,
+-0.3521,
+0.9312
+]
+}
+},
+"efh_b_z4_s2": {
+"name": "Einfamilienhaus B, Zukunft 2",
+"tris": {
+"haus": 3584,
+"lod1": 1763,
+"fassade": 548,
+"garten": 8437
+},
+"teile": {
+"fassade": [
+-0.8102,
+-0.2392,
+-0.5205
+],
+"garten": [
+0.0375,
+-0.3521,
+0.9312
+]
+}
+},
+"efh_b_z4_s3": {
+"name": "Einfamilienhaus B, Zukunft 3",
+"tris": {
+"haus": 5174,
+"lod1": 2516,
+"fassade": 462,
+"garten": 8483
+},
+"teile": {
+"fassade": [
+-0.7993,
+-0.2149,
+-0.4588
+],
+"garten": [
+0.0875,
+-0.3521,
+0.9312
+]
+}
+},
+"efh_c_z0_s1": {
+"name": "Einfamilienhaus C, Frühzeit 1",
+"tris": {
+"haus": 2226,
+"lod1": 642,
+"garten": 8211
+},
+"teile": {
+"garten": [
+0.2563,
+-0.3764,
+1.3421
+]
+}
+},
+"efh_c_z0_s2": {
+"name": "Einfamilienhaus C, Frühzeit 2",
+"tris": {
+"haus": 2493,
+"lod1": 1464,
+"garten": 8215
+},
+"teile": {
+"garten": [
+0.25,
+-0.3736,
+1.8171
+]
+}
+},
+"efh_c_z0_s3": {
+"name": "Einfamilienhaus C, Frühzeit 3",
+"tris": {
+"haus": 5045,
+"lod1": 2933,
+"fassade": 872,
+"garten": 8369
+},
+"teile": {
+"fassade": [
+-1.1345,
+-0.3271,
+0.0707
+],
+"garten": [
+-0.8556,
+-0.514,
+1.7612
+]
+}
+},
+"efh_c_z1_s1": {
+"name": "Einfamilienhaus C, Mittelalter 1",
+"tris": {
+"haus": 4756,
+"lod1": 1993,
+"fassade": 426,
+"garten": 8981
+},
+"teile": {
+"fassade": [
+-1.3788,
+0.05,
+-0.1676
+],
+"garten": [
+-1.0009,
+-0.514,
+1.4083
+]
+}
+},
+"efh_c_z1_s2": {
+"name": "Einfamilienhaus C, Mittelalter 2",
+"tris": {
+"haus": 5161,
+"lod1": 2251,
+"fassade": 790,
+"garten": 8981
+},
+"teile": {
+"fassade": [
+-0.6731,
+-0.1166,
+-0.0618
+],
+"garten": [
+0.0478,
+-0.514,
+1.1581
+]
+}
+},
+"efh_c_z1_s3": {
+"name": "Einfamilienhaus C, Mittelalter 3",
+"tris": {
+"haus": 7701,
+"lod1": 3348,
+"fassade": 1052,
+"garten": 9035
+},
+"teile": {
+"fassade": [
+0.2195,
+-0.176,
+-0.5646
+],
+"garten": [
+0.0978,
+-0.514,
+1.1714
+]
+}
+},
+"efh_c_z2_s1": {
+"name": "Einfamilienhaus C, Industriezeit 1",
+"tris": {
+"haus": 4612,
+"lod1": 1487,
+"fassade": 890,
+"garten": 7230
+},
+"teile": {
+"fassade": [
+0.4523,
+-0.196,
+0.0138
+],
+"garten": [
+0.0478,
+-0.534,
+1.6014
+]
+}
+},
+"efh_c_z2_s2": {
+"name": "Einfamilienhaus C, Industriezeit 2",
+"tris": {
+"haus": 5343,
+"lod1": 1907,
+"fassade": 1286,
+"garten": 7252
+},
+"teile": {
+"fassade": [
+-0.5326,
+-0.3738,
+-0.6665
+],
+"garten": [
+0.0478,
+-0.534,
+1.3512
+]
+}
+},
+"efh_c_z2_s3": {
+"name": "Einfamilienhaus C, Industriezeit 3",
+"tris": {
+"haus": 7022,
+"lod1": 3013,
+"fassade": 2214,
+"garten": 7282
+},
+"teile": {
+"fassade": [
+-0.4436,
+-0.2649,
+-0.7188
+],
+"garten": [
+0.0978,
+-0.534,
+1.3844
+]
+}
+},
+"efh_c_z3_s1": {
+"name": "Einfamilienhaus C, Moderne 1",
+"tris": {
+"haus": 2506,
+"lod1": 1063,
+"fassade": 224,
+"garten": 6915
+},
+"teile": {
+"fassade": [
+-5.4094,
+-0.3771,
+-4.4476
+],
+"garten": [
+0.0904,
+-0.564,
+1.4396
+]
+}
+},
+"efh_c_z3_s2": {
+"name": "Einfamilienhaus C, Moderne 2",
+"tris": {
+"haus": 2721,
+"lod1": 1135,
+"fassade": 470,
+"garten": 6953
+},
+"teile": {
+"fassade": [
+0.1569,
+-0.3771,
+-0.7118
+],
+"garten": [
+0.0904,
+-0.564,
+1.2221
+]
+}
+},
+"efh_c_z3_s3": {
+"name": "Einfamilienhaus C, Moderne 3",
+"tris": {
+"haus": 4118,
+"lod1": 1980,
+"fassade": 760,
+"garten": 6953
+},
+"teile": {
+"fassade": [
+-0.9167,
+-0.3771,
+-0.7334
+],
+"garten": [
+0.1404,
+-0.564,
+1.2821
+]
+}
+},
+"efh_c_z4_s1": {
+"name": "Einfamilienhaus C, Zukunft 1",
+"tris": {
+"haus": 2754,
+"lod1": 1283,
+"fassade": 216,
+"garten": 7738
+},
+"teile": {
+"fassade": [
+-5.202,
+-0.1423,
+-5.1577
+],
+"garten": [
+0.0904,
+-0.564,
+1.4746
+]
+}
+},
+"efh_c_z4_s2": {
+"name": "Einfamilienhaus C, Zukunft 2",
+"tris": {
+"haus": 2812,
+"lod1": 1363,
+"fassade": 910,
+"garten": 7738
+},
+"teile": {
+"fassade": [
+0.5877,
+-0.2451,
+-0.5516
+],
+"garten": [
+0.0904,
+-0.564,
+1.2571
+]
+}
+},
+"efh_c_z4_s3": {
+"name": "Einfamilienhaus C, Zukunft 3",
+"tris": {
+"haus": 4917,
+"lod1": 2442,
+"fassade": 782,
+"garten": 7740
+},
+"teile": {
+"fassade": [
+0.0144,
+-0.2643,
+-0.5331
+],
+"garten": [
+0.1404,
+-0.564,
+1.2921
+]
+}
+},
+"mfh_a_z0_s1": {
+"name": "Mehrfamilienhaus A, Frühzeit 1",
+"tris": {
+"haus": 2223,
+"lod1": 642,
+"garten": 8884
+},
+"teile": {
+"garten": [
+-0.1159,
+-0.1984,
+0.473
+]
+}
+},
+"mfh_a_z0_s2": {
+"name": "Mehrfamilienhaus A, Frühzeit 2",
+"tris": {
+"haus": 2473,
+"lod1": 1432,
+"garten": 8884
+},
+"teile": {
+"garten": [
+-0.1222,
+-0.1683,
+1.165
+]
+}
+},
+"mfh_a_z0_s3": {
+"name": "Mehrfamilienhaus A, Frühzeit 3",
+"tris": {
+"haus": 4923,
+"lod1": 2814,
+"fassade": 840,
+"garten": 8736
+},
+"teile": {
+"fassade": [
+-3.2555,
+-0.2578,
+-0.3323
+],
+"garten": [
+-1.2278,
+-0.3171,
+0.8921
+]
+}
+},
+"mfh_a_z1_s1": {
+"name": "Mehrfamilienhaus A, Mittelalter 1",
+"tris": {
+"haus": 5371,
+"lod1": 2290,
+"fassade": 1136,
+"garten": 8291
+},
+"teile": {
+"fassade": [
+-1.494,
+0.05,
+-0.4388
+],
+"garten": [
+-1.4444,
+-0.3171,
+0.8559
+]
+}
+},
+"mfh_a_z1_s2": {
+"name": "Mehrfamilienhaus A, Mittelalter 2",
+"tris": {
+"haus": 6489,
+"lod1": 3256,
+"fassade": 2224,
+"garten": 8303
+},
+"teile": {
+"fassade": [
+-0.355,
+-0.1495,
+-0.2622
+],
+"garten": [
+-0.3244,
+-0.3171,
+0.6057
+]
+}
+},
+"mfh_a_z1_s3": {
+"name": "Mehrfamilienhaus A, Mittelalter 3",
+"tris": {
+"haus": 8436,
+"lod1": 4220,
+"fassade": 2326,
+"garten": 8319
+},
+"teile": {
+"fassade": [
+-0.0019,
+-0.1495,
+-0.8227
+],
+"garten": [
+-0.2744,
+-0.3171,
+0.6057
+]
+}
+},
+"mfh_a_z2_s1": {
+"name": "Mehrfamilienhaus A, Industriezeit 1",
+"tris": {
+"haus": 7605,
+"lod1": 3523,
+"fassade": 1364,
+"garten": 7044
+},
+"teile": {
+"fassade": [
+-0.3508,
+-0.1695,
+-0.1699
+],
+"garten": [
+-0.0699,
+-0.3371,
+0.7926
+]
+}
+},
+"mfh_a_z2_s2": {
+"name": "Mehrfamilienhaus A, Industriezeit 2",
+"tris": {
+"haus": 9073,
+"lod1": 4091,
+"fassade": 2264,
+"garten": 7068
+},
+"teile": {
+"fassade": [
+-0.0293,
+-0.2065,
+-0.5254
+],
+"garten": [
+-0.0699,
+-0.3371,
+0.7926
+]
+}
+},
+"mfh_a_z2_s3": {
+"name": "Mehrfamilienhaus A, Industriezeit 3",
+"tris": {
+"haus": 11222,
+"lod1": 4103,
+"fassade": 3772,
+"garten": 7088
+},
+"teile": {
+"fassade": [
+-0.4474,
+-0.3856,
+-0.4262
+],
+"garten": [
+-0.0199,
+-0.3458,
+0.735
+]
+}
+},
+"mfh_a_z3_s1": {
+"name": "Mehrfamilienhaus A, Moderne 1",
+"tris": {
+"haus": 5522,
+"lod1": 2707,
+"fassade": 304,
+"garten": 6526
+},
+"teile": {
+"fassade": [
+-0.5767,
+-0.3701,
+-0.348
+],
+"garten": [
+-0.2818,
+-0.3671,
+0.417
+]
+}
+},
+"mfh_a_z3_s2": {
+"name": "Mehrfamilienhaus A, Moderne 2",
+"tris": {
+"haus": 6941,
+"lod1": 3507,
+"fassade": 572,
+"garten": 6538
+},
+"teile": {
+"fassade": [
+-0.7092,
+-0.2878,
+-0.7987
+],
+"garten": [
+-0.2818,
+-0.3671,
+0.417
+]
+}
+},
+"mfh_a_z3_s3": {
+"name": "Mehrfamilienhaus A, Moderne 3",
+"tris": {
+"haus": 8550,
+"lod1": 4266,
+"fassade": 738,
+"garten": 6554
+},
+"teile": {
+"fassade": [
+0.0338,
+-0.2878,
+-0.7474
+],
+"garten": [
+-0.2318,
+-0.3671,
+0.417
+]
+}
+},
+"mfh_a_z4_s1": {
+"name": "Mehrfamilienhaus A, Zukunft 1",
+"tris": {
+"haus": 8430,
+"lod1": 4571,
+"fassade": 326,
+"garten": 7510
+},
+"teile": {
+"fassade": [
+-1.2736,
+-0.2533,
+-0.4996
+],
+"garten": [
+-0.2818,
+-0.3671,
+0.452
+]
+}
+},
+"mfh_a_z4_s2": {
+"name": "Mehrfamilienhaus A, Zukunft 2",
+"tris": {
+"haus": 10041,
+"lod1": 5387,
+"fassade": 716,
+"garten": 7534
+},
+"teile": {
+"fassade": [
+-1.5288,
+-0.2533,
+-0.5657
+],
+"garten": [
+-0.2818,
+-0.3671,
+0.452
+]
+}
+},
+"mfh_a_z4_s3": {
+"name": "Mehrfamilienhaus A, Zukunft 3",
+"tris": {
+"haus": 11670,
+"lod1": 6268,
+"fassade": 844,
+"garten": 7564
+},
+"teile": {
+"fassade": [
+0.0338,
+-0.2726,
+-0.5273
+],
+"garten": [
+-0.2318,
+-0.3671,
+0.427
+]
+}
+},
+"mfh_b_z0_s1": {
+"name": "Mehrfamilienhaus B, Frühzeit 1",
+"tris": {
+"haus": 2226,
+"lod1": 622,
+"garten": 9240
+},
+"teile": {
+"garten": [
+0.0366,
+-0.3354,
+0.8531
+]
+}
+},
+"mfh_b_z0_s2": {
+"name": "Mehrfamilienhaus B, Frühzeit 2",
+"tris": {
+"haus": 2460,
+"lod1": 1460,
+"garten": 9270
+},
+"teile": {
+"garten": [
+0.0303,
+-0.3242,
+1.3281
+]
+}
+},
+"mfh_b_z0_s3": {
+"name": "Mehrfamilienhaus B, Frühzeit 3",
+"tris": {
+"haus": 5005,
+"lod1": 2798,
+"fassade": 1662,
+"garten": 9151
+},
+"teile": {
+"fassade": [
+-1.2052,
+-0.1014,
+-1.0288
+],
+"garten": [
+-1.0753,
+-0.4528,
+1.2722
+]
+}
+},
+"mfh_b_z1_s1": {
+"name": "Mehrfamilienhaus B, Mittelalter 1",
+"tris": {
+"haus": 5829,
+"lod1": 2560,
+"fassade": 1096,
+"garten": 8251
+},
+"teile": {
+"fassade": [
+-1.3657,
+0.05,
+-0.3438
+],
+"garten": [
+-1.2363,
+-0.4528,
+1.0556
+]
+}
+},
+"mfh_b_z1_s2": {
+"name": "Mehrfamilienhaus B, Mittelalter 2",
+"tris": {
+"haus": 6511,
+"lod1": 3209,
+"fassade": 1852,
+"garten": 8269
+},
+"teile": {
+"fassade": [
+0.1749,
+-0.1865,
+-0.4782
+],
+"garten": [
+-0.1719,
+-0.4528,
+0.8054
+]
+}
+},
+"mfh_b_z1_s3": {
+"name": "Mehrfamilienhaus B, Mittelalter 3",
+"tris": {
+"haus": 8696,
+"lod1": 4098,
+"fassade": 2046,
+"garten": 8305
+},
+"teile": {
+"fassade": [
+0.0039,
+-0.0957,
+-0.1466
+],
+"garten": [
+-0.1219,
+-0.4528,
+0.8598
+]
+}
+},
+"mfh_b_z2_s1": {
+"name": "Mehrfamilienhaus B, Industriezeit 1",
+"tris": {
+"haus": 6764,
+"lod1": 3041,
+"fassade": 1452,
+"garten": 7675
+},
+"teile": {
+"fassade": [
+-0.0613,
+0.03,
+-0.4242
+],
+"garten": [
+-0.1719,
+-0.4728,
+0.9534
+]
+}
+},
+"mfh_b_z2_s2": {
+"name": "Mehrfamilienhaus B, Industriezeit 2",
+"tris": {
+"haus": 8623,
+"lod1": 3613,
+"fassade": 2400,
+"garten": 7777
+},
+"teile": {
+"fassade": [
+-0.5672,
+-0.3738,
+-0.6101
+],
+"garten": [
+-0.1719,
+-0.4728,
+0.8981
+]
+}
+},
+"mfh_b_z2_s3": {
+"name": "Mehrfamilienhaus B, Industriezeit 3",
+"tris": {
+"haus": 10144,
+"lod1": 3821,
+"fassade": 3548,
+"garten": 7813
+},
+"teile": {
+"fassade": [
+-0.4454,
+-0.3155,
+-0.8783
+],
+"garten": [
+-0.1219,
+-0.4728,
+0.8936
+]
+}
+},
+"mfh_b_z3_s1": {
+"name": "Mehrfamilienhaus B, Moderne 1",
+"tris": {
+"haus": 4828,
+"lod1": 2127,
+"fassade": 238,
+"garten": 7251
+},
+"teile": {
+"fassade": [
+-1.5029,
+-0.3701,
+-0.5395
+],
+"garten": [
+-0.1293,
+-0.5028,
+0.7931
+]
+}
+},
+"mfh_b_z3_s2": {
+"name": "Mehrfamilienhaus B, Moderne 2",
+"tris": {
+"haus": 5086,
+"lod1": 2735,
+"fassade": 238,
+"garten": 7269
+},
+"teile": {
+"fassade": [
+-2.2529,
+-0.3701,
+-0.5395
+],
+"garten": [
+-0.1293,
+-0.5028,
+0.7931
+]
+}
+},
+"mfh_b_z3_s3": {
+"name": "Mehrfamilienhaus B, Moderne 3",
+"tris": {
+"haus": 6488,
+"lod1": 3464,
+"fassade": 234,
+"garten": 7305
+},
+"teile": {
+"fassade": [
+-2.0848,
+-0.3701,
+-6.2487
+],
+"garten": [
+-0.0793,
+-0.5028,
+0.7931
+]
+}
+},
+"mfh_b_z4_s1": {
+"name": "Mehrfamilienhaus B, Zukunft 1",
+"tris": {
+"haus": 7178,
+"lod1": 3807,
+"fassade": 244,
+"garten": 8029
+},
+"teile": {
+"fassade": [
+-2.0466,
+-0.2639,
+-0.5297
+],
+"garten": [
+-0.1293,
+-0.5028,
+0.8281
+]
+}
+},
+"mfh_b_z4_s2": {
+"name": "Mehrfamilienhaus B, Zukunft 2",
+"tris": {
+"haus": 7534,
+"lod1": 4419,
+"fassade": 244,
+"garten": 8055
+},
+"teile": {
+"fassade": [
+-2.0466,
+-0.2639,
+-0.5297
+],
+"garten": [
+-0.1293,
+-0.5028,
+0.8281
+]
+}
+},
+"mfh_b_z4_s3": {
+"name": "Mehrfamilienhaus B, Zukunft 3",
+"tris": {
+"haus": 10124,
+"lod1": 5262,
+"fassade": 230,
+"garten": 8095
+},
+"teile": {
+"fassade": [
+-2.0848,
+-0.2639,
+-6.0846
+],
+"garten": [
+-0.0793,
+-0.5028,
+0.8031
+]
+}
+},
+"mfh_c_z0_s1": {
+"name": "Mehrfamilienhaus C, Frühzeit 1",
+"tris": {
+"haus": 2222,
+"lod1": 640,
+"garten": 8980
+},
+"teile": {
+"garten": [
+-0.0989,
+-0.2196,
+1.2239
+]
+}
+},
+"mfh_c_z0_s2": {
+"name": "Mehrfamilienhaus C, Frühzeit 2",
+"tris": {
+"haus": 2412,
+"lod1": 1432,
+"garten": 9031
+},
+"teile": {
+"garten": [
+-0.1052,
+-0.1929,
+1.5036
+]
+}
+},
+"mfh_c_z0_s3": {
+"name": "Mehrfamilienhaus C, Frühzeit 3",
+"tris": {
+"haus": 5691,
+"lod1": 3295,
+"fassade": 795,
+"garten": 9082
+},
+"teile": {
+"fassade": [
+-1.7523,
+-0.2378,
+0.156
+],
+"garten": [
+-1.2108,
+-0.3196,
+1.4066
+]
+}
+},
+"mfh_c_z1_s1": {
+"name": "Mehrfamilienhaus C, Mittelalter 1",
+"tris": {
+"haus": 6697,
+"lod1": 2714,
+"fassade": 1152,
+"garten": 9365
+},
+"teile": {
+"fassade": [
+-1.5618,
+-0.1495,
+-0.2804
+],
+"garten": [
+-1.3588,
+-0.3021,
+0.9744
+]
+}
+},
+"mfh_c_z1_s2": {
+"name": "Mehrfamilienhaus C, Mittelalter 2",
+"tris": {
+"haus": 7571,
+"lod1": 3312,
+"fassade": 1892,
+"garten": 9383
+},
+"teile": {
+"fassade": [
+-0.312,
+-0.1865,
+-0.6133
+],
+"garten": [
+-0.3074,
+-0.3021,
+0.7241
+]
+}
+},
+"mfh_c_z1_s3": {
+"name": "Mehrfamilienhaus C, Mittelalter 3",
+"tris": {
+"haus": 8424,
+"lod1": 4058,
+"fassade": 2372,
+"garten": 9415
+},
+"teile": {
+"fassade": [
+0.0006,
+-0.2955,
+-0.2198
+],
+"garten": [
+-0.2574,
+-0.3021,
+0.7241
+]
+}
+},
+"mfh_c_z2_s1": {
+"name": "Mehrfamilienhaus C, Industriezeit 1",
+"tris": {
+"haus": 7621,
+"lod1": 2987,
+"fassade": 1364,
+"garten": 7332
+},
+"teile": {
+"fassade": [
+0.4659,
+-0.1366,
+-0.6563
+],
+"garten": [
+-0.3074,
+-0.3221,
+1.201
+]
+}
+},
+"mfh_c_z2_s2": {
+"name": "Mehrfamilienhaus C, Industriezeit 2",
+"tris": {
+"haus": 9360,
+"lod1": 4281,
+"fassade": 3066,
+"garten": 7350
+},
+"teile": {
+"fassade": [
+-0.3358,
+-0.3155,
+-0.5363
+],
+"garten": [
+-0.3074,
+-0.3221,
+1.201
+]
+}
+},
+"mfh_c_z2_s3": {
+"name": "Mehrfamilienhaus C, Industriezeit 3",
+"tris": {
+"haus": 10385,
+"lod1": 3789,
+"fassade": 4182,
+"garten": 7311
+},
+"teile": {
+"fassade": [
+-0.2889,
+0.03,
+-0.4839
+],
+"garten": [
+-0.2574,
+-0.3221,
+1.2646
+]
+}
+},
+"mfh_c_z3_s1": {
+"name": "Mehrfamilienhaus C, Moderne 1",
+"tris": {
+"haus": 4357,
+"lod1": 2287,
+"fassade": 342,
+"garten": 7201
+},
+"teile": {
+"fassade": [
+-0.4088,
+-0.2878,
+-0.8561
+],
+"garten": [
+-0.2648,
+-0.3521,
+1.0442
+]
+}
+},
+"mfh_c_z3_s2": {
+"name": "Mehrfamilienhaus C, Moderne 2",
+"tris": {
+"haus": 5614,
+"lod1": 2871,
+"fassade": 440,
+"garten": 7233
+},
+"teile": {
+"fassade": [
+0.0001,
+-0.3195,
+-0.3085
+],
+"garten": [
+-0.2648,
+-0.3521,
+1.0442
+]
+}
+},
+"mfh_c_z3_s3": {
+"name": "Mehrfamilienhaus C, Moderne 3",
+"tris": {
+"haus": 6223,
+"lod1": 3248,
+"fassade": 404,
+"garten": 7180
+},
+"teile": {
+"fassade": [
+-0.933,
+-0.2878,
+-0.2139
+],
+"garten": [
+-0.2148,
+-0.3521,
+1.1837
+]
+}
+},
+"mfh_c_z4_s1": {
+"name": "Mehrfamilienhaus C, Zukunft 1",
+"tris": {
+"haus": 5259,
+"lod1": 2913,
+"fassade": 464,
+"garten": 8150
+},
+"teile": {
+"fassade": [
+-0.1713,
+-0.2533,
+-0.5398
+],
+"garten": [
+-0.2648,
+-0.3521,
+1.0792
+]
+}
+},
+"mfh_c_z4_s2": {
+"name": "Mehrfamilienhaus C, Zukunft 2",
+"tris": {
+"haus": 6879,
+"lod1": 3773,
+"fassade": 366,
+"garten": 8043
+},
+"teile": {
+"fassade": [
+-0.0251,
+-0.2533,
+-0.5025
+],
+"garten": [
+-0.2648,
+-0.3521,
+1.2187
+]
+}
+},
+"mfh_c_z4_s3": {
+"name": "Mehrfamilienhaus C, Zukunft 3",
+"tris": {
+"haus": 8725,
+"lod1": 4790,
+"fassade": 700,
+"garten": 8065
+},
+"teile": {
+"fassade": [
+-0.8707,
+-0.2533,
+-0.5437
+],
+"garten": [
+-0.2148,
+-0.3521,
+1.1937
+]
+}
+}
+}

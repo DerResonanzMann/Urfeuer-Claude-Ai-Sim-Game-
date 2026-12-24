@@ -1,0 +1,6 @@
+Modelle aus der Bauapp, noch nicht ins Spiel eingebaut.
+haeuser/   90 Häuser: efh = Einfamilienhaus, mfh = Mehrfamilienhaus, a bis c, z0 bis z4 = Frühzeit bis Zukunft, s1 bis s3 = Stufe
+           _LOD1 = Ferne, _fassade = Schmuck, _garten = Garten mit Zaun. Versatz der Teile steht in liste.json
+figuren/   100 Figuren mit Skelett und fünf Bewegungen (Stehen, Gehen, Rennen, Winken, Arbeiten), je Sommer und Winter
+rezepte/   Baupläne, in der Bauapp wieder zu öffnen
+Alle Dateien: GLB mit WebP-Texturen und Meshopt, ein Netz, ein Material.
