@@ -22,11 +22,11 @@ export function extendAusbau(Sim) {
   const F = Sim.prototype.finish, P = Sim.prototype.plan; Object.assign(Sim.prototype, {
     finish(b, v, p) { const neu = !b.done; F.call(this, b, v, p); if (neu && b.done && istNeu(b)) { b.hs = b.k === 'huette' ? 2 : 1 } },
     plan(v) { P.call(this, v); if (!(v.auT > this.t)) { v.auT = this.t + DAY * .5; this.ausbau(v) } },
-    ausbau(v) { for (const b of v.b) if (b.done && istNeu(b) && b.k !== 'zelt' && !b.over && !(b.fire > 0) && b.hp > 90 && stufe(b) < 3 && (b.occ || b.fam) && this.r() < .035) { const S = v.store, k = S.bretter > 14 ? 'bretter' : S.holz > 24 ? 'holz' : null; if (!k) return; S[k] -= 5; b.hs = stufe(b) + 1; b.zu = 0; b.mo = 0; b.hu = this.t; this.emit('done', { b }); return } }
+    ausbau(v) { for (const b of v.b) if (b.done && istNeu(b) && b.k !== 'zelt' && !b.over && !(b.fire > 0) && b.hp > 90 && stufe(b) < 3 && (b.occ || b.fam) && this.r() < .035) { const S = v.store, k = S.bretter > 14 ? 'bretter' : S.holz > 24 ? 'holz' : null; if (!k) return; S[k] -= 5; b.hs = stufe(b) + 1; b.sm = 0; b.mo = 0; b.hu = this.t; this.emit('done', { b }); return } }
   })
 }
 export const DAUER = 40;
-export const alter = b => b.zu ?? h1(b.id + .9) * .5;
+export const alter = b => b.sm ?? h1(b.id + .9) * .5;
 export const wuchs = b => (b.mo ?? 0) * (ART[b.k] > 2 ? .45 : 1);
 // Garten: Teile je Zeitalter in zwei Fassungen
 const GD = [[5, 4.4], [5.8, 5], [6.2, 5.2], [8.2, 6.2], [8.2, 6.2]], GT = {};
