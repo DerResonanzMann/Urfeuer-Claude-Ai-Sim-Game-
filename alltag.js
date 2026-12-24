@@ -4,7 +4,7 @@ import { DAY } from './time.js';
 import { clamp, dist } from './world.js';
 const TAU = Math.PI * 2;
 export const LEIDEN = { knoechel: 'Verstauchter Knöchel', schnitt: 'Schnittwunde', bruch: 'Gebrochenes Bein', wunde: 'Kampfwunde', husten: 'Erkältung' };
-const LAUF = { knoechel: .5, bruch: .7, schnitt: .12, wunde: .3, husten: .1 }, ARBEIT = { knoechel: .4, bruch: .8, schnitt: .45, wunde: .5, husten: .25 }, DAUER = { knoechel: .8, schnitt: .9, wunde: 1.6, bruch: 2.6, husten: .9 };
+const LAUF = { knoechel: .5, bruch: .7, schnitt: .12, wunde: .3, husten: .1, frost: .3, hitz: .6, brand: .2 }, ARBEIT = { knoechel: .4, bruch: .8, schnitt: .45, wunde: .5, husten: .25, frost: .55, hitz: .7, brand: .5 }, DAUER = { knoechel: .8, schnitt: .9, wunde: 1.6, bruch: 2.6, husten: .9, frost: 1.4, hitz: .6, brand: 1.8 };
 const WZ = { axt: { n: 'eine Axt aus Stein', tool: 'axe' }, hacke: { n: 'eine Hacke aus Stein', tool: 'pick' }, speer: { n: 'einen Speer', tool: 'spear' } };
 export const KUGEL = [.4, .29, .2];
 export function extendAlltag(Sim) {

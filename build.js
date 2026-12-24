@@ -1,15 +1,15 @@
 // Hausbau Stück für Stück, Bauplätze am Wegenetz, neue Wege aus Trampelpfaden, Dorfgestaltung
 import { clamp, lerp, dist } from './world.js';
 import { BD } from './data.js';
-import { PARTS } from './parts.js';
+import { teile } from './haustyp.js';
 import { DAY } from './time.js';
 const TAU = Math.PI * 2, STONE = ['stein', 'quader'];
 const NAMES = { holz: 'einen Stamm', stein: 'einen Stein', quader: 'einen Quader', bretter: 'ein Brett', balken: 'einen Balken', ziegel: 'Ziegel', glas: 'eine Scheibe', leder: 'Leder', eisen: 'ein Eisenteil', kohle: 'Kohle' };
 const BRING = { balken: 'Balken', ziegel: 'Ziegel', glas: 'Glas', holz: 'Holz', stein: 'Steine', leder: 'Leder', kohle: 'Kohle', bretter: 'Bretter', quader: 'Quader', eisen: 'Eisen' };
 export const PHASES = ['Fundament', 'Rohbau', 'Dach', 'Ausbau'];
-export const partsOf = b => { const M = BD[b.k].m; return PARTS[M[b.m % Math.max(1, M.length)]] };
+export const partsOf = b => teile(b);
 export const allesDa = b => { for (const k in b.cost) if ((b.got[k] || 0) < b.cost[k]) return false; return true };
-export const phaseOf = b => { if (!b.done && b.prog === 0 && !allesDa(b)) return 'Material sammeln'; const P = partsOf(b); if (!P) return b.prog < .5 ? 'Boden' : 'Zaun'; let i = 0; for (const q of P.ph) if (b.prog >= q - 1e-6 && q < 1) i++; return PHASES[Math.min(3, i)] };
+export const phaseOf = b => { if (!b.done && b.prog === 0 && !allesDa(b)) return 'Material sammeln'; const P = partsOf(b); if (!P || !P.ph.length) return b.prog < .5 ? 'Boden' : 'Zaun'; for (const [n, e] of P.ph) if (b.prog < e) return n; return P.ph[P.ph.length - 1][0] };
 
 export function extendBuild(Sim) {
   Object.assign(Sim.prototype, {
@@ -18,7 +18,7 @@ export function extendBuild(Sim) {
       const D = BD[b.k], P = partsOf(b), T = Object.entries(D.cost), n = T.reduce((s, e) => s + e[1], 0), left = { s: [], w: [] };
       for (const [k, c] of T) left[STONE.includes(k) ? 's' : 'w'].push([k, c]);
       const ns = left.s.reduce((a, e) => a + e[1], 0), cls = [];
-      for (let i = 0; i < n; i++) cls.push(!ns ? 'w' : ns === n ? 's' : P ? P.cls[Math.min(63, (i + .5) / n * 64 | 0)] : 'w');
+      for (let i = 0; i < n; i++) cls.push(!ns ? 'w' : ns === n ? 's' : P ? i < ns ? 's' : 'w' : 'w');
       const cs = cls.filter(c => c === 's').length, pick = (L, i, N) => { const t = (i + .5) / N * L.reduce((a, e) => a + e[1], 0); let a = 0; for (const [k, c] of L) { a += c; if (t < a) return k } return L[L.length - 1][0] };
       let is = 0, iw = 0; b.seq = cls.map(c => c === 's' ? pick(left.s, is++, cs) : pick(left.w, iw++, n - cs)); b.cost = {}; for (const k of b.seq) b.cost[k] = (b.cost[k] || 0) + 1;
       if (keep) for (const k in b.cost) b.got[k] = b.done ? b.cost[k] : Math.max(Math.min(b.got[k] || 0, b.cost[k]), this.used(b, k, Math.ceil(b.prog * b.seq.length - 1e-6)));
@@ -27,8 +27,8 @@ export function extendBuild(Sim) {
     unit(b) { return Math.min(b.seq.length - 1, Math.floor(b.prog * b.seq.length + 1e-6)) },
     // Standplatz am Rand der Baustelle, möglichst nah am nächsten Bauteil
     spotAt(b) {
-      const D = BD[b.k], P = partsOf(b), c = P ? P.ctr[Math.min(63, this.unit(b) / b.seq.length * 64 | 0)] : [this.rnd(-D.w / 2, D.w / 2), this.rnd(-D.d / 2, D.d / 2)], hw = D.w / 2 + .45, hd = D.d / 2 + .45;
-      let u = c[0] + this.rnd(-.7, .7), w = c[1] + this.rnd(-.7, .7);
+      const D = BD[b.k], P = partsOf(b), c = P ? P.at(b.prog + .5 / b.seq.length) : [this.rnd(-D.w / 2, D.w / 2), this.rnd(-D.d / 2, D.d / 2)], hw = D.w / 2 + .2, hd = D.d / 2 + .2;
+      let u = c[0] + this.rnd(-.25, .25), w = c[1] + this.rnd(-.25, .25);
       if (Math.abs(u) / hw > Math.abs(w) / hd) { u = Math.sign(u || 1) * hw; w = clamp(w, -hd, hd) } else { w = Math.sign(w || 1) * hd; u = clamp(u, -hw, hw) }
       return { ...this.local(b, u, w), f: this.local(b, c[0], c[1]) };
     },

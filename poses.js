@@ -1,5 +1,5 @@
 // Bewegungen: füllt 16 Gelenke (je rx,ry,rz). 0 Hüfte 1 Brust 2 Kopf 3-5 linker Arm 6-8 rechter Arm 9-11 linkes Bein 12-14 rechtes Bein 15 Umhang
-const S = Math.sin, C = Math.cos, cl = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x) }, mix = (a, b, t) => a + (b - a) * t;
+const TAU2 = Math.PI * 2, S = Math.sin, C = Math.cos, cl = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x) }, mix = (a, b, t) => a + (b - a) * t;
 export const out = { off: 0, rx: 0, k: 12, up: 0 };
 const P = new Float32Array(48); export { P };
 const b = (i, x, y = 0, z = 0) => { P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z };
@@ -55,6 +55,18 @@ export function humanPose(p, t, ph) {
     case 'stemmen': { const k = (q % 2.2) / 2.2, z = ss(.1, .42, k) * (1 - ss(.66, .95, k)); leg(1, 1.15, .85, .1, .3); leg(-1, .1, 1.25, .16, .5); out.off = -.34 - z * .04; b(0, .1 - z * .22); b(1, .34); b(2, -.1); arm(1, 1.02, -.1, .3 + z * .2); arm(-1, 1.02, -.1, .3 + z * .2); out.k = 18; break }
     case 'hochdruecken': { const k = (q % 2.2) / 2.2, z = ss(.1, .42, k) * (1 - ss(.7, .95, k)); b(0, .12); b(1, -.05 - z * .08); b(2, -.35); arm(1, mix(2.0, 2.55, z), .05, mix(.95, .2, z)); arm(-1, mix(2.0, 2.55, z), .05, mix(.95, .2, z)); leg(1, .4, mix(.5, .15, z), .08); leg(-1, -.25, mix(.35, .1, z), .1); out.off = mix(-.07, -.03, z); out.k = 18; break }
     case 'husten': { const u = Math.max(0, S(t * 7 + i)); b(0, .08); b(1, .22 + u * .2); b(2, .3 + u * .12); arm(-1, 1.5, -.12, 2.05); arm(1, .5, .05, 1.1); leg(1, .05, .05, .06); leg(-1, 0, .05, .06); break }
+    // Löschkette: Eimer von einer Seite annehmen und zur anderen weitergeben
+    case 'eimer': { const u = S(q * TAU2 / 1.7), v = Math.abs(C(q * TAU2 / 1.7)); b(0, .1, u * .25); b(1, .16, u * .75); b(2, .05, u * .45); arm(1, .75 + v * .15, u * .28, .7); arm(-1, .75 + v * .15, -u * .28, .7); leg(1, .12, .2, .14); leg(-1, .05, .18, .14); out.off = -.03; out.k = 18; break }
+    // Zu zweit eine Trage tragen: Arme hängen gestreckt an den Holmen
+    case 'tragen2': { gait(.36, .7, .03, .02, .03); arm(1, .1, .1, .08); arm(-1, .1, .1, .08); b(2, -.02); break }
+    // Karren oder Wagen schieben, Hände vorn am Griff
+    case 'schieben': { gait(.4, .75, .2, .02, .03); arm(1, .85, .04, .5); arm(-1, .85, .04, .5); b(2, -.12); break }
+    // Verletzt am Boden sitzen, sich das Bein halten, ab und zu um Hilfe winken
+    case 'verletzt': { const s = S(t * 1.6 + i), w = S(t * .5 + i) > .45 ? 1 : 0; leg(1, 1.35, .35, .12, .1); leg(-1, 1.75, 1.45, .16, .1); out.off = -.8; b(1, w ? -.05 : .34 + s * .03); b(2, w ? -.12 : .3, s * .08); arm(1, .95, -.08, .5); if (w) arm(-1, 2.5 + S(t * 8) * .12, .3, .3); else arm(-1, 1.05, -.1, .55); out.k = 7; break }
+    // Sarg an Seilen herunterlassen
+    // Auf der Trage liegen: ruhig atmen, eine Hand auf dem Bauch
+    case 'bahre': { out.rx = -Math.PI / 2; out.up = .02; const s = S(t * 1.5 + i) * .02; b(1, s); arm(1, .75 + s, -.25, 1.15); arm(-1, .08, .1, .1); leg(1, .02, .04, .05); leg(-1, .12, .3, .05); b(2, .05, S(t * .4 + i) * .3); out.k = 9; break }
+    case 'ablassen': { const s = S(t * 1.3 + i) * .05; b(0, .14); b(1, .26); b(2, .34); arm(1, .95 + s, -.06, .42); arm(-1, .75 - s, -.06, .5); leg(1, .42, .4, .12, .2); leg(-1, -.12, .3, .12); out.off = -.07; out.k = 7; break }
     case 'schaufel': { const T = 1.7, u = (q % T) / T, r = u < .35 ? ss(0, .35, u) : u < .65 ? 1 - ss(.35, .65, u) * 1.6 : -.6 * (1 - ss(.65, 1, u)), v = ss(.35, .65, u) * (1 - ss(.8, 1, u)); two(mix(1.0, .55, r) + v * .55, mix(.75, .35, r) + v * .35, mix(.5, 1.0, r) - v * .9, v * .75, mix(.42, .75, r) - v * .3); b(0, mix(.2, .34, r)); leg(1, .5, .6, .1); leg(-1, -.12, .4, .1); b(2, .2, v * .4); out.off = mix(-.08, -.16, r); out.k = 22; break }
     case 'fahrer': { const s = S(t * .9 + i) * .22; leg(1, 1.45, 1.35, .12, .1); leg(-1, 1.45, 1.35, .12, .1); out.off = -.62; b(1, .06 + br); b(2, -.04, S(t * .5 + i) * .4); arm(1, 1.0 + s, -.05, .75); arm(-1, 1.0 - s, -.05, .75); break }
     case 'drill': { const s = S(t * 46) * .02; b(0, .12); b(1, .25 + s); two(.8 + s, .75, .55 + s, 0, .3); leg(1, .4, .45, .16); leg(-1, -.2, .3, .16); out.off = -.08 + s * .4; b(2, .2); break }

@@ -15,5 +15,5 @@ export function seilBild(V) {
   const s = V.sim, w = s.w, S = V.seile; if (V.C.d < 110) for (const v of s.villages) for (const o of [v.fb, v.fm?.d]) {
     const A = o?.a; if (!A || A.ph !== 'ziehen' && A.ph !== 'fest' && A.ph !== 'binden') continue; const y = w.h(o.x, o.z); if (!V.seenB(o.x, y + 2, o.z)) continue; const win = (1 - A.w) * Math.PI / 2, h = A.H * .74, L = LAGE(o, y), an = [L.x + Math.sin(A.r) * Math.sin(win) * h, L.y + Math.cos(win) * h, L.z + Math.cos(A.r) * Math.sin(win) * h], f = A.t / RUCK % 1, straff = A.ph === 'ziehen' ? smooth(.1, .3, f) * (1 - smooth(.62, .9, f)) : A.ph === 'fest' ? .8 : 0;
     A.cr.forEach((id, i) => { const p = id && s.byId.get(id); if (!p || !p.vis || i === 0 || (i === 3 || i === 4) && p.anim !== 'seilziehen' && p.anim !== 'seilhalten') return; const px = p.sx ?? p.x, pz = p.sz ?? p.z, r = p.sr ?? p.rot, gy = w.h(px, pz), fest = p.anim === 'seilziehen' || p.anim === 'seilhalten', hand = [px + Math.sin(r) * .42, gy + (fest ? 1.02 : .3), pz + Math.cos(r) * .42]; S.seil(an, hand, .12 + (1 - straff) * .55); const hi = [px - Math.sin(r) * .55 + Math.cos(r) * .25, gy + .03, pz - Math.cos(r) * .55 - Math.sin(r) * .25]; if (fest) { S.strecke(hand, [px + Math.cos(r) * .22, gy + .8, pz - Math.sin(r) * .22], .021); S.strecke([px + Math.cos(r) * .22, gy + .8, pz - Math.sin(r) * .22], hi, .021) } })
-  } S.ende()
+  }
 }
