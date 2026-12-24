@@ -74,6 +74,7 @@ body.walk #vil,body.walk #res{display:none}
 
 /* Einstellungen und Welt als Blatt: das Spiel bleibt sichtbar, Änderungen sieht man sofort */
 #fen.blatt{background:none;pointer-events:none;place-items:stretch end}#fen.blatt .fb{pointer-events:auto;width:min(430px,100%);height:100%;grid-template:auto auto 1fr/1fr;background:#111316ee}
+@media(min-width:701px){#fen.links{place-items:stretch start;padding-top:calc(var(--t) + 56px);padding-bottom:calc(var(--b) + 66px)}}
 #fen.blatt nav{flex-direction:row;border-right:0;border-bottom:1px solid var(--ln);padding:6px 8px;gap:4px;overflow-x:auto}#fen.blatt nav button{flex:none;min-height:34px}
 #fen.blatt .z,#fen.blatt section,#fen.blatt h3,#fen.blatt header,#fen.blatt nav{transition:opacity .15s}#fen.zieh .fb{background:#11131600!important;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}#fen.zieh header,#fen.zieh nav,#fen.zieh h3,#fen.zieh .z:not(.hier){opacity:0}#fen.zieh .hier{background:#111316e6;border-radius:12px;padding:8px 12px;margin:0 -12px}
 @media(max-width:700px){#fen.blatt{place-items:end stretch;padding-top:0}#fen.blatt .fb{width:100%;height:min(47vh,420px)}#fen.blatt header{padding:4px 4px 2px 14px}#fen.blatt h2{font-size:15px}#fen.blatt main{padding:0 14px 16px}}
@@ -85,4 +86,3 @@ body.walk #vil,body.walk #res{display:none}
 .pc #ml{counter-reset:n}.pc #ml button{counter-increment:n}.pc #ml button::after{content:counter(n);margin-left:auto;opacity:.55;font-size:12px}
 .tl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14px;margin:4px 0 10px}.tl b{font-weight:600;white-space:nowrap}.tl span{color:var(--mu)}
 .pc #mb .row button{position:relative}.pc #mb .row [data-k]::after{position:absolute;right:9px;bottom:5px;margin:0;font-size:9.5px}
-.pc #tray .row+.row{counter-reset:t}.pc #tray .it{position:relative;counter-increment:t}.pc #tray .it::after{content:counter(t);position:absolute;top:3px;right:6px;font-size:9.5px;opacity:.55}.pc #tray .it:nth-child(n+10)::after{content:none}

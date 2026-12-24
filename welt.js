@@ -8,7 +8,7 @@ const FI = { fruehling: 'baum', sonnwend: 'feuer', ernte: 'essen', advent: 'haus
 export function weltfenster(A) { // A: opt, I, mobile, S(), tu(name, wert), sprung(art, wert)
   const { opt, I, mobile } = A, R = f => REGELN.filter(r => r[1] === f && !['jahr', 'wetter', 'feste'].includes(r[0])).map(([k, , n, h, o]) => wahl('r.' + k, o, A.S().R(k), n, h));
   return {
-    titel: 'Diese Welt', takt: 1, art: 'blatt', tabs: [['zeit', 'sonne', 'Zeit und Feste'], ['leben', 'menschen', 'Menschen'], ['orte', 'haus', 'Orte'], ['natur', 'baum', 'Natur'], ['gefahr', 'schwert', 'Gefahren']],
+    titel: 'Diese Welt', takt: 1, art: 'blatt links', tabs: [['zeit', 'sonne', 'Zeit und Feste'], ['leben', 'menschen', 'Menschen'], ['orte', 'haus', 'Orte'], ['natur', 'baum', 'Natur'], ['gefahr', 'schwert', 'Gefahren']],
     html(t) {
       const S = A.S(), d = S.datum; if (t === 'zeit') return `<p class="tx"><b>${d.lang}, Jahr ${S.year}</b><br>${SEAS[Math.floor(S.season)][0]}, ${Math.round(S.temp())} Grad</p>`
         + gruppe('Fest jetzt feiern', '<div class="kg">' + MIT.map(f => knopf('f.' + f[0], I[FI[f[0]]] || I.stern, f[1])).join('') + '</div>', '<p class="hi">Springt zum Tag des Festes. Schmuck und Marktstände stehen dann schon. Der Weihnachtsmarkt läuft jedes Jahr vom 6. bis zum 14. Dezember. Menschen altern dabei nicht.</p>')
