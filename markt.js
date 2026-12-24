@@ -23,7 +23,7 @@ export function extendMarkt(Sim) {
       for (const R of RR) for (let i = 0; i < 24; i++) {
         const a = a0 + (i % 4) * Math.PI / 2 + ((i >> 2) % 2 ? 1 : -1) * ((i >> 2) + 1 >> 1) * .26, x = v.x + Math.sin(a) * R, z = v.z + Math.cos(a) * R, rot = a + Math.PI, s = Math.sin(rot), c = Math.cos(rot); if (S.some(o => dist(o, { x, z }) < 3.1) || v.fb && dist(v.fb, { x, z }) < 3 || v.fm?.d && dist(v.fm.d, { x, z }) < 2.9) continue;
         if (arme.some(r => r.pts.some(q => dist(q, { x, z }) < 2.5))) continue; let ok = true, h0 = W.h(x, z); for (const [u, w] of [[-1.2, -.8], [1.2, -.8], [-1.2, .8], [1.2, .8], [0, 0], [0, 1.6], [-.8, 1.6], [.8, 1.6], [0, -1.4]]) { const X = x + u * c + w * s, Z = z - u * s + w * c; if (!W.walk(X, Z) || W.soil[W.idx(X, Z)] || Math.abs(W.h(X, Z) - h0) > .55) { ok = false; break } } if (!ok) continue;
-        if (v.b.some(b => b.k !== 'feuer' && dist(b, { x, z }) < (BD[b.k].w < 1.6 ? 1.7 : Math.max(BD[b.k].w, BD[b.k].d) / 2 + 1.5))) continue; if (this.nearest(W.trees, { x, z }, t => t.st < 2, 1.9)) continue; return { x, z, rot }
+        if (v.b.some(b => b.k !== 'feuer' && dist(b, { x, z }) < (BD[b.k].w < 1.6 ? 1.7 : Math.max(BD[b.k].w, BD[b.k].d) / 2 + 1.5))) continue; if (this.nearest(W.trees, { x, z }, t => t.st < 2, 1.9) || W.rocks.some(r => r.n > 0 && dist(r, { x, z }) < r.s + 1.8)) continue; return { x, z, rot }
       } return null
     },
     marktPlan(v, M) {
