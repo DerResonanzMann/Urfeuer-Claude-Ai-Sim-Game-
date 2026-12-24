@@ -1,7 +1,11 @@
 // Anzeige von Winterschmuck, Schneemännern, Schneebällen, Feuerwerk, Schlafplätzen und Wetterereignissen
 import { modell } from './haustyp.js';
 import * as T from 'three';
-import { Pool, G } from './gfx.js';
+import { Pool, G, U, traufe } from './gfx.js';
+import { typ, AN } from './haustyp.js';
+import { hoehe } from './baum.js';
+import { schippW } from './poses.js';
+import { SIZE, HALF } from './world.js';
 import { DOORS } from './doors.js';
 import { BD } from './data.js';
 import { marktPools, marktBild, marktDampf } from './festmarkt.js';
@@ -22,7 +26,37 @@ export function winter(V, B) {
   marktBild(V, B);
   for (const p of s.people) if (p.obd && p.pl && p.state === 'live') { const y = w.h(p.pl.x, p.pl.z); if (nah(p.pl.x, y, p.pl.z, 70)) eins(B.schlafplatz, B.schlafplatz.put(p.pl.x, y, p.pl.z, p.pl.r + Math.PI / 2)) }
 }
+// ---------- Schneehaufen, Eiszapfen, Radspuren
+const TR = new Map(), zu = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s) };
+export function schneeDinge(V, B, dt) {
+  const s = V.sim, w = s.w, C = V.C, W = w, sh = U.uSh.value, mo = V.mobile, L = V.gLod || 1; if (C.d < 130 && s.weather.ground > .02 || V.hfL?.length) {
+    // Sichtbare Wallstücke sammeln, dazu lose Brocken am geräumten Rand
+    V.hfT = (V.hfT || 0) - dt; if (V.hfT < 0 || !V.hfL) { V.hfT = .3; const O = V.hfL = [], K = V.hfB = [], R = Math.min(mo ? 28 : 56, 20 + C.d * .6) * L | 0, X = Math.floor(C.x + HALF), Z = Math.floor(C.z + HALF), F = W.hf; for (let j = Math.max(1, Z - R); j < Math.min(SIZE - 1, Z + R); j++) for (let i = Math.max(1, X - R); i < Math.min(SIZE - 1, X + R); i++) { const k = j * SIZE + i, h = F[k]; if (h > 10 || F[k - 1] > 22 || F[k + 1] > 22 || F[k - SIZE] > 22 || F[k + SIZE] > 22) O.push(i - HALF + .5, j - HALF + .5); else if (W.rm[k] < 90) continue; if (h > 40 && O.length) for (let n = 0; n < 5; n++) { const a = zu(i + n * 7, j), b = zu(j + n * 3, i), x = i - HALF + a * 2.6 - .8, z = j - HALF + b * 2.6 - .8, e = W.idx(x, z); if (W.rm[e] > 120 && F[e] < 60) { const r = zu(a * 91, b * 37); K.push(x, z, r > .965 ? .15 : .022 + r * r * .055, a * 6, b * 6) } } } }
+    const O = V.hfL, Q = V.hfM; for (let k = 0; k < O.length; k += 2) { if (!V.seenB(O[k], w.h(O[k], O[k + 1]), O[k + 1])) continue; if (!Q.kachel(O[k], O[k + 1])) break } if (C.d < 60) { const K = V.hfB; for (let k = 0; k < K.length; k += 5) Q.brocken(K[k], w.h(K[k], K[k + 1]) + .07 + K[k + 2] * .4, K[k + 1], K[k + 2], K[k + 3], K[k + 4]) }
+  }
+  // Schnee auf der Schaufel
+  if (C.d < 45) for (const p of s.people) if (p.vis && p.anim === 'schippen') { const [t, h, k] = schippW(p.at), sd = p.sd || -1; if (k > .26 && k < .6) { const a = p.sr + sd * t * 1.15, r = 1.12 - .1 * h, x = p.sx + Math.sin(a) * r, z = p.sz + Math.cos(a) * r, f = p.schl || 1; for (let n = 0; n < 5; n++) V.hfM.brocken(x + (zu(n, 3) - .5) * .2, w.h(p.sx, p.sz) + .12 + h * .62 + zu(n, 7) * .07, z + (zu(n, 5) - .5) * .2, (.07 + zu(n, 1) * .05) * f, n, n * 2) } }
+  V.hfM.end();
+  const f = s.zapf || 0; if (f > .08 && C.d < 90) for (const v of s.villages) for (const b of v.b) {
+    if (!b.done || BD[b.k].w < 2.6 || b.k === 'feld' || b.k === 'zelt') continue; const y = w.h(b.x, b.z), cp = V.cam.position, d = Math.hypot(b.x - cp.x, y - cp.y, b.z - cp.z); if (d < 6 || d > (mo ? 30 : 62) * L || !V.seenB(b.x, y + 2, b.z) || V.cut && V.cut.b === b || b.fade || V.hides(b, BD[b.k], y)) continue; const t = AN.an && typ(b), E = t && V.nh.D.get(t.key), neu = E && E.st === 2, M = BD[b.k].m, n = M[b.m % Math.max(1, M.length)], key = neu ? t.key : n; let P = TR.get(key); if (!P) { const g = neu ? E.voll.g0 : G[n]; if (!g) continue; P = traufe(g.attributes.position, g.index); TR.set(key, P) } const q0 = b.sx || 1, mx = neu ? t.m * q0 : q0, my = neu ? t.y * q0 : q0, S = Math.sin(b.rot), K = Math.cos(b.rot);
+    for (let i = 0; i < P.length; i++) { const a = zu(b.id + .3, i); if (a > .34 + .34 * f) continue; const e = P[i], u = e[0] * mx, q = e[2] * mx; if (Math.hypot(b.x + u * K + q * S - cp.x, y + e[1] * my - cp.y, b.z - u * S + q * K - cp.z) < 5) continue; const j = B.zapfen.put(b.x + u * K + q * S, y + e[1] * my, b.z - u * S + q * K, b.rot + e[3], 1, { sx: .8 + a, sy: f * (.5 + 1.1 * zu(i, b.id)) }); if (j < 0) return; B.zapfen.attr(j, 'iA', 1, 1, 1, 1); B.zapfen.attr(j, 'iB', 1, 1, 1, 0); B.zapfen.attr(j, 'iC', .95, 1, 1.05, 0) }
+  }
+}
+// Alles mit Rädern hinterlässt Spuren: zwei Rillen, bei Pferdewagen und Karren schmaler
+export function radspur(V, o, x, z, r, sp, br) { if (V.C.d > 70) return; const n = U.uSnow.value, w = V.sim.w, k = w.idx(x, z); if (n < .12 && U.uWet.value < .3 || w.dk[k]) { o.lrx = undefined; return } if (o.lrx === undefined || Math.hypot(x - o.lrx, z - o.lrz) > 5) { o.lrx = x; o.lrz = z; return } const d = Math.hypot(x - o.lrx, z - o.lrz); if (d < .16) return; const m = Math.min(9, Math.ceil(d / .2)), S = Math.sin(r), K = Math.cos(r), a0 = Math.atan2(x - o.lrx, z - o.lrz), T0 = n > .12 ? .75 + .25 * n : .55; for (let i = 1; i <= m; i++) { const X = o.lrx + (x - o.lrx) * i / m, Z = o.lrz + (z - o.lrz) * i / m; for (const s of sp ? [-1, 1] : [0]) V.tr_.stamp(X + K * s * sp, Z - S * s * sp, a0, .17, br, T0) } o.lrx = x; o.lrz = z }
+export function raeder(V) {
+  const s = V.sim; if (V.C.d > 70) return; for (const p of s.people) { if (!p.vis || p.car) continue; if (p.wagon) radspur(V, p, p.sx - Math.sin(p.sr) * 1.2, p.sz - Math.cos(p.sr) * 1.2, p.sr, .62, .09); else if (p.cart) radspur(V, p, p.sx + Math.sin(p.sr) * .9, p.sz + Math.cos(p.sr) * .9, p.sr, .34, .085); else if (p.tool === 'fraese' || p.tool === 'maeher') radspur(V, p, p.sx + Math.sin(p.sr) * .7, p.sz + Math.cos(p.sr) * .7, p.sr, .27, .08); else p.lrx = undefined }
+  for (const v of s.villages) for (const c of v.cars || []) if (c.sx !== undefined) radspur(V, c, c.sx, c.sz, c.sr, c.ty === 1 || c.ty === 4 ? .8 : .66, .15)
+}
+// Beim Hacken rieselt der Schnee aus der Krone, beim ersten Schlag kommt ein ganzer Schwall
+export function baumSchnee(V, t, m = 1) {
+  const n = U.uSnow.value; if (n < .25) return; const w = V.sim.w, h = w.h(t.x, t.z), H = hoehe(t), R = H * .24, erst = !(t.sr0 > V.t - 200); t.sr0 = V.t; const N = Math.round((erst ? 90 : 34) * n * (V.mobile ? .5 : 1)); for (let i = 0; i < N; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R, y = h + H * (.45 + Math.random() * .45), l = Math.sqrt(2 * (y - h) / 5.5); V.part.add({ x: t.x + Math.cos(a) * r, y, z: t.z + Math.sin(a) * r, vx: (Math.random() - .5) * .5, vy: -Math.random() * .8, vz: (Math.random() - .5) * .5, g: 5, l: Math.min(2.2, l), s: .05 + Math.random() * (erst ? .2 : .13), c: Math.random() < .5 ? [.95, .97, 1] : [.86, .91, .98], al: .95, q: 28, vr: 2 }) }
+  for (let i = 0; i < (erst ? 7 : 2); i++) V.part.add({ x: t.x + (Math.random() - .5) * R * 1.6, y: h + H * (.35 + Math.random() * .3), z: t.z + (Math.random() - .5) * R * 1.6, vx: 0, vy: -1.6, vz: 0, l: 1.7, s: .5, s1: 1.9, c: [.92, .95, 1], al: .42 })
+}
 export function winterEreignis(V, e) {
+  if (e.k === 'schipp') { if (Math.hypot(e.x - V.C.x, e.z - V.C.z) > 60) return true; const y = V.sim.w.h(e.x, e.z) + .8, t = .48, n = V.mobile ? 12 : 30; for (let i = 0; i < n; i++) { const X = e.x + (Math.random() - .5) * .25 + (e.tx - e.x) * .35, Z = e.z + (Math.random() - .5) * .25 + (e.tz - e.z) * .35, q = t * (.85 + Math.random() * .3); V.part.add({ x: X, y: y + (Math.random() - .5) * .15, z: Z, vx: (e.tx - X) / q + (Math.random() - .5) * .6, vz: (e.tz - Z) / q + (Math.random() - .5) * .6, vy: 1.2 + Math.random() * .7, g: 9, l: q + .08, s: .025 + Math.random() * .05 * (e.m || 1), s1: .05, c: Math.random() < .5 ? [.95, .97, 1] : [.85, .9, .98], al: 1, q: 28, vr: 4 }) } V.spaeter.push([V.t + t, () => V.burst(e.tx, V.sim.w.h(e.tx, e.tz) + .25, e.tz, 5, { c: [.93, .96, 1], w: .3, v: .7, up: .7, s: .06, s1: .12, l: .5, al: .6 })]); return true }
+  if (e.k === 'streu') { if (Math.hypot(e.x - V.C.x, e.z - V.C.z) < 50) V.burst(e.x, V.sim.w.h(e.x, e.z) + .5, e.z, 9, { c: [[.3, .24, .17], [.42, .37, .3]], w: e.r || .6, v: .8, up: .5, s: .025, l: .6 }); return true }
+  if (e.k === 'rutsch') { V.burst(e.x, V.sim.w.h(e.x, e.z) + .15, e.z, 9, { c: [.93, .96, 1], w: .5, v: 1.3, up: 1, s: .06, s1: .03, l: .6 }); return true }
   const w = V.sim.w, P = V.part, C = V.C, far = e.x !== undefined && Math.hypot(e.x - C.x, e.z - C.z) > 90 + C.d; if (e.k === 'schnee') { if (!far) V.burst(e.x, w.h(e.x, e.z) + .25, e.z, 6, { c: [.93, .96, 1], w: .6, v: .9, up: 1, s: .05, s1: .02, l: .7 }); return true }
   if (e.k === 'schneeball') { if (far) return true; const y0 = w.h(e.x, e.z) + 1.35, y1 = w.h(e.tx, e.tz) + (e.hit ? 1 : .05), d = Math.hypot(e.tx - e.x, e.tz - e.z), t = Math.max(.25, d / 9); P.add({ x: e.x, y: y0, z: e.z, vx: (e.tx - e.x) / t, vz: (e.tz - e.z) / t, vy: (y1 - y0) / t + 4.5 * t, g: 9, l: t, s: .075, c: [.95, .97, 1], al: 1, po: 40 }); V.spaeter.push([V.t + t, () => V.burst(e.tx, y1, e.tz, 12, { c: [.93, .96, 1], w: .15, v: 1.6, up: 1.2, s: .06, s1: .03, l: .8 })]); return true }
   if (e.k === 'rakete') { if (Math.hypot(e.x - C.x, e.z - C.z) > 420) return true; const y = w.h(e.x, e.z) + 1, h = 17 + Math.random() * 11, t = 1.1; P.add({ x: e.x, y, z: e.z, vx: 0, vy: h / t, vz: 0, l: t, s: .16, c: [1, .85, .5], al: 1, add: 1, po: 9 }); V.spaeter.push([V.t + t, () => { const c = BUNT[Math.random() * 6 | 0], c2 = BUNT[Math.random() * 6 | 0], n = V.mobile ? 46 : 80, R = 4.5 + Math.random() * 3; for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, q = Math.sqrt(1 - u * u), f = R * (.75 + Math.random() * .3); P.add({ x: e.x, y: y + h, z: e.z, vx: q * Math.cos(a) * f, vy: u * f + 1, vz: q * Math.sin(a) * f, g: 3.2, l: 1.3 + Math.random() * .7, s: .3, s1: .08, c: i % 3 ? c : c2, al: 1, add: 1 }) } P.add({ x: e.x, y: y + h, z: e.z, vx: 0, vy: 0, vz: 0, l: .22, s: 2.2, s1: 5, c, al: .16, add: 1 }); V.blitzL = { x: e.x, y: y + h, z: e.z, t: .4, c } }]); return true }

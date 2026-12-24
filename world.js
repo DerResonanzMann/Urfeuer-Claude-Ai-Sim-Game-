@@ -32,7 +32,7 @@ export class World {
       if ((z - lz) * side > 0) { const dr = Math.abs(x - this.river(z)), w = 6.5 + n(z * .04, 3) * 1.5; let ford = 0; for (const f of this.fords) ford = Math.max(ford, smooth(11, 4, Math.abs(z - f))); const v = smooth(w + 11, w - 3, dr); h = lerp(h, lerp(-1.7, -.22, ford), v) }
       H[j * GN + i] = h;
     }
-    this.wear = new Float32Array(SIZE * SIZE); this.pave = new Float32Array(SIZE * SIZE); this.soil = new Uint8Array(SIZE * SIZE); this.block = new Uint8Array(SIZE * SIZE); this.gnd = new Float32Array(SIZE * SIZE); this.sgnd = new Float32Array(SIZE * SIZE); this.rd = new Float32Array(SIZE * SIZE); this.res = new Uint8Array(SIZE * SIZE); this.gl = new Uint8Array(SIZE * SIZE).fill(128); this.ln = new Uint8Array(SIZE * SIZE); this.dk = new Float32Array(SIZE * SIZE);
+    this.wear = new Float32Array(SIZE * SIZE); this.pave = new Float32Array(SIZE * SIZE); this.soil = new Uint8Array(SIZE * SIZE); this.block = new Uint8Array(SIZE * SIZE); this.gnd = new Float32Array(SIZE * SIZE); this.sgnd = new Float32Array(SIZE * SIZE); this.rd = new Float32Array(SIZE * SIZE); this.res = new Uint8Array(SIZE * SIZE); this.gl = new Uint8Array(SIZE * SIZE).fill(128); for (const k of ['rm', 'hf', 'eis', 'st']) this[k] = new Uint8Array(SIZE * SIZE); this.ln = new Uint8Array(SIZE * SIZE); this.dk = new Float32Array(SIZE * SIZE);
     this.nav = new Uint8Array(SIZE * SIZE); this.navAll();
     this.trees = []; this.rocks = []; this.bushes = []; this.reeds = [];
     const ok = (x, z, m = 1) => { const h = this.h(x, z); return h > .5 && this.slope(x, z) < .7 && Math.abs(x) < HALF - 8 && Math.abs(z) < HALF - 8 };
@@ -50,7 +50,7 @@ export class World {
     for (let k = 0; k < 5000 && this.reeds.length < 260; k++) { const x = (r() - .5) * (SIZE - 24), z = (r() - .5) * (SIZE - 24), h = this.h(x, z); if (h < .25 && h > -.45) this.reeds.push({ x, z, s: .7 + r() * .7, rot: r() * 6 }) }
     this.reshore();
   }
-  layers() { const N = SIZE * SIZE; this.wear = new Float32Array(N); this.pave = new Float32Array(N); this.soil = new Uint8Array(N); this.block = new Uint8Array(N); this.gnd = new Float32Array(N); this.sgnd = new Float32Array(N); this.rd = new Float32Array(N); this.nav = new Uint8Array(N); this.res = new Uint8Array(N); this.gl = new Uint8Array(N).fill(128); this.ln = new Uint8Array(N); this.dk = new Float32Array(N); this.spur = new Set(); this.neuK = new Set(); this.gK = new Set(); this.navAll(); this.trees = []; this.rocks = []; this.bushes = []; this.reeds = []; this.scatter = [] }
+  layers() { const N = SIZE * SIZE; this.wear = new Float32Array(N); this.pave = new Float32Array(N); this.soil = new Uint8Array(N); this.block = new Uint8Array(N); this.gnd = new Float32Array(N); this.sgnd = new Float32Array(N); this.rd = new Float32Array(N); this.nav = new Uint8Array(N); this.res = new Uint8Array(N); this.gl = new Uint8Array(N).fill(128); for (const k of ['rm', 'hf', 'eis', 'st']) this[k] = new Uint8Array(N); this.ln = new Uint8Array(N); this.dk = new Float32Array(N); this.spur = new Set(); this.neuK = new Set(); this.gK = new Set(); this.navAll(); this.trees = []; this.rocks = []; this.bushes = []; this.reeds = []; this.scatter = [] }
   // Große Welt: Gebirge, Seen, Fluss mit Furten und sieben Landschaften
   gen2() {
     const n = valueNoise(this.seed), n2 = valueNoise(this.seed + 9), n3 = valueNoise(this.seed + 21), r = this.r = rng(this.seed + 77); this.n = n; const fbm = (x, y) => n(x, y) * .55 + n(x * 2.1, y * 2.1) * .28 + n(x * 4.3, y * 4.3) * .12;
@@ -93,7 +93,7 @@ export class World {
   idx(x, z) { return clamp(Math.floor(z + HALF), 0, SIZE - 1) * SIZE + clamp(Math.floor(x + HALF), 0, SIZE - 1) }
   walk(x, z) { return Math.abs(x) < HALF - 3 && Math.abs(z) < HALF - 3 && this.nav[this.idx(x, z)] > 0 }
   navAll() { for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++)this.navCell(i, j) }
-  navCell(i, j) { const k = j * SIZE + i, x = i - HALF + .5, z = j - HALF + .5, h = this.h(x, z), s = this.slope(x, z); if (this.dk && this.dk[k]) { this.nav[k] = 9; return } this.nav[k] = this.block[k] || h < -.42 || s > 1.05 || i < 4 || j < 4 || i > SIZE - 5 || j > SIZE - 5 ? 0 : this.soil && this.soil[k] ? 70 : h < .05 ? 28 : 10 + Math.min(20, s * 14 | 0) }
+  navCell(i, j) { const k = j * SIZE + i, x = i - HALF + .5, z = j - HALF + .5, h = this.h(x, z), s = this.slope(x, z); if (this.dk && this.dk[k]) { this.nav[k] = 9; return } this.nav[k] = this.block[k] || h < -.42 || s > 1.05 || i < 4 || j < 4 || i > SIZE - 5 || j > SIZE - 5 ? 0 : this.soil && this.soil[k] ? 70 : h < .05 ? 64 : 10 + Math.min(20, s * 14 | 0) }
   // Rechteck (gedreht) sperren oder freigeben
   rect(b, w, d, fn, pad = 0) { const c = Math.cos(b.rot), s = Math.sin(b.rot), R = Math.hypot(w, d) / 2 + pad + 1; for (let j = Math.floor(b.z - R + HALF); j <= b.z + R + HALF; j++)for (let i = Math.floor(b.x - R + HALF); i <= b.x + R + HALF; i++) { if (i < 0 || j < 0 || i >= SIZE || j >= SIZE) continue; const x = i - HALF + .5 - b.x, z = j - HALF + .5 - b.z, u = x * c - z * s, v = x * s + z * c; if (Math.abs(u) <= w / 2 + pad && Math.abs(v) <= d / 2 + pad) fn(j * SIZE + i, i, j, u, v) } }
   setBlock(b, w, d, on) { this.regD = 1; this.rect(b, w, d, (k, i, j) => { this.block[k] = on ? 1 : 0; this.navCell(i, j) }, .15) }

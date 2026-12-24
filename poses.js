@@ -8,6 +8,8 @@ const arm = (s, a, o, e, w, tw = 0) => { const i = s > 0 ? 3 : 6; b(i, -a, tw * 
 const leg = (s, a, k, o = 0, f) => { const i = s > 0 ? 9 : 12; b(i, -a, 0, o * s); b(i + 1, k, 0, 0); b(i + 2, f === undefined ? cl(a - k, -.5, .5) * .6 : f, 0, 0) };
 // Schwung der Sense: langsam ausholen, schnell durchziehen
 export const senseW = q => { const u = (q % 1.6) / 1.6; return u < .6 ? mix(.85, -.75, ss(0, .6, u)) : mix(-.75, .85, ss(.6, 1, u)) };
+// Schaufelwurf: [Drehung zur Seite 0-1, Höhe 0-1, Phase]
+export const schippW = q => { const k = (q % 2.1) / 2.1; return [ss(.38, .6, k) * (1 - ss(.72, .94, k)), ss(.28, .5, k) * (1 - ss(.7, .96, k)), k] };
 const step1 = x => x > 0 ? 1 : 0;
 const fpush = s => ss(.35, .95, s) * .5;
 export function humanPose(p, t, ph) {
@@ -32,6 +34,12 @@ export function humanPose(p, t, ph) {
     // Sense: Der ganze Oberkörper schwingt mit, kleine Schritte nach vorn. Mäher: schieben mit gestreckten Armen
     case 'sense': { const w = senseW(q), s = S(q * 1.96); b(0, .12, w * .35); b(1, .24, w * .55); arm(-1, .78, .05, .5, .2); arm(1, .72, -.12, .62, .2); leg(1, .28 + s * .16, .38, .14); leg(-1, -.12 - s * .16, .28, .14); b(2, .2, -w * .3); out.off = -.06; out.k = 26; break }
     case 'maeher': { gait(.42, .8, .16, 0, .03); arm(1, .72, -.02, .42, 0); arm(-1, .72, -.02, .42, 0); b(2, .12); break }
+    // Schippen: Schaufel flach in den Schnee, anheben, mit Drehung zur Seite werfen, Schritt nach vorn
+    case 'schippen': { const [w, h, k] = schippW(q), sd = p.sd || -1, st = ss(.7, .82, k) * (1 - ss(.9, 1, k)); two(mix(1.02, .62, h), mix(.55, .8, h), mix(.55, .75, h), w * sd * .72, mix(.52, .16, h)); b(0, mix(.3, .06, h), w * sd * .42); leg(1, mix(.62, .3, h) + st * .3, mix(.72, .3, h), .1); leg(-1, mix(-.1, -.12, h) - st * .3, mix(.5, .2, h) + st * .4, .1); b(2, mix(.1, .2, h), -w * sd * .4); out.off = mix(-.13, -.03, h); out.k = 24; break }
+    // Brustschwimmen, Kraulen und Wassertreten
+    case 'schwimmen': { const u = t / 1.75 % 1, z = ss(.04, .38, u) * (1 - ss(.5, .74, u)), f = ss(.3, .52, u) * (1 - ss(.56, .74, u)); for (const s of [1, -1]) { arm(s, mix(2.95, 1.5, z), mix(.06, .95, z), mix(.05, 1.15, z)); leg(s, .75 * f, 1.5 * f, .06 + .5 * f, .5) } b(1, -.12 - .16 * z); b(2, -.62 - .12 * z); out.rx = 1.36 - .1 * z; out.k = 14; break }
+    case 'kraulen': { const w = t * 5.2; for (const s of [1, -1]) { const a = w + (s > 0 ? 0 : Math.PI), v = (a % 6.283) / 6.283; arm(s, 3.05 - v * 6.283, .12 + .22 * Math.max(0, S(v * 6.283)), v > .5 ? .9 * S((v - .5) * 6.283) : .25); leg(s, .24 * S(t * 11 + (s > 0 ? 0 : 3.14)), .16, .04, .55) } b(0, 0, .28 * S(w)); b(2, -.5, .35 * S(w)); out.rx = 1.42; out.k = 22; break }
+    case 'wasser': { for (const s of [1, -1]) { arm(s, .75 + .15 * S(t * 2.6), .8 + .3 * S(t * 2.6 + s * .3), .5); leg(s, .45 + .4 * S(t * 3 + (s > 0 ? 0 : 3.14)), .7 + .35 * C(t * 3 + (s > 0 ? 0 : 3.14)), .15) } b(2, -.1); out.rx = .16; out.k = 9; break }
     case 'schaufel': { const T = 1.7, u = (q % T) / T, r = u < .35 ? ss(0, .35, u) : u < .65 ? 1 - ss(.35, .65, u) * 1.6 : -.6 * (1 - ss(.65, 1, u)), v = ss(.35, .65, u) * (1 - ss(.8, 1, u)); two(mix(1.0, .55, r) + v * .55, mix(.75, .35, r) + v * .35, mix(.5, 1.0, r) - v * .9, v * .75, mix(.42, .75, r) - v * .3); b(0, mix(.2, .34, r)); leg(1, .5, .6, .1); leg(-1, -.12, .4, .1); b(2, .2, v * .4); out.off = mix(-.08, -.16, r); out.k = 22; break }
     case 'fahrer': { const s = S(t * .9 + i) * .22; leg(1, 1.45, 1.35, .12, .1); leg(-1, 1.45, 1.35, .12, .1); out.off = -.62; b(1, .06 + br); b(2, -.04, S(t * .5 + i) * .4); arm(1, 1.0 + s, -.05, .75); arm(-1, 1.0 - s, -.05, .75); break }
     case 'drill': { const s = S(t * 46) * .02; b(0, .12); b(1, .25 + s); two(.8 + s, .75, .55 + s, 0, .3); leg(1, .4, .45, .16); leg(-1, -.2, .3, .16); out.off = -.08 + s * .4; b(2, .2); break }
