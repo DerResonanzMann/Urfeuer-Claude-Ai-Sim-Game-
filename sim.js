@@ -28,6 +28,8 @@ import { extendWirtschaft } from './wirtschaft.js';
 import { extendBauen } from './bauen.js';
 import { extendFeste, jahrTag } from './feste.js';
 import { extendMarkt } from './markt.js';
+import { extendAusbau, modell } from './haustyp.js';
+import { extendHeim } from './heim.js';
 import { extendArmut } from './armut.js';
 import { extendEreignisse } from './ereignisse.js';
 import { extendStrasse } from './strasse.js';
@@ -97,7 +99,7 @@ export class Sim {
   beds(v) { let n = 0; for (const b of v.b) if (b.done) n += BD[b.k].beds || 0; return n }
   add(v, k, n) { v.store[k] = clamp(v.store[k] + n, 0, k === 'geld' || k === 'energie' ? 999 : this.cap(v)) }
   storeB(v) { let f = null; for (const b of v.b) if (b.done && BD[b.k].store) f = !f || BD[b.k].cap > BD[f.k].cap ? b : f; return f }
-  door(b, out = 1.1, side = 0) { const D = BD[b.k], dr = !side && out <= 1.2 && DOORS[D.m[b.m % Math.max(1, D.m.length)]]?.[0], u = b.k === 'feuer' ? 0 : dr && Math.abs(dr[3]) < .1 ? dr[0] * (b.sx || 1) : side, v = D.d / 2 + out, s = Math.sin(b.rot), c = Math.cos(b.rot); return { x: b.x + u * c + v * s, z: b.z - u * s + v * c } }
+  door(b, out = 1.1, side = 0) { const D = BD[b.k], dr = !side && out <= 1.2 && DOORS[modell(b)]?.[0], u = b.k === 'feuer' ? 0 : dr && Math.abs(dr[3]) < .1 ? dr[0] * (b.sx || 1) : side, v = D.d / 2 + out, s = Math.sin(b.rot), c = Math.cos(b.rot); return { x: b.x + u * c + v * s, z: b.z - u * s + v * c } }
   storeP(v) { const s = this.storeB(v); if (s) return this.door(s, .9, this.rnd(-1.4, 1.4)); const a = this.rnd(TAU), q = this.lagerPlatz(v); return { x: q.x + Math.cos(a) * .9, z: q.z + Math.sin(a) * .9 } }
   place(v, k, x, z, rot, done = false) {
     const D = BD[k], b = { id: this.uid++, k, v: v.id, x, z, rot, m: this.r() * Math.max(1, D.m.length) | 0, t1: this.r(), t2: this.r(), t3: this.r(), sx: .95 + this.r() * .1, prog: done ? 1 : 0, got: {}, done, hp: 100, fire: 0, clear: [], fam: 0, workers: 0 };
@@ -198,7 +200,7 @@ export class Sim {
   abort(p) { if (p.car) { this.leaveCar(p); this.drv?.delete(p) } if (p.wagon) { if (p.wagon.n > 0) this.pile(p.wagon.k, p.wagon.n, p.x, p.z, { v: p.v }); this.unhitch(p) } if (p.cart && !p.me) { const v = this.V(p); if (v && p.cart.k) this.add(v, p.cart.k, p.cart.n, 'r'); if (v && p.cart.x) for (const k in p.cart.x) this.add(v, k, p.cart.x[k], 'r'); p.cart = null } for (const s of p.q) if (s.free) s.free(); if (p.rsv) { p.rsv.res = 0; p.rsv = null } p.q.length = 0; p.path = null; p.tool = null; p.trk = 0; if (p.bus) this.offBus(p); if (p.inside) this.leave(p); if (p.anim !== 'idle') { p.anim = 'idle'; p.at = 0 } }
   leave(p) { const b = this.byId.get(p.inside); p.lb = p.inside; p.lbt = this.t; p.inside = 0; if (b && b.k) { const d = this.door(b); this.pass(p, b, d, 0); p.x = d.x; p.z = d.z } }
   // Durch die Tür: Laufweg für die Anzeige, der Türflügel öffnet und schließt
-  pass(p, b, d, on) { p.en = null; if (p.lv || !b || !b.k || p.state !== 'live') return; const D = BD[b.k], r = DOORS[D.m[b.m % Math.max(1, D.m.length)]]?.[0]; if (!r || Math.abs(r[3]) > .1) return; const q = b.sx || 1, s = Math.sin(b.rot), c = Math.cos(b.rot), u = r[0] * q, w = (r[2] - .75) * q, i = { x: b.x + u * c + w * s, z: b.z - u * s + w * c }, L = Math.hypot(d.x - i.x, d.z - i.z); if (L > 7) return; const T = .45 + L / 1.7; p.en = on ? { x0: d.x, z0: d.z, x1: i.x, z1: i.z, t0: this.t, T, k: 1 } : { x0: i.x, z0: i.z, x1: d.x, z1: d.z, t0: this.t, T, k: 0 }; b.dop = Math.max(b.dop || 0, this.t + T * (on ? .92 : .75)); if (!on) p.hold = T; this.emit('door', { x: d.x, z: d.z }) }
+  pass(p, b, d, on) { p.en = null; if (p.lv || !b || !b.k || p.state !== 'live') return; const D = BD[b.k], r = DOORS[modell(b)]?.[0]; if (!r || Math.abs(r[3]) > .1) return; const q = b.sx || 1, s = Math.sin(b.rot), c = Math.cos(b.rot), u = r[0] * q, w = (r[2] - .75) * q, i = { x: b.x + u * c + w * s, z: b.z - u * s + w * c }, L = Math.hypot(d.x - i.x, d.z - i.z); if (L > 7) return; const T = .45 + L / 1.7; p.en = on ? { x0: d.x, z0: d.z, x1: i.x, z1: i.z, t0: this.t, T, k: 1 } : { x0: i.x, z0: i.z, x1: d.x, z1: d.z, t0: this.t, T, k: 0 }; b.dop = Math.max(b.dop || 0, this.t + T * (on ? .92 : .75)); if (!on) p.hold = T; this.emit('door', { x: d.x, z: d.z }) }
   go(p, x, z, run = 0, near = 0, o = {}) { p.q.push({ k: 'go', x, z, run, near, ...o }); return p }
   act(p, anim, dur, o = {}) { p.q.push({ k: 'act', anim, dur, ...o }); return p }
   do(p, fn, o = {}) { p.q.push({ k: 'do', fn, ...o }); return p }
@@ -429,3 +431,5 @@ extendZeitalter(Sim);
 extendBerufe(Sim);
 extendTransport(Sim);
 extendMarkt(Sim);
+extendAusbau(Sim);
+extendHeim(Sim);

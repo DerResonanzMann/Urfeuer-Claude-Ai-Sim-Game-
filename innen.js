@@ -1,5 +1,6 @@
 // Innenräume: das angeschaute Haus wird aufgeschnitten, Möbel und Bewohner mit ihren Tätigkeiten erscheinen
 import { BD } from './data.js';
+import { typ, istNeu, AN } from './haustyp.js';
 const A = Math.PI, Q = A / 2;
 // Innenmaße je Modell: halbe Breite, halbe Tiefe, Bodenhöhe, Art, Versatz x/z
 const M = { hut_a: [1.85, 1.65, .3, 'wohn'], hut_b: [2.15, 1.55, .3, 'wohn'], hut_c: [1.6, 1.85, .3, 'wohn'], house_a: [2.25, 1.85, .44, 'wohn'], house_b: [2.55, 1.85, .44, 'wohn'], house_c: [2.1, 1.95, .44, 'wohn'], town_a: [2.25, 1.85, .44, 'wohn'], town_b: [2.75, 1.95, .44, 'wohn'], town_c: [1.95, 1.95, .44, 'wohn'], inn: [3.4, 2.2, .42, 'gast'], cafe: [3.75, 2.25, .26, 'gast'], tailor: [2.05, 1.85, .44, 'schneider'], school: [2.6, 2.0, .44, 'schule'], hall: [4.1, 2.6, .57, 'halle'], barracks: [3.9, 2.15, .47, 'kaserne'], barracks2: [4.2, 2.5, .26, 'kaserne'], bakery: [2.1, 1.9, .44, 'back'], villa_a: [2.6, 2.1, .26, 'wohn5', -.8, -.3], villa_b: [2.6, 2.1, .26, 'wohn5', -.8, -.3], flats_a: [4.2, 2.9, .26, 'wohn5'], flats_b: [3.7, 3.0, .26, 'wohn5'], tower: [4.2, 3.9, .26, 'buero'], office: [4.7, 3.2, .26, 'buero'], clinic: [5.2, 3.2, .26, 'klinik'], market2: [5.2, 3.7, .26, 'laden'], police: [4.4, 2.8, .26, 'buero'] };
@@ -19,7 +20,8 @@ function plan(k, W, D, n) {
   return { F, S }
 }
 export const INNEN = ['f_dielen', 'f_fliesen', 'f_wand', 'f_bett', 'f_bett5', 'f_tisch', 'f_tisch5', 'f_stuhl', 'f_stuhl5', 'f_herd', 'f_kueche', 'f_schrank', 'f_regal', 'f_truhe', 'f_teppich', 'f_sofa', 'f_tv', 'f_theke', 'f_fass', 'f_pult', 'f_desk', 'f_ware', 'f_waffen', 'f_werkbank', 'f_thron'];
-export const roomOf = b => { const D = BD[b.k], m = D && D.m[b.m % D.m.length], R = M[m]; return R && b.done ? { m, W: R[0], D: R[1], y: R[2], k: R[3], ox: R[4] || 0, oz: R[5] || 0 } : null };
+const neuRaum = b => { const t = AN.an && istNeu(b) && typ(b); if (!t) return 0; if (b.k === 'zelt' || t.H.w < 5 && t.H.d < 5) return null; const g = b.k === 'wohnblock' || b.k === 'villa' || b.k === 'hochhaus'; return { m: t.key, W: Math.min(5, (t.H.w / 2 - .22) * t.m), D: Math.min(4, (t.H.d / 2 - .22) * t.m), y: .5 * t.y, k: b.k === 'hochhaus' ? 'buero' : g ? 'wohn5' : 'wohn', ox: 0, oz: 0 } };
+export const roomOf = b => { if (b.done) { const r = neuRaum(b); if (r !== 0) return r } const D = BD[b.k], m = D && D.m[b.m % D.m.length], R = M[m]; return R && b.done ? { m, W: R[0], D: R[1], y: R[2], k: R[3], ox: R[4] || 0, oz: R[5] || 0 } : null };
 // Welches Haus soll offen sein? Nur eins, und nur wenn man wirklich hineinschaut
 export function pick(V) {
   const s = V.sim, C = V.C; let b = null; if (V.meId) { const p = s.byId.get(V.meId); b = p && p.inside && s.byId.get(p.inside) } if (!b && C.follow) { const p = s.byId.get(C.follow); if (p && p.inside && C.d < 40) b = s.byId.get(p.inside) } if (!b && V.sel && V.sel.k && V.sel.done && C.d < 34 && Math.hypot(V.sel.x - C.x, V.sel.z - C.z) < 14) b = V.sel; if (!b && !V.meId && C.d < 21) { let bd = 1e9; for (const v of s.villages) if (Math.abs(v.x - C.x) < 160 && Math.abs(v.z - C.z) < 160) for (const q of v.b) { if (!q.done || !BD[q.k]) continue; const dx = C.x - q.x, dz = C.z - q.z, c = Math.cos(q.rot), n = Math.sin(q.rot), u = Math.abs(dx * c - dz * n), w = Math.abs(dx * n + dz * c), D = BD[q.k]; if (u < D.w * .52 && w < D.d * .56 && u + w < bd) { bd = u + w; b = q } } }
