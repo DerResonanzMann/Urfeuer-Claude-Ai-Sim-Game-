@@ -160,7 +160,11 @@ export class World {
   }
   cellCost(i, j) { const N = SIZE, nav = this.nav; let c = 0, s = 0; for (let b = 0; b < 4; b++)for (let a = 0; a < 4; a++) { const k = (j * 4 + b) * N + i * 4 + a; if (nav[k]) { c++; s += nav[k] * (1 - .62 * Math.min(1, Math.max(this.wear[k] * .4, this.rd[k]))) } } return c > 9 ? Math.max(1, Math.min(250, s / c)) : 0 }
   line(ax, az, bx, bz) { const d = Math.hypot(bx - ax, bz - az); if (d > 40) return false; const n = Math.ceil(d * 1.6); let w0 = 0; for (let i = 0; i <= n; i++) { const t = i / n, k = this.idx(lerp(ax, bx, t), lerp(az, bz, t)); if (!this.nav[k] || (this.nav[k] > 26 || this.ln[k] === 2) && i > 1 && i < n - 1) return false } return true }
-  tread(x, z, a) { const k = this.idx(x, z); if (this.wear[k] < 1.6) { const o = this.wear[k] * 24 | 0; this.wear[k] += a; const c = this.kachel(k); this.spur.add(c); if ((this.wear[k] * 24 | 0) !== o) this.neuK.add(c) } }
+  tread(x, z, a) { const k = this.idx(x, z); if (this.schneeG > .12) this.tritt(k, a); if (this.wear[k] < 1.6) { const o = this.wear[k] * 24 | 0; this.wear[k] += a; const c = this.kachel(k); this.spur.add(c); if ((this.wear[k] * 24 | 0) !== o) this.neuK.add(c) } }
+  // Viele Füße treten den Schnee weg: auf Straßen bis auf das Pflaster, sonst zu einem Pfad
+  tritt(k, a) { const T = this.trK || (this.trK = new Set()), eins = (i, m) => { const fest = this.rd[i] > .3 || this.ln[i], b = fest ? 215 : 165, o = this.rm[i]; if (o >= b || this.ln[i] === 9) return; const n = this.rm[i] = Math.min(b, o + m * (fest ? 1.3 : .75) + (Math.random() < m % 1 ? 1 : 0)); if (n >> 3 !== o >> 3) this.neuK.add(this.kachel(i)) }; const m = Math.min(9, a * 420); eins(k, m); eins(k + 1, m * .4); eins(k - 1, m * .4); eins(k + SIZE, m * .4); eins(k - SIZE, m * .4); T.add(this.kachel(k)) }
+  // Neuschnee deckt die Pfade langsam wieder zu
+  trittWeg(c, m) { const X = (c % KN) * 64, Z = (c / KN | 0) * 64; for (let j = Z; j < Math.min(SIZE, Z + 64); j++) for (let i = j * SIZE + X, e = i + Math.min(64, SIZE - X); i < e; i++) if (this.rm[i]) this.rm[i] = Math.max(0, this.rm[i] - m); this.neuK.add(c) }
   // Bodenspuren in Kacheln von 64 x 64: Nur Kacheln mit Spuren werden gerechnet, nur veränderte neu ans Bild geschickt
   kachel(k) { return (k / SIZE >> 6) * KN + (k % SIZE >> 6) }
   spurenSuchen() { this.spur = new Set(); this.neuK = new Set(); for (let i = 0; i < this.wear.length; i++) if (this.wear[i] > 0) this.spur.add(this.kachel(i)) }

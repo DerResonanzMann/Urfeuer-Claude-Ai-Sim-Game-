@@ -22,7 +22,7 @@ export const BD = {
   markt: { n: 'Wochenmarkt', age: 2, m: ['market'], w: 7.6, d: 6, job: 'handel', cost: { balken: 8, bretter: 13, leder: 6 } },
   muehle: { n: 'Windmühle', age: 3, m: ['mill'], w: 5, d: 5, cost: { bretter: 27, quader: 21  } },
   schule: { n: 'Schule', age: 3, m: ['school'], w: 6.2, d: 5, job: 'lehrer', cost: { balken: 8, bretter: 8, ziegel: 7, glas: 3, quader: 10 } },
-  burg: { n: 'Burg', age: 3, m: ['keep'], w: 10.8, d: 9, cost: { balken: 14, bretter: 18, ziegel: 10, quader: 66 } },
+  burg: { n: 'Burg', age: 3, m: ['keep'], w: 10.8, d: 9, cost: { balken: 12, bretter: 14, ziegel: 8, quader: 34, stein: 22 } },
   laterne: { n: 'Laterne', age: 2, m: ['lantern', 'mlamp'], w: .6, d: .6, cost: { holz: 1, stein: 1 } },
   // Gestaltung: stellen Bewohner aus eigenem Antrieb auf
   springbrunnen: { n: 'Springbrunnen', deco: 1, age: 2, m: ['fountain'], w: 4, d: 4, cost: { quader: 12, stein: 6 } },
@@ -76,6 +76,7 @@ export const BD = {
   haltestelle: { n: 'Bushaltestelle', age: 5, m: ['busstop'], w: 3, d: 1.5, cost: { eisen: 3, quader: 3 } },
   tankstelle: { n: 'Tankstelle', age: 5, m: ['fuel'], w: 10.4, d: 8.2, cost: { quader: 21, eisen: 14 } },
   flugplatz: { n: 'Flugplatz', age: 5, m: ['airport'], w: 86, d: 24, cost: { quader: 90, eisen: 45, bretter: 15 } },
+  denkmal: { n: 'Mahnmal', deco: 1, age: 4, m: ['statue'], w: 2.8, d: 2.8, cost: { quader: 10 } },
   statue: { n: 'Goldstatue', age: 1, m: ['statue'], w: 2.2, d: 2.2, cost: { stein: 24 } }
 };
 // Beruf: Name, Talent, Tätigkeit

@@ -1,5 +1,19 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '2.5.0', d: '25. Dezember 2026', n: [
+    'Ritterzeit: Turniere mit Lanzen, Ritterschlag, Rüstungen, Banner und Katapulte',
+    'Weltkrieg ab der Dampfzeit und mindestens zwei Städten: Schützengräben, Panzer, Doppeldecker, Gasangriffe, Weihnachtsfrieden und Heimkehr',
+    'Beide Zeiten kannst du beim Einrichten einer Welt direkt als Start wählen',
+    'Viele Füße treten den Schnee weg: Straßen und Pfade kommen nach und nach wieder zum Vorschein',
+    'Kinder machen Schneeengel, der Abdruck bleibt im Schnee liegen'], b: [
+    'Sprechblasen: nur noch wenige zur selben Zeit, mit Namen und Beruf, direkt über der Person',
+    'Bewohner halten Abstand und stehen nicht mehr ineinander',
+    'Menschen brauchen weniger als die Hälfte der Dreiecke, in der Ferne weniger als ein Drittel',
+    'Die Leistungsmessung zeigt jetzt, wie viele Menschen, Orte, Tiere, Bäume und Gebäude da sind'], f: [
+    'Soldaten waren unsichtbar',
+    'Die Leistungsmessung zeigte stark verfälschte, oft negative Werte',
+    'Gefällte Bäume blieben manchmal im Bild stehen',
+    'Kurze Hänger beim Auffrischen der Bodenspuren auf dem Handy'] },
   { v: '2.4.0', d: '25. Dezember 2026', n: [
     'Wäsche: Bewohner hängen sie auf, nehmen sie trocken ab und rennen los, wenn es regnet',
     'Stammtisch am Abend: immer dieselben Leute am selben Platz',

@@ -35,6 +35,20 @@ export function humanPose(p, t, ph) {
     case 'umarmen': { const u = ss(0, .6, q); b(0, .05); b(1, .12, 0, S(t * 1.6 + i) * .05); b(2, .1, .4, .2); arm(1, 1.2 * u, -.25 * u, .85); arm(-1, 1.35 * u, -.3 * u, .95); break }
     case 'blasen': { const u = ss(.5, 1.1, q) * (1 - ss(2, 2.5, q)); b(0, .3 * u); b(1, .1 + .35 * u); b(2, -.1 * u); arm(1, .3, .2, .9); arm(-1, .3, .2, .9); break }
     // Wäsche aufhängen, fegen, anstoßen, trinken, Seil drehen und springen, klatschen, Drachen halten, staunen
+    // Ritter: Lanze eingelegt, Schwert auf die Schulter, knien, Sieger mit erhobenem Arm
+    case 'galopp': arm(-1, .5, .2, 1.5, -.3); arm(1, .75, .02, .9); b(0, .12); b(1, .16); break;
+    case 'lanze': arm(-1, .35, .22, 1.45, -.2); arm(1, .75, .02, .9); b(1, .1); break;
+    case 'schwertauf': { const u = .5 + .5 * S(q * 1.9); arm(-1, 1.15 + .25 * u, -.25 + .5 * u, .25, .2); arm(1, .12, .1, .3); b(1, .08); b(2, .15); break }
+    case 'knien': { b(0, .04); b(1, .18); b(2, .45); leg(1, 1.5, 1.5, .08); leg(-1, -.05, 1.6, .06); out.off = -.44; arm(1, .55, .1, 1.1); arm(-1, .3, .08, .8); break }
+    case 'jubel': { const s = S(t * 6 + i) * .12; arm(-1, 2.75 + s, .2, .15); arm(1, .4, .5, 1.4); b(2, -.2); b(1, -.06); break }
+    // Weltkrieg: Pistole im Anschlag, Brief lesen, humpeln
+    case 'zielen': { const f = q % 3 < .1 ? 1 : 0; b(1, .02 - f * .06, -.12); b(2, .04, .1); arm(-1, 1.5 + f * .2, -.08, .06); arm(1, .15, .1, .4); leg(1, .16, .1, .1); leg(-1, -.14, .08, .1); break }
+    case 'lesen': { b(1, .06 + br); b(2, .42, S(t * .9 + i) * .08); arm(-1, .85, -.18, 1.35); arm(1, .85, -.18, 1.35); break }
+    case 'hinken': { gait(.3, .5, .2, .15, .05); const s0 = Math.max(0, S(ph)); b(0, .16, 0, .1 * s0); arm(1, .7, -.35, 1.5); break }
+    // Schneeengel: rücklings in den Schnee fallen, Arme und Beine auf und zu, vorsichtig wieder hoch
+    case 'umfallen': { const u = ss(.15, .75, q); out.rx = -Math.PI / 2 * u; out.up = .1 * Math.sin(Math.PI * u); arm(1, .15, .3 + u, .1); arm(-1, .15, .3 + u, .1); leg(1, .1 * u, .15); leg(-1, .1 * u, .15); b(2, .2 * u); out.k = 22; break }
+    case 'engel': { const u = .5 - .5 * Math.cos(q * 4.4); out.rx = -Math.PI / 2; out.up = .02; arm(1, .02, .2 + 1.75 * u, .04); arm(-1, .02, .2 + 1.75 * u, .04); leg(1, 0, .03, .05 + .42 * u); leg(-1, 0, .03, .05 + .42 * u); b(2, .06, S(q * 1.3) * .12); out.k = 26; break }
+    case 'aufrappeln': { const u = 1 - ss(.1, 1.1, q); out.rx = -Math.PI / 2 * u; arm(1, .9 * u, .25, .5 * u); arm(-1, .9 * u, .25, .5 * u); leg(1, 1.2 * Math.sin(Math.PI * u), 1.3 * Math.sin(Math.PI * u)); leg(-1, .7 * Math.sin(Math.PI * u), 1.1 * Math.sin(Math.PI * u)); out.k = 16; break }
     case 'haengen': { const u = (q % 1.6) / 1.6, r = u < .4 ? ss(0, .35, u) : u < .8 ? 1 : 1 - ss(.8, 1, u); b(0, mix(.45, -.04, r)); b(1, mix(.45, -.06, r)); b(2, mix(.1, -.35, r)); const z = u > .45 && u < .8 ? S(q * 9) * .05 : 0; arm(1, mix(1.0, 2.35, r) + z, -.06, mix(.2, .5, r)); arm(-1, mix(1.0, 2.35, r) - z, -.06, mix(.2, .5, r)); leg(1, mix(.45, .02, r), mix(.5, .04, r), .07); leg(-1, mix(.35, .02, r), mix(.45, .04, r), .07); out.off = mix(-.07, 0, r); break }
     case 'fegen': { const s = S(q * 3.6); b(0, .1, s * .2); b(1, .2, s * .32); b(2, .26, -s * .2); two(.72 + s * .1, .55, .35, s * .3, .2); leg(1, .16, .2, .1); leg(-1, -.12, .12, .1); break }
     case 'anstossen': { const u = ss(0, .5, q) * (1 - ss(1.6, 2.1, q)); b(1, .04); b(2, -.1 * u); arm(-1, .6 + .75 * u, -.12, 1.25 - .75 * u); arm(1, .1, .1, .3); break }
@@ -158,7 +172,7 @@ export function humanPose(p, t, ph) {
   if (p.tool === 'bow' && (a === 'walk' || a === 'run' || a === 'idle')) arm(1, .5, .12, 1.0, -.4);
   if (!p.army && p.job === 'soldat' && p.tool && !p.car && (a === 'walk' || a === 'run' || a === 'idle')) { const R = ['musket', 'rifle', 'xbow'].includes(p.tool); arm(-1, R ? .75 : .35, .12, R ? 1.2 : 1.25, R ? -.9 : -1.35); if (R) arm(1, .95, -.3, .9) }
   if (p.army && !p.army.out && (a === 'walk' || a === 'run' || a === 'idle')) { const R = p.army.k === 'muskete' || p.army.k === 'gewehr' || p.army.k === 'armbrust'; arm(-1, R ? .75 : .35, .12, R ? 1.2 : 1.25, R ? -.9 : -1.35); if (R) arm(1, .95, -.3, .9) }
-  if (p.mount) { leg(1, 1.05, .95, .5); leg(-1, 1.05, .95, .5); out.off = 0; b(0, a === 'run' || a === 'march' ? .12 : 0); if (!['slash', 'stab', 'hieb', 'seit', 'stich', 'stoss'].includes(a)) arm(1, .75, .02, .7) }
+  if (p.mount) { leg(1, 1.05, .95, .5); leg(-1, 1.05, .95, .5); out.off = 0; b(0, a === 'run' || a === 'march' || a === 'galopp' ? .12 : 0); if (!['slash', 'stab', 'hieb', 'seit', 'stich', 'stoss'].includes(a)) arm(1, .75, .02, .7) }
   if (p.wagon) { leg(1, 1.5, 1.35, .1, .1); leg(-1, 1.5, 1.35, .1, .1); out.off = 0; b(0, 0); b(1, .12); arm(1, .8, -.05, .55); arm(-1, .8, -.05, .55) }
   // Hand in Hand: 1 Kind, 3 großer Mensch, 2 stützt, 4 wird gestützt
   if (p.hd) { if (p.hd === 1) { arm(-1, .25, 1.25, .1) } else if (p.hd === 3) arm(1, .1, .2, .12); else if (p.hd === 2) arm(-1, .5, .2, 1.45); else arm(1, .3, .34, 1.3) }
