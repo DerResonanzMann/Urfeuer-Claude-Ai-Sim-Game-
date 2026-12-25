@@ -1,5 +1,11 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '0.29.0', d: '25. Dezember 2026', n: [
+    'Blick unter die Erde: Bergwerk antippen und auf „Unter die Erde schauen“ gehen. Du siehst Schacht, Stollen, Lampen und die Leute, die gerade wirklich dort arbeiten',
+    'Bergwerke wachsen mit der Arbeit: bis zu vier Sohlen, immer längere Stollen, tief unten manchmal eine Kristallhöhle',
+    'Jedes Zeitalter arbeitet anders: Körbe und Leitern, Holzwagen, Loren auf Schienen mit Förderturm und Korb, Bohrhämmer und Pumpen',
+    'Grubenunglück: Ein Stollen stürzt ein, Helfer graben die Verschütteten frei, Angehörige bangen am Schacht. Auch zum Auslösen unter Ereignisse'], b: [
+    'Bergleute fahren richtige Schichten, jedes Bergwerk hat tagsüber eine feste Mannschaft'], f: [] },
   { v: '0.28.1', d: '25. Dezember 2026', n: [], b: [], f: [
     'Das Spiel blieb nach dem Start einer Welt stehen'] },
   { v: '0.28.0', d: '25. Dezember 2026', n: [

@@ -88,3 +88,6 @@ body.walk #vil,body.walk #res{display:none}
 .pc #mb .row button{position:relative}.pc #mb .row [data-k]::after{position:absolute;right:9px;bottom:5px;margin:0;font-size:9.5px}
 
 @media(max-width:700px){.sg.sg3{display:grid!important;grid-template-columns:repeat(3,1fr)!important}}
+
+#gru{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;justify-content:center;align-items:stretch;padding:0 10px;pointer-events:none;z-index:6}#gru>*{pointer-events:auto}#gru span{display:flex;flex-direction:column;padding:7px 12px;font-size:14px;line-height:1.3;min-width:0}#gru small{opacity:.8;font-size:12.5px}#gru span.rot small{color:#ff9d7a;opacity:1}#gru button{flex:none;display:flex;align-items:center;gap:6px;padding:7px 13px;font-size:14px;font-weight:600;white-space:nowrap}#gru button svg{width:16px;height:16px}
+.grube #top,.grube #tray,.grube #tag{display:none!important}
