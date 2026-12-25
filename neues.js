@@ -1,5 +1,12 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '0.28.0', d: '25. Dezember 2026', n: [
+    'Hintergrundmusik: vierzehn eigene Stücke mit echten Orchesteraufnahmen',
+    'Die Musik passt zum Geschehen: Tag, Abend, Nacht, Winter, Weihnachten, Fest, Ritter, Krieg, Gefahr, Trauer, Dampfzeit und Moderne',
+    'Schritte klingen nach dem Untergrund: Schnee, Gras, Stein oder Holz',
+    'Neue Tierlaute: Wölfe, Eulen, Enten, Möwen, Pferde und Bienen'], b: [
+    'Neue Aufnahmen für Hämmern, Holzhacken, Amboss, Graben, Schippen, Türen, Münzen, Schwerter, Gewehre, Glas und Beifall',
+    'In den Einstellungen unter Ton: Musik an und aus und eigene Lautstärke'], f: [] },
   { v: '0.27.1', d: '25. Dezember 2026', n: [], b: [
     'Viele Menschen kosten deutlich weniger Rechenzeit: Wer nicht im Bild oder weit weg ist, wird seltener berechnet',
     'Ausweichen und Abstandhalten der Bewohner rechnet nur noch mit den direkten Nachbarn',

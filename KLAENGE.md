@@ -94,3 +94,13 @@ Alle Aufnahmen sind frei nutzbar. Danke an alle, die sie bereitgestellt haben.
 - zug: [On a train, through the window, going from Slavutich to Chernobyl](http://www.freesound.org/people/felix.blume/sounds/188945/) von felix.blume, CC0
 - motor: [Car Engine Idling.wav](http://www.freesound.org/people/jpkweli/sounds/154758/) von jpkweli, CC0
 - schauer: [pheiland](http://www.freesound.org/people/pheiland/sounds/166661/) von pheiland, CC0
+
+## Weitere Einzelklänge (mehr.mp3)
+
+- Schritte, Schläge, Türen, Münzen, Stoff: [Kenney](https://kenney.nl) (Impact Sounds, RPG Audio), CC0
+- Tiere, Werkzeuge, Beifall, Gewehr, Wasser und mehr: Aufnahmen von [OpenGameArt](https://opengameart.org) und [freesound](https://freesound.org), CC0 laut dem Paket [game-sound-effects](https://www.npmjs.com/package/game-sound-effects), über das sie bezogen wurden
+- Amboss, Gong, Schellen, Trommel, Pauke, Becken: [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), CC0
+
+## Musik (m_*.mp3)
+
+Eigene Stücke für Emberfolk, gespielt mit den Orchesteraufnahmen aus VSCO 2 Community Edition (Versilian Studios), CC0. Ausnahme: „weihnacht“ ist „Stille Nacht“ von Franz Xaver Gruber (1818, gemeinfrei) in eigenem Satz.
