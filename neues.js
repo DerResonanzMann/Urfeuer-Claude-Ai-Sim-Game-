@@ -1,5 +1,9 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '0.31.1', d: '25. Dezember 2026', n: [], b: [
+    'Tiere und Familien brauchen bei vielen Menschen weniger Rechenzeit'], f: [
+    'Lange Aussetzer, sobald im Ort Straßen oder Häuser gebaut wurden (Fehler seit 0.26)',
+    'Orte am Hang passen ihr Gelände wieder richtig an'] },
   { v: '0.31.0', d: '25. Dezember 2026', n: [
     'Zugvögel: Im Herbst ziehen Wildgänse in großen Keilen nach Süden, im Frühling kommen sie zurück. Die Bewohner schauen ihnen nach',
     'Pilzzeit: Im Herbst wachsen Pilze im Wald, nach Regen mehr. Bewohner gehen zu zweit mit dem Korb sammeln',
