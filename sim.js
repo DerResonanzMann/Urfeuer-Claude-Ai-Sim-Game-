@@ -2,6 +2,7 @@
 import { extendRitter } from './ritter.js';
 import { extendGrube } from './grube.js';
 import { extendHerbst } from './herbst.js';
+import { extendVersorgung } from './versorgung.js';
 import { extendVerkehr } from './verkehr.js';
 import { extendNatur } from './natur.js';
 import { extendTreffen } from './treffen.js';
@@ -350,7 +351,7 @@ export class Sim {
     });
   }
   indoor(p, v, k, dur, fn, why, o = {}) { const b = this.has(v, k); if (!b) return false; const q = this.door(b, .5, o.side || 0); this.go(p, q.x, q.z, 0, .3); this.act(p, o.anim || 'idle', dur, { ...o.a, face: o.anim ? b : null, start: () => { if (!o.anim) p.inside = b.id }, end: () => { if (p.inside) this.leave(p); fn(b) } }); p.why = why; return true }
-  j_schmied(p, v) { const S = v.store; if (S.kohle < 1 || S.holz < 1) return S.kohle < 1 ? this.j_kohle(p, v) : this.j_holz(p, v); return this.indoor(p, v, 'schmiede', 8, () => { if (S.kohle >= 1) { S.kohle--; S.holz = Math.max(0, S.holz - 1); v.tools = clamp(v.tools + .035 * this.work(p, 'schmied') * (S.energie > 5 ? 2 : 1)); this.learn(p, 'schmied', .015) } }, 'Schmiedet bessere Werkzeuge', { anim: 'hammer', side: 1.7, a: { tool: 'hammer', every: .75, on2: () => this.emit('anvil', { x: p.x, z: p.z }) } }) }
+  j_schmied(p, v) { const S = v.store, b = this.has(v, 'schmiede'); if (b && !((b.sk || 0) >= 1)) { if (S.kohle < 1 || S.holz < 1) return S.kohle < 1 ? this.j_kohle(p, v) : this.j_holz(p, v); const q = this.storeP(v), d = this.door(b, .7); this.go(p, q.x, q.z, 0, .5); this.act(p, 'pickup', 1.2, { end: () => { const n = Math.min(4, Math.floor(S.kohle), Math.floor(S.holz)); if (n < 1) { this.abort(p); return } S.kohle -= n; S.holz -= n; p.carry = { k: 'kohle', n, site: 1, sm: 1 } }, free: () => { if (p.carry?.sm) { this.add(v, 'kohle', p.carry.n); this.add(v, 'holz', p.carry.n); p.carry = null } } }); this.go(p, d.x, d.z, 0, .5, { free: () => { if (p.carry?.sm) { this.pile('kohle', p.carry.n, p.x, p.z, { v: v.id }); p.carry = null } } }); this.act(p, 'drop', 1, { face: b, end: () => { if (p.carry?.sm) { b.sk = (b.sk || 0) + p.carry.n; p.carry = null } } }); p.why = 'Trägt Kohle und Holz zur Schmiede'; return true } return this.indoor(p, v, 'schmiede', 8, () => { if (b && b.sk >= 1) { b.sk--; v.tools = clamp(v.tools + .035 * this.work(p, 'schmied') * (S.energie > 5 ? 2 : 1)); this.learn(p, 'schmied', .015) } }, 'Schmiedet bessere Werkzeuge', { anim: 'hammer', side: 1.7, a: { tool: 'hammer', every: .75, on2: () => this.emit('anvil', { x: p.x, z: p.z }) } }) }
   j_schneider(p, v) { const S = v.store, c = this.of(v).filter(q => q.cloth < v.age).sort((a, b) => a.cloth - b.cloth)[0]; if (!c || S.leder < 1) return false; return this.indoor(p, v, 'schneider', 9, () => { if (S.leder >= 1) { S.leder--; c.cloth++; c.mood += 6; this.learn(p, 'schneider', .015); this.emit('dress', { p: c }) } }, `Näht Kleidung für ${c.name}`) }
   sell(p, v) { const S = v.store, o = ['holz', 'stein', 'leder', 'fleisch', 'essen'].filter(k => S[k] > (k === 'essen' ? 40 : 28)).sort((a, b) => S[b] - S[a])[0], buy = ['essen', 'holz', 'stein', 'kohle'].find(k => S[k] < 6 && S.geld > 12); return this.indoor(p, v, 'markt', 9, () => { if (buy) { S.geld -= 8; this.add(v, buy, 8) } else if (o) { S[o] -= 5; S.geld += 4 + Math.round(p.tal.klug * 3 + p.skill.handel * 3); this.emit('coin', { x: p.x, z: p.z }) } this.learn(p, 'handel', .015) }, buy ? 'Kauft Waren von reisenden Händlern' : 'Verkauft Waren auf dem Markt', { anim: 'chat', side: this.rnd(-2, 2) }) }
   j_lehrer(p, v) { return this.indoor(p, v, 'schule', 11, () => { v.wissen += 1.2; this.learn(p, 'lehrer', .02) }, 'Unterrichtet die Kinder') }
@@ -471,4 +472,4 @@ extendBerufe(Sim);
 extendTransport(Sim);
 extendMarkt(Sim);
 extendAusbau(Sim);
-extendHeim(Sim); extendRasen(Sim); extendWinterdienst(Sim); extendHindernis(Sim); extendAlltag(Sim); extendAufrichten(Sim); extendUnwetter(Sim); extendBestattung(Sim); extendSzenen(Sim); extendGeschenke(Sim); extendLebhaft(Sim); extendRitter(Sim); extendWeltkrieg(Sim); extendEngel(Sim); extendGross(Sim); extendTreffen(Sim); extendNatur(Sim); extendGrube(Sim); extendVerkehr(Sim); extendHerbst(Sim);
+extendHeim(Sim); extendRasen(Sim); extendWinterdienst(Sim); extendHindernis(Sim); extendAlltag(Sim); extendAufrichten(Sim); extendUnwetter(Sim); extendBestattung(Sim); extendSzenen(Sim); extendGeschenke(Sim); extendLebhaft(Sim); extendRitter(Sim); extendWeltkrieg(Sim); extendEngel(Sim); extendGross(Sim); extendTreffen(Sim); extendNatur(Sim); extendGrube(Sim); extendVerkehr(Sim); extendHerbst(Sim); extendVersorgung(Sim);
