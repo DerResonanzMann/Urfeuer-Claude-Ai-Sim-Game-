@@ -1,5 +1,10 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '0.30.0', d: '25. Dezember 2026', n: [
+    'Parkplätze mit Fahrgasse und Linien und gepflasterte Parkbuchten an der Straße. Die Bewohner bauen sie selbst, sobald es Autos gibt',
+    'Autos fahren in die Lücke, stoßen rückwärts wieder heraus und stehen nicht mehr auf der Wiese',
+    'Einbahnstraßen mit Pfeilen und Schildern, alle halten sich daran',
+    'Zugunglück: Der Zug springt aus den Schienen, Verletzte werden geborgen, Helfer löschen, richten ihn auf und reparieren das Gleis. Auch zum Auslösen unter Ereignisse'], b: [], f: [] },
   { v: '0.29.0', d: '25. Dezember 2026', n: [
     'Blick unter die Erde: Bergwerk antippen und auf „Unter die Erde schauen“ gehen. Du siehst Schacht, Stollen, Lampen und die Leute, die gerade wirklich dort arbeiten',
     'Bergwerke wachsen mit der Arbeit: bis zu vier Sohlen, immer längere Stollen, tief unten manchmal eine Kristallhöhle',

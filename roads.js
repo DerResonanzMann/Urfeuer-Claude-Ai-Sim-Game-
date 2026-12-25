@@ -3,6 +3,7 @@ import * as T from 'three';
 import { HW, WALK } from './city.js';
 import { U, SCHNEE } from './gfx.js';
 import { SIZE } from './world.js';
+import { parkFlaechen } from './verkehrbild.js';
 // Belag: 1 Pflaster 2 Asphalt 3 Gehweg 4 Markierung 5 Bordstein 6 Holz 7 Stein 8 Beton 9 Zebrastreifen
 export class RoadMesh {
   constructor(root) {
@@ -26,7 +27,7 @@ c*=mix(1.,.6,uWet*.8);rR=mix(rR,.32,uWet*(k<2.5?.8:.45));float up=smoothstep(.4,
       R('fragmentShader', '#include <dithering_fragment>', '#include <dithering_fragment>\nif(uSpl>.5)gl_FragColor*=1.-smoothstep(uSpl*.62,uSpl*.97,1./gl_FragCoord.w);'); R('fragmentShader', '#include <roughnessmap_fragment>', 'float roughnessFactor=rR;'); R('fragmentShader', '#include <normal_fragment_maps>', 'if(k<1.5||k<2.5&&uHD>.5)normal=bmp(normal,p*.45,(rN.gb-.5)*1.5*(1.-uFar*.8),-vViewPosition);'); R('fragmentShader', '#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.5,.18)*texture2D(uGlow,(vWp.xz+uMap.x)/uMap.y).r*uNight*3.3;if(pd>.01){vec3 Vp=normalize(vViewPosition);float fp=.06+.94*pow(1.-max(dot(Vp,normal),0.),5.);vec3 Rp=inverseTransformDirection(reflect(-Vp,normal),viewMatrix);totalEmissiveRadiance+=mix(uSkH,uSkZ,clamp(Rp.y*1.3,0.,1.))*fp*pd*.9;}')
     }
   }
-  update(sim) { const w = sim.w; for (const [id, o] of this.M) if (!sim.villages.some(v => v.id === id)) { this.root.remove(o.m); o.m.geometry.dispose(); this.M.delete(id) } for (const v of sim.villages) { let k = ''; for (const r of v.roads || []) k += r.id + ':' + (r.lvv || 0) + ':' + r.n + ':' + r.p + ':' + r.lv + ';'; const o = this.M.get(v.id); if (o && o.k === k) continue; if (o) { this.root.remove(o.m); o.m.geometry.dispose() } const m = new T.Mesh(this.build(sim, v), this.mat); m.receiveShadow = true; m.castShadow = false; this.root.add(m); this.M.set(v.id, { m, k }); break } }
+  update(sim) { const w = sim.w; for (const [id, o] of this.M) if (!sim.villages.some(v => v.id === id)) { this.root.remove(o.m); o.m.geometry.dispose(); this.M.delete(id) } for (const v of sim.villages) { let k = ''; for (const r of v.roads || []) k += r.id + ':' + (r.lvv || 0) + ':' + r.n + ':' + r.p + ':' + r.lv + ':' + (r.ein || 0) + ';'; for (const q of v.pk || []) k += q.id + '.' + q.f.toFixed(2) + ';'; const o = this.M.get(v.id); if (o && o.k === k) continue; if (o) { this.root.remove(o.m); o.m.geometry.dispose() } const m = new T.Mesh(this.build(sim, v), this.mat); m.receiveShadow = true; m.castShadow = false; this.root.add(m); this.M.set(v.id, { m, k }); break } }
   build(sim, v) {
     const w = sim.w, P = [], N = [], K = [], I = []; const vert = (x, y, z, k, u, s, nx = 0, ny = 1, nz = 0) => { P.push(x, y, z); N.push(nx, ny, nz); K.push(k, u, s); return P.length / 3 - 1 };
     const dirs = R => R.map((q, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z) || 1; return [(b.x - a.x) / L, (b.z - a.z) / L] }), hAt = (r, i, x, z) => { const D = r.dk?.find(d => i >= d[0] && i <= d[1]); if (!D) return w.h(x, z); const y = sim.deckY(D, i); return i - D[0] < 3 || D[1] - i < 3 ? Math.max(y, w.h(x, z)) : y };
@@ -45,6 +46,6 @@ c*=mix(1.,.6,uWet*.8);rR=mix(rR,.32,uWet*(k<2.5?.8:.45));float up=smoothstep(.4,
         if (L < d[0] + 1) continue; const e = Math.min(L, d[1]), l = r.lv, k = l > 1 ? 8 : l ? 7 : 6, hw = (l > 1 && !r.trade ? WALK : HW[r.t][Math.min(2, l)]) + .3; if (!l) band(r, D, d[0], e, -hw, hw, 6, .06, 2); for (const s of [1, -1]) { wall(r, D, d[0], e, s * hw, -.45, .06, k); if (l) wall(r, D, d[0], e, s * hw, .06, l > 1 ? .35 : .75, k); for (let i = d[0]; i <= e; i += 2) { const q = r.pts[i], [dx, dz] = D[i], x = q.x + dz * s * hw, z = q.z - dx * s * hw, h = hAt(r, i, x, z); if (l !== 1) box(x, h, h + 1.05, z, .05, .05, dx, dz, k) } if (l !== 1) { wall(r, D, d[0], e, s * hw, .92, 1.05, k); wall(r, D, d[0], e, s * hw, .5, .58, k) } } for (let i = d[0] + 2; i < e; i += l ? 6 : 4) { const q = r.pts[i], [dx, dz] = D[i], h = hAt(r, i, q.x, q.z), g = w.h(q.x, q.z); for (const s of l ? [0] : [.8, -.8]) { const o = s * hw; box(q.x + dz * o, g - .3, h - .02, q.z - dx * o, l ? hw * .92 : .13, l ? .42 : .13, dx, dz, k) } }
       }
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('aK', new T.Float32BufferAttribute(K, 3)); g.setIndex(P.length / 3 > 65535 ? new T.Uint32BufferAttribute(I, 1) : I); g.computeBoundingSphere(); return g;
+    parkFlaechen(sim, v, vert, I); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('aK', new T.Float32BufferAttribute(K, 3)); g.setIndex(P.length / 3 > 65535 ? new T.Uint32BufferAttribute(I, 1) : I); g.computeBoundingSphere(); return g;
   }
 }
