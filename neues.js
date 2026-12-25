@@ -1,5 +1,7 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '0.28.1', d: '25. Dezember 2026', n: [], b: [], f: [
+    'Das Spiel blieb nach dem Start einer Welt stehen'] },
   { v: '0.28.0', d: '25. Dezember 2026', n: [
     'Hintergrundmusik: vierzehn eigene Stücke mit echten Orchesteraufnahmen',
     'Die Musik passt zum Geschehen: Tag, Abend, Nacht, Winter, Weihnachten, Fest, Ritter, Krieg, Gefahr, Trauer, Dampfzeit und Moderne',
