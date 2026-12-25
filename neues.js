@@ -1,5 +1,9 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '0.31.0', d: '25. Dezember 2026', n: [
+    'Zugvögel: Im Herbst ziehen Wildgänse in großen Keilen nach Süden, im Frühling kommen sie zurück. Die Bewohner schauen ihnen nach',
+    'Pilzzeit: Im Herbst wachsen Pilze im Wald, nach Regen mehr. Bewohner gehen zu zweit mit dem Korb sammeln',
+    'Vorsicht, Fliegenpilz: Wer sich nicht auskennt, kann davon krank werden'], b: [], f: [] },
   { v: '0.30.0', d: '25. Dezember 2026', n: [
     'Parkplätze mit Fahrgasse und Linien und gepflasterte Parkbuchten an der Straße. Die Bewohner bauen sie selbst, sobald es Autos gibt',
     'Autos fahren in die Lücke, stoßen rückwärts wieder heraus und stehen nicht mehr auf der Wiese',

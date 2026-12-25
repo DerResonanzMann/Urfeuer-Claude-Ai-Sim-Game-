@@ -1,6 +1,7 @@
 // Leben, Arbeit, Dörfer, Wetter. Läuft ohne Grafik und meldet Ereignisse über emit().
 import { extendRitter } from './ritter.js';
 import { extendGrube } from './grube.js';
+import { extendHerbst } from './herbst.js';
 import { extendVerkehr } from './verkehr.js';
 import { extendNatur } from './natur.js';
 import { extendTreffen } from './treffen.js';
@@ -462,4 +463,4 @@ extendBerufe(Sim);
 extendTransport(Sim);
 extendMarkt(Sim);
 extendAusbau(Sim);
-extendHeim(Sim); extendRasen(Sim); extendWinterdienst(Sim); extendHindernis(Sim); extendAlltag(Sim); extendAufrichten(Sim); extendUnwetter(Sim); extendBestattung(Sim); extendSzenen(Sim); extendGeschenke(Sim); extendLebhaft(Sim); extendRitter(Sim); extendWeltkrieg(Sim); extendEngel(Sim); extendGross(Sim); extendTreffen(Sim); extendNatur(Sim); extendGrube(Sim); extendVerkehr(Sim);
+extendHeim(Sim); extendRasen(Sim); extendWinterdienst(Sim); extendHindernis(Sim); extendAlltag(Sim); extendAufrichten(Sim); extendUnwetter(Sim); extendBestattung(Sim); extendSzenen(Sim); extendGeschenke(Sim); extendLebhaft(Sim); extendRitter(Sim); extendWeltkrieg(Sim); extendEngel(Sim); extendGross(Sim); extendTreffen(Sim); extendNatur(Sim); extendGrube(Sim); extendVerkehr(Sim); extendHerbst(Sim);

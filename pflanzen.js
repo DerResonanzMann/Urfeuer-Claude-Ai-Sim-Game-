@@ -37,6 +37,8 @@ vec3 cc=tx.rgb*vCo.rgb*vCo.rgb*vI;${FARBE}diffuseColor=vec4(cc,1.);`.replace(FAR
   }; m.customProgramCacheKey = () => 'pfl' + (o.glatt ? 1 : 0) + (o.back ? 'b' : '');
   const d = m.dep = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); d.onBeforeCompile = s => { Object.assign(s.uniforms, U, ST, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + ATTR).replace('#include <begin_vertex>', VERT + '}'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FVAR).replace('#include <map_fragment>', 'if(vKa>.5&&int(vMa.w*255.+.5)%16==1&&texture(uKC,vec3(vUv2,floor(vMa.x*255.+.5))).a<.22)discard;') }; d.customProgramCacheKey = () => 'pfld'; return m
 }
+// Speisepilz: dieselbe Form wie der Fliegenpilz, Kappe braun ohne Punkte
+export function pilzBraun() { const g = G.p_mush; if (!g || G.p_mush2) return; const n = new T.BufferGeometry(); for (const k in g.attributes) n.setAttribute(k, g.attributes[k]); n.setIndex(g.index); n.boundingSphere = g.boundingSphere; const a = g.attributes.aCo.clone(), m = g.attributes.aM.clone(), A = a.array, M = m.array, st = M[0]; for (let i = 0; i < a.count; i++) if (M[i * 4] !== st || A[i * 4] > A[i * 4 + 1] * 1.4) { M[i * 4] = st; A[i * 4] = 176; A[i * 4 + 1] = 122; A[i * 4 + 2] = 74 } n.setAttribute('aM', m); n.setAttribute('aCo', a); G.p_mush2 = n }
 export const pflPool = (R, n, cap, m, sh = true) => new Pool(R, 'p_' + n, cap, m, m.dep, sh);
 
 // ---------- Ferne Bäume als Bilder: Jede Art wird aus acht Richtungen und zwei Höhen einmal gezeichnet. Danach reichen zwei Dreiecke je Baum
