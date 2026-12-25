@@ -6,7 +6,7 @@ const WEG = /^(rail|trestle|loco|wagon|coach|heli|heli2|rotor|leaf|lichterkette|
 const DING = ['cart', 'coachcart', 'logpile1', 'barrel1', 'crate1', 'quader1', 'ziegel1', 'geruest'];
 const AUTO = { 1: [1.15, 2.9], 2: [1, 2], 3: [1.25, 4.2], 4: [1.15, 2.9] };
 export class Hindernis {
-  constructor(V) { this.V = V; this.M = new WeakMap(); this.K = new Map(); this.L = []; this.P = []; this.t = -1; this.n = 0 }
+  constructor(V) { this.V = V; this.M = new WeakMap(); this.K = new Map(); this.L = []; this.P = []; this.PZ = new Map(); this.t = -1; this.n = 0 }
   // Umriss eines Modells in Modellmaßen; lo und hi: Höhenband
   maske(g, s, sy, dy) {
     const a = g.attributes.position; let m = this.M.get(a); if (!m) this.M.set(a, m = new Map()); const k = s.toFixed(1) + '|' + sy.toFixed(1) + '|' + Math.round(dy * 3); let e = m.get(k); if (e !== undefined) return e;
@@ -23,7 +23,7 @@ export class Hindernis {
     // Wagen, die gerade jemand schiebt, sind für ihn selbst kein Hindernis
     this.zieh = this.P.filter(p => p.cart || p.wagon)
   }
-  takt(dt) { const V = this.V, C = V.C; this.P.length = 0; for (const p of V.sim.people) if (p.vis && p.state === 'live' && !p.car && !p.inside && !p.up && !p.flo) this.P.push(p); if ((this.t -= dt) > 0) return; this.t = .35; if (C.d < 62) this.sammeln(C.x, C.z, V.mobile ? 22 : 30); else this.K.clear() }
+  takt(dt) { const V = this.V, C = V.C; this.P.length = 0; for (const p of V.sim.people) if (p.vis && p.state === 'live' && !p.car && !p.inside && !p.up && !p.flo) this.P.push(p); { const Z = this.PZ; Z.clear(); for (const p of this.P) { const k = Math.floor(p.z / 1.6) * 8192 + Math.floor(p.x / 1.6), A = Z.get(k); if (A) A.push(p); else Z.set(k, [p]) } } if ((this.t -= dt) > 0) return; this.t = .35; if (C.d < 62) this.sammeln(C.x, C.z, V.mobile ? 22 : 30); else this.K.clear() }
   // Tiefste Berührung eines Kreises: [Tiefe, Richtung x, Richtung z, Höhe des Hindernisses]
   stoss(x, z, r, p) {
     let D = 0, nx = 0, nz = 0, H = 0; const neu = (d, a, b, h) => { if (d > D) { D = d; nx = a; nz = b; H = h } };

@@ -1,12 +1,17 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
-  { v: '2.7.0', d: '25. Dezember 2026', n: [
+  { v: '0.27.1', d: '25. Dezember 2026', n: [], b: [
+    'Viele Menschen kosten deutlich weniger Rechenzeit: Wer nicht im Bild oder weit weg ist, wird seltener berechnet',
+    'Ausweichen und Abstandhalten der Bewohner rechnet nur noch mit den direkten Nachbarn',
+    'Handy: Schatten in Ecken, Sonnenstrahlen und weiche Ferne brauchen weniger Rechenschritte je Bildpunkt',
+    'Neue Zählung der Versionen: 0.x bis zum fertigen Spiel, die dritte Zahl steht für Fehlerbehebungen und Leistung'], f: [] },
+  { v: '0.27.0', d: '25. Dezember 2026', n: [
     '24 neue Dinge zum Platzieren: Spielplatz, Steinkreis, Ruine, Hochsitz, Karussell, Bühne, Festzelt, Ritterzelt, Thron, Banner und mehr',
     'Neue Welten haben jetzt Ruinen, Steinkreise, Findlinge, Steinbögen und Höhlen in der Landschaft',
     'Bewohner gehen auf Entdeckung und bringen neues Wissen mit',
     'Kinder schaukeln, rutschen und bauen Sandburgen. Dörfer mit Kindern bauen sich selbst Spielplätze'], b: [
     'Der Heuschreckenschwarm ist dichter und besser zu erkennen'], f: [] },
-  { v: '2.6.0', d: '25. Dezember 2026', n: [
+  { v: '0.26.0', d: '25. Dezember 2026', n: [
     'Neue Unglücke: Erdrutsch, Heuschrecken, Vulkanausbruch mit Ascheregen, Meteorit, Gasexplosion und Chemieunfall mit Räumung',
     'Neue Treffen: Kirmes mit Karussell, Zirkus, Flohmarkt, Fußball (auch gegen das Nachbardorf), Gericht, Hochzeitszug, Taufe, Richtfest, Schatzsuche und die Suche nach einem ausgebüxten Tier',
     'Sonnenfinsternis: Mitten am Tag wird es dunkel, und alle schauen nach oben',
@@ -15,7 +20,7 @@ export const NEUES = [
     'Nach Erdrutsch und Explosion räumen die Bewohner Geröll und Trümmer weg und gewinnen daraus Steine',
     'Vulkanasche schadet erst den Feldern und macht sie danach fruchtbarer',
     'Häuser und Dinge werden nur noch neu an die Grafikkarte geschickt, wenn sich etwas ändert'], f: [] },
-  { v: '2.5.0', d: '25. Dezember 2026', n: [
+  { v: '0.25.0', d: '25. Dezember 2026', n: [
     'Ritterzeit: Turniere mit Lanzen, Ritterschlag, Rüstungen, Banner und Katapulte',
     'Weltkrieg ab der Dampfzeit und mindestens zwei Städten: Schützengräben, Panzer, Doppeldecker, Gasangriffe, Weihnachtsfrieden und Heimkehr',
     'Beide Zeiten kannst du beim Einrichten einer Welt direkt als Start wählen',
@@ -29,7 +34,7 @@ export const NEUES = [
     'Die Leistungsmessung zeigte stark verfälschte, oft negative Werte',
     'Gefällte Bäume blieben manchmal im Bild stehen',
     'Kurze Hänger beim Auffrischen der Bodenspuren auf dem Handy'] },
-  { v: '2.4.0', d: '25. Dezember 2026', n: [
+  { v: '0.24.0', d: '25. Dezember 2026', n: [
     'Wäsche: Bewohner hängen sie auf, nehmen sie trocken ab und rennen los, wenn es regnet',
     'Stammtisch am Abend: immer dieselben Leute am selben Platz',
     'Kinder springen Seil, lassen im Herbst Drachen steigen und hüpfen in Pfützen',
@@ -38,7 +43,7 @@ export const NEUES = [
     'Kleine Gesten: grüßen, gähnen, frieren, schwitzen, Rücken strecken',
     'Vor den Häusern wird gekehrt',
     'Wird jemand mit der Trage geholt, bleiben Leute besorgt stehen'] },
-  { v: '2.3.0', d: '25. Dezember 2026', n: [
+  { v: '0.23.0', d: '25. Dezember 2026', n: [
     'Das Spiel heißt jetzt Emberfolk',
     'Neues Hauptmenü und neues Fenster zum Einrichten einer Welt, für PC und Handy',
     'Kartenvorschau: Bei zwei Menschen wählst du den Platz für dein Dorf selbst und siehst, wie weit Wasser, Stein und Kohle weg sind',
@@ -49,19 +54,19 @@ export const NEUES = [
     'Der Fluss läuft auf neuen Karten nicht mehr immer von Norden nach Süden'], f: [
     'Beim Start waren Bäume gepunktet, bis die Texturen geladen waren. Jetzt wartet das Spiel darauf',
     'Ein Klangfilter bekam beim Hinausfahren der Kamera ungültige Werte'] },
-  { v: '2.2.1', d: '25. Dezember 2026', b: [
+  { v: '0.22.1', d: '25. Dezember 2026', b: [
     'Bäume und Büsche haben jetzt ganze Äste aus vielen kleinen Trieben statt großer flacher Blattkarten',
     'Tannen mit einzelnen Astlagen, rundere Kronen, ruhigere Farbe bei Kiefern'], f: [
     'Schnee färbt nicht mehr ganze Zweige weiß, er liegt oben auf den Trieben',
     'Bäume wirken nicht mehr eckig',
     'Im Winter hängen keine einzelnen Blattbüschel mehr an kahlen Bäumen'] },
-  { v: '2.2.0', d: '25. Dezember 2026', n: [
+  { v: '0.22.0', d: '25. Dezember 2026', n: [
     'Weihnachten mit Geschenken: Bewohner kaufen oder basteln sie, packen sie ein, legen sie unter den Baum und überreichen sie. Passend zum Zeitalter',
     'Geburtstage mit Familie, Freunden, Kuchen, Kerzen und Geschenken. Kinder nehmen ihr neues Spielzeug mit'], b: [
     'Kleidung zeigt das Wetter: Schnee an Schuhen und Schultern, Nässe im Regen, Matsch an den Füßen. Drinnen und am Feuer taut und trocknet alles',
     'Weichere Schneeflocken'], f: [
     'Am PC verschiebt „Was ist neu“ die Spielstände nicht mehr'] },
-  { v: '2.1.0', d: '25. Dezember 2026', n: [
+  { v: '0.21.0', d: '25. Dezember 2026', n: [
     'Alle Bäume, Büsche, Blumen, Pilze, Steine und Felder neu aus der Bauapp',
     'Bäume und Pflanzen biegen sich in Böen, überall etwas anders',
     'Weihnachtsbaum mit echten Nadelzweigen, Kugeln, Lichtern und Schnee',
@@ -77,7 +82,7 @@ export const NEUES = [
     'Schnee aus den Götterkräften blieb nicht liegen',
     'Bildrate überdeckte am Handy die Zielleiste',
     'Nach dem Wechsel der Grafikstufe lag kurz alles im Schatten'] },
-  { v: '2.0.0', d: '25. Dezember 2026', n: [
+  { v: '0.20.0', d: '25. Dezember 2026', n: [
     'Alle Gebäude und Gärten neu, für jedes Zeitalter und mit Zimmern hinter den Fenstern',
     'Häuser entstehen aus ihren echten Einzelteilen, die Bauleute stehen direkt am Bauteil',
     'Extremwetter: Kälte, Gluthitze, Orkan, schweres Unwetter und Schneesturm. Die Bewohner bereiten sich vor und bringen sich in Sicherheit',
@@ -87,6 +92,6 @@ export const NEUES = [
     'Beerdigungen mit Bestattern, Sarg, Trauergästen und einem Friedhof vor dem Ort',
     'Angehörige trauern und besuchen die Gräber mit Blumen',
     'Über 80 neue Gespräche, die länger sind und sich seltener wiederholen'] },
-  { v: '1.9.0', d: '24. Dezember 2026', n: ['Die ganze Stadt wird vom Schnee geräumt, Wege bleiben länger frei', 'Spuren im Schnee schneien schneller zu', 'Weihnachtsbaum und Maibaum werden als Ganzes mit Seilen aufgerichtet'] },
-  { v: '1.8.0', d: '24. Dezember 2026', n: ['Steinwerkzeug wird selbst hergestellt', 'Verletzungen und Krankheiten mit Behandlung', 'Schneemänner aus gerollten Kugeln, Schlafsäcke am Lagerfeuer'] }];
+  { v: '0.19.0', d: '24. Dezember 2026', n: ['Die ganze Stadt wird vom Schnee geräumt, Wege bleiben länger frei', 'Spuren im Schnee schneien schneller zu', 'Weihnachtsbaum und Maibaum werden als Ganzes mit Seilen aufgerichtet'] },
+  { v: '0.18.0', d: '24. Dezember 2026', n: ['Steinwerkzeug wird selbst hergestellt', 'Verletzungen und Krankheiten mit Behandlung', 'Schneemänner aus gerollten Kugeln, Schlafsäcke am Lagerfeuer'] }];
 export const VERSION = NEUES[0].v;

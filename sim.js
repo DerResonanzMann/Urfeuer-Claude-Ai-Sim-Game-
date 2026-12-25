@@ -228,7 +228,7 @@ export class Sim {
   // Drei Stufen: 0 nah und voll berechnet, 1 vereinfacht (zweimal je Sekunde), 2 abstrakt (Reisezeit statt Wegsuche). Nichts bleibt stehen.
   level(o) { const f = this.focus; if (this.fast && !o.army) return f && Math.max(Math.abs(o.x - f.x), Math.abs(o.z - f.z)) < f.r + 90 ? 1 : 2; if (!f || o.army) return 0; const d = Math.max(Math.abs(o.x - f.x), Math.abs(o.z - f.z)); return d < f.r ? 0 : d < f.r + 90 ? 1 : 2 }
   live(p, dt) {
-    p.lv = this.level(p); if (p.lv) { p.ac = (p.ac || 0) + dt; if (p.ac < (p.lv === 1 ? .5 : 2) + (p.id % 5) * .04) return; dt = p.ac; p.ac = 0 } else if (p.ac) { dt += p.ac; p.ac = 0 }
+    p.lv = this.level(p); if (!p.lv && this.sicht && !p.me && !p.army && !p.hold && dt < .2) { const F = this.focus, d = F ? Math.max(Math.abs(p.x - F.x), Math.abs(p.z - F.z)) : 0, n = p.vis === 0 ? .2 : !this.halb ? 0 : d > 30 ? .1 : d > 15 ? .06 : 0; if (n) { p.ac = (p.ac || 0) + dt; if (p.ac < n + (p.id % 5) * n * .08) return; dt = p.ac; p.ac = 0 } else if (p.ac) { dt += p.ac; p.ac = 0 } } else if (p.lv) { p.ac = (p.ac || 0) + dt; if (p.ac < (p.lv === 1 ? .5 : 2) + (p.id % 5) * .04) return; dt = p.ac; p.ac = 0 } else if (p.ac) { dt += p.ac; p.ac = 0 }
     this.body(p, dt); if (p.state !== 'live') return; if (p.hold > 0) { if (p.lv) p.hold = 0; else { p.hold -= dt; return } } let r = dt, n = 0; do { let g = 0; while (!p.q.length && g++ < 2) { this.think(p); if (p.cool > 0) break } if (!p.q.length) { p.anim = 'idle'; return } const s = p.q[0], m = p.lv && s.k === 'act' ? Math.min(r, Math.max(.05, s.dur - (s.on ? s.t : 0) + .001)) : p.lv && s.k === 'go' ? Math.min(r, .5) : r; this.step(p, m); if (s.k !== 'do') r -= m } while (p.lv && r > .02 && p.state === 'live' && n++ < 24);
   }
   step(p, dt) {

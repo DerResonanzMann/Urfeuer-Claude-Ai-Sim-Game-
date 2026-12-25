@@ -9,7 +9,7 @@ export function extendHindernis(Sim) {
         if (p.bl > (c[3] < 1.3 ? .7 : 1.8)) { p.bl = 0; p.ohne = this.t + 1; if (c[3] < 1.3 && !p.cart) p.hop = this.t } return r
       } if (p.bl && this.t - p.blT > 1.2) { p.bl = 0; p.blS = 0 }
       // Leuten ausweichen: seitlich vorbei statt mitten hindurch
-      for (const q of H.P) { if (q === p || q.car || q.mount) continue; const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz); if (d > .52 || d < .02) continue; const vor = -(dx * mx + dz * mz) / d / L; if (vor < -.2) continue; const k = Math.min(L * .9, .52 - d), S = vor > .85 ? (p.id < q.id ? 1 : -1) : Math.sign(mz * dx - mx * dz) || 1, x = p.x + mz / L * k * S, z = p.z - mx / L * k * S; if (W.walk(x, z) && !H.stoss(x, z, .2, p)) { p.x = x; p.z = z } break } return r
+      const ci = Math.floor(p.x / 1.6), cj = Math.floor(p.z / 1.6); L1: for (let gj = -1; gj < 2; gj++) for (let gi = -1; gi < 2; gi++) { const A = H.PZ.get((cj + gj) * 8192 + ci + gi); if (A) for (const q of A) { if (q === p || q.car || q.mount) continue; const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz); if (d > .52 || d < .02) continue; const vor = -(dx * mx + dz * mz) / d / L; if (vor < -.2) continue; const k = Math.min(L * .9, .52 - d), S = vor > .85 ? (p.id < q.id ? 1 : -1) : Math.sign(mz * dx - mx * dz) || 1, x = p.x + mz / L * k * S, z = p.z - mx / L * k * S; if (W.walk(x, z) && !H.stoss(x, z, .2, p)) { p.x = x; p.z = z } break L1 } } return r
     },
     // Wer im tiefen Wasser ist und nicht gesteuert wird, schwimmt ans nächste Ufer
     live(p, dt) {
