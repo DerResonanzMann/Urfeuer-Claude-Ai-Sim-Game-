@@ -35,7 +35,7 @@ export function extendTransport(Sim) {
     j_wasser(p, v) { return this.wasserKarren(p, v) || wasser.call(this, p, v) },
     j_fuhr(p, v) {
       if ((v.kar || 0) < 1 && this.karreBauen(p, v)) return true; if (this.freeHorse(v) && this.r() < .7 && (this.wagonHaul(p, v) || this.waterTrip(p, v) || this.marketTrip(p, v))) return true; if (this.sammelfahrt(p, v)) return true; if (this.wasserKarren(p, v)) return true;
-      const B = v.b.filter(b => !b.done && !BD[b.k].deco && !this.allesDa(b)).sort((a, b) => dist(a, p) - dist(b, p)); if (this.karrenFrei(v)) for (const b of B.slice(0, 3)) if (this.liefern(p, v, b)) return true; if (this.karreBauen(p, v)) return true; if (haul.call(this, p, v)) return true; const st = this.storeP(v); this.go(p, st.x, st.z, 0, .8); this.act(p, 'pet', 5, {}); p.why = 'Schmiert die Räder und räumt das Lager auf'; return true
+      const B = v.b.filter(b => !b.done && !BD[b.k].deco && !this.allesDa(b)).sort((a, b) => dist(a, p) - dist(b, p)); if (this.karrenFrei(v)) for (const b of B.slice(0, 3)) if (this.liefern(p, v, b)) return true; if (this.karreBauen(p, v)) return true; if (haul.call(this, p, v)) return true; if (this.r() < .75) return false; const sb = this.storeB(v); let st = this.storeP(v); if (sb) for (let i = 0; i < 6; i++) { const q = this.door(sb, this.rnd(3.5, 9), this.rnd(-8, 8)); if (this.w.walk(q.x, q.z)) { st = q; break } } this.go(p, st.x, st.z, 0, .8); this.act(p, 'pet', 5, {}); p.why = 'Schmiert die Räder und räumt das Lager auf'; return true
     },
     // ---------- Pferde: auch ohne Stall können sie am Lager angebunden werden
     pferdeZiel(v) { return v.age < 1 || this.ka(v) >= 5 ? 0 : Math.min(this.has(v, 'stall') ? 6 * this.count(v, 'stall') : 3, 1 + Math.round((v.ad || 0) / 6)) },

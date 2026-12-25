@@ -1,5 +1,9 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '0.31.4', d: '25. Dezember 2026', n: [], b: [
+    'Die Leistungsmessung zeigt jetzt die Nachbearbeitung im Einzelnen'], f: [
+    'Stau am Lager: Bei knappem Essen lief das halbe Dorf zum selben Brot und blieb dicht gedrängt stehen. Jetzt geht nur los, für wen noch Essen da ist, die anderen suchen sich selbst etwas',
+    'Vor dem Lager verteilen sich die Leute auf eine breite Fläche. Fuhrleute ohne Arbeit warten nicht mehr alle direkt an der Tür'] },
   { v: '0.31.3', d: '25. Dezember 2026', n: [], b: [
     'Der Boden liest Fels, Sand, Wege und Ackerboden nur noch dort aus den Texturen, wo sie im Bild vorkommen. Das Bild bleibt gleich',
     'Grafikstufe Handy: Schatten Niedrig, Kantenglättung Gut, Nebel 200 %, Auflösung der Ferne 25 %'], f: [
