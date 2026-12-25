@@ -1,6 +1,6 @@
 // Bäume, Büsche, Gräser und Steine aus der Bauapp: ein Material für Stamm und Laub, gemeinsamer Texturstapel, Wind als Böen über dem Land
 import * as T from 'three';
-import { U, G, Pool, NB } from './gfx.js';
+import { U, G, Pool, NB, schattenGrob } from './gfx.js';
 import { ST, netz } from './neuhaus.js';
 export async function ladePflanzen(n = 0) {
   try {
@@ -40,6 +40,8 @@ vec3 cc=tx.rgb*vCo.rgb*vCo.rgb*vI;${FARBE}diffuseColor=vec4(cc,1.);`.replace(FAR
 // Speisepilz: dieselbe Form wie der Fliegenpilz, Kappe braun ohne Punkte
 export function pilzBraun() { const g = G.p_mush; if (!g || G.p_mush2) return; const n = new T.BufferGeometry(); for (const k in g.attributes) n.setAttribute(k, g.attributes[k]); n.setIndex(g.index); n.boundingSphere = g.boundingSphere; const a = g.attributes.aCo.clone(), m = g.attributes.aM.clone(), A = a.array, M = m.array, st = M[0]; for (let i = 0; i < a.count; i++) if (M[i * 4] !== st || A[i * 4] > A[i * 4 + 1] * 1.4) { M[i * 4] = st; A[i * 4] = 176; A[i * 4 + 1] = 122; A[i * 4 + 2] = 74 } n.setAttribute('aM', m); n.setAttribute('aCo', a); G.p_mush2 = n }
 export const pflPool = (R, n, cap, m, sh = true) => new Pool(R, 'p_' + n, cap, m, m.dep, sh);
+// Bäume in der Nähe: Der Schatten kommt aus der mittleren Detailstufe
+export const pflSchatten = (pool, n) => schattenGrob(pool, 'p_' + n);
 
 // ---------- Ferne Bäume als Bilder: Jede Art wird aus acht Richtungen und zwei Höhen einmal gezeichnet. Danach reichen zwei Dreiecke je Baum
 const ART = ['oak', 'maple', 'birch', 'fir', 'pine'], NR = 8, REI = ART.length * 2, HO = [.2, .84], IM = {};
