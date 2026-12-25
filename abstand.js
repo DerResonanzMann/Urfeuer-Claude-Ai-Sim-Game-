@@ -1,6 +1,6 @@
 // Niemand steht in einem anderen: Sichtbare Menschen halten Schulterbreite Abstand und gehen aneinander vorbei.
 // Der Versatz (ax, az) gilt nur für das Bild. So bleibt jede Aufgabe der Simulation unberührt
-const FEST = new Set('sit eatsit bench eatbench sleep sack dead fall sturz umarmen geben dance schunkeln bahre schultern seilziehen seilhalten stemmen heben ablassen verbinden climb wall dach haengen fahrer schwimmen kraulen wasser hieb seit stich stoss block parade ausw schieben verletzt seildrehen seilhuepfen lanze galopp binden'.split(' '));
+const FEST = new Set('sit eatsit bench eatbench sleep sack dead fall sturz umarmen geben dance schunkeln bahre schultern seilziehen seilhalten stemmen heben ablassen verbinden climb wall dach haengen fahrer schwimmen kraulen wasser hieb seit stich stoss block parade ausw schieben verletzt seildrehen seilhuepfen lanze galopp binden schaukeln climb'.split(' '));
 export function abstand(V, dt) {
   const S = V.sim, W = S.w, C = V.C, L = V.abL || (V.abL = []), Z = V.abZ || (V.abZ = new Map()); L.length = 0; Z.clear(); if (C.d > 95) return; const R = 30 + C.d * 1.3, H = C.d < 46 ? V.hin : null, ab = Math.exp(-dt * .9), T = V.abT = (V.abT || 0) + 1;
   for (const p of S.people) {

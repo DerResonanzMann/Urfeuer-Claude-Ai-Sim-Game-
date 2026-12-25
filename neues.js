@@ -1,5 +1,11 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '2.7.0', d: '25. Dezember 2026', n: [
+    '24 neue Dinge zum Platzieren: Spielplatz, Steinkreis, Ruine, Hochsitz, Karussell, Bühne, Festzelt, Ritterzelt, Thron, Banner und mehr',
+    'Neue Welten haben jetzt Ruinen, Steinkreise, Findlinge, Steinbögen und Höhlen in der Landschaft',
+    'Bewohner gehen auf Entdeckung und bringen neues Wissen mit',
+    'Kinder schaukeln, rutschen und bauen Sandburgen. Dörfer mit Kindern bauen sich selbst Spielplätze'], b: [
+    'Der Heuschreckenschwarm ist dichter und besser zu erkennen'], f: [] },
   { v: '2.6.0', d: '25. Dezember 2026', n: [
     'Neue Unglücke: Erdrutsch, Heuschrecken, Vulkanausbruch mit Ascheregen, Meteorit, Gasexplosion und Chemieunfall mit Räumung',
     'Neue Treffen: Kirmes mit Karussell, Zirkus, Flohmarkt, Fußball (auch gegen das Nachbardorf), Gericht, Hochzeitszug, Taufe, Richtfest, Schatzsuche und die Suche nach einem ausgebüxten Tier',
