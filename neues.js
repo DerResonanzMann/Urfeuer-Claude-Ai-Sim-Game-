@@ -1,19 +1,28 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
-  { v: '2.1', d: '25. Dezember 2026', p: [
-    'Behoben: Schnee auf Dächern und Laternen schoss als Säule in den Himmel',
+  { v: '2.2.0', d: '25. Dezember 2026', n: [
+    'Weihnachten mit Geschenken: Bewohner kaufen oder basteln sie, packen sie ein, legen sie unter den Baum und überreichen sie. Passend zum Zeitalter',
+    'Geburtstage mit Familie, Freunden, Kuchen, Kerzen und Geschenken. Kinder nehmen ihr neues Spielzeug mit'], b: [
+    'Kleidung zeigt das Wetter: Schnee an Schuhen und Schultern, Nässe im Regen, Matsch an den Füßen. Drinnen und am Feuer taut und trocknet alles',
+    'Weichere Schneeflocken'], f: [
+    'Am PC verschiebt „Was ist neu“ die Spielstände nicht mehr'] },
+  { v: '2.1.0', d: '25. Dezember 2026', n: [
     'Alle Bäume, Büsche, Blumen, Pilze, Steine und Felder neu aus der Bauapp',
-    'Bäume und Pflanzen biegen sich in Böen, die über das Land ziehen, überall etwas anders stark und in andere Richtung',
-    'Weihnachtsbaum mit echten Nadelzweigen, Kugeln, Lichtern und Schnee auf den Ästen',
+    'Bäume und Pflanzen biegen sich in Böen, überall etwas anders',
+    'Weihnachtsbaum mit echten Nadelzweigen, Kugeln, Lichtern und Schnee',
     'Neue Klänge aus echten Aufnahmen: Regen, Wind, Donner, Feuer, Wasser, Vögel, Tiere, Werkzeuge',
+    'Grafikstufe „Handy“: alle Effekte, abgestimmt auf rund 30 Bilder in der Sekunde',
+    'Akku schonen am Handy',
+    'Knopf „Leistung messen“ unter Einstellungen, Grafik'], b: [
     'Donner kommt je nach Entfernung später und dumpfer',
-    'Neuer Regen mit Spritzern am Boden, neuer Schneefall, verzweigte Blitze mit Nachzucken und Wetterleuchten',
-    'Handy: ferne Bäume kosten viel weniger, dafür nahe Bäume und Hauswände so fein wie am PC',
-    'Neue Grafikstufe „Handy“: alle Effekte, abgestimmt auf rund 30 Bilder in der Sekunde',
-    'Akku schonen am Handy: Bildrate begrenzt, in der Pause und im Hintergrund fast kein Verbrauch',
-    'Schnee aus den Götterkräften bleibt liegen und wächst langsam, auch auf den Ladeflächen der Karren',
-    'Neuer Knopf „Leistung messen“ unter Einstellungen, Grafik'] },
-  { v: '2.0', d: '25. Dezember 2026', p: [
+    'Neuer Regen mit Spritzern am Boden, neuer Schneefall, verzweigte Blitze und Wetterleuchten',
+    'Handy: ferne Bäume kosten viel weniger, nahe Bäume und Hauswände so fein wie am PC',
+    'Schnee liegt auch auf den Ladeflächen der Karren'], f: [
+    'Schnee auf Dächern und Laternen schoss als Säule in den Himmel',
+    'Schnee aus den Götterkräften blieb nicht liegen',
+    'Bildrate überdeckte am Handy die Zielleiste',
+    'Nach dem Wechsel der Grafikstufe lag kurz alles im Schatten'] },
+  { v: '2.0.0', d: '25. Dezember 2026', n: [
     'Alle Gebäude und Gärten neu, für jedes Zeitalter und mit Zimmern hinter den Fenstern',
     'Häuser entstehen aus ihren echten Einzelteilen, die Bauleute stehen direkt am Bauteil',
     'Extremwetter: Kälte, Gluthitze, Orkan, schweres Unwetter und Schneesturm. Die Bewohner bereiten sich vor und bringen sich in Sicherheit',
@@ -23,6 +32,6 @@ export const NEUES = [
     'Beerdigungen mit Bestattern, Sarg, Trauergästen und einem Friedhof vor dem Ort',
     'Angehörige trauern und besuchen die Gräber mit Blumen',
     'Über 80 neue Gespräche, die länger sind und sich seltener wiederholen'] },
-  { v: '1.9', d: '24. Dezember 2026', p: ['Die ganze Stadt wird vom Schnee geräumt, Wege bleiben länger frei', 'Spuren im Schnee schneien schneller zu', 'Weihnachtsbaum und Maibaum werden als Ganzes mit Seilen aufgerichtet'] },
-  { v: '1.8', d: '24. Dezember 2026', p: ['Steinwerkzeug wird selbst hergestellt', 'Verletzungen und Krankheiten mit Behandlung', 'Schneemänner aus gerollten Kugeln, Schlafsäcke am Lagerfeuer'] }];
+  { v: '1.9.0', d: '24. Dezember 2026', n: ['Die ganze Stadt wird vom Schnee geräumt, Wege bleiben länger frei', 'Spuren im Schnee schneien schneller zu', 'Weihnachtsbaum und Maibaum werden als Ganzes mit Seilen aufgerichtet'] },
+  { v: '1.8.0', d: '24. Dezember 2026', n: ['Steinwerkzeug wird selbst hergestellt', 'Verletzungen und Krankheiten mit Behandlung', 'Schneemänner aus gerollten Kugeln, Schlafsäcke am Lagerfeuer'] }];
 export const VERSION = NEUES[0].v;

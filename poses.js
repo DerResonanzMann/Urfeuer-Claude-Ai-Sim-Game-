@@ -28,6 +28,13 @@ export function humanPose(p, t, ph) {
     case 'phone': { b(2, .38, S(t * .4 + i) * .1); b(1, .08 + br); arm(-1, .72, -.08, 1.55 + S(t * 6 + i) * .02, .5); arm(1, .1, .12, .3); leg(-1, .1, .2, .05); break }
     case 'flute': { const s = S(t * 2 + i); b(0, 0, s * .06, s * .03); b(1, .05, -.25); b(2, .02, .3, s * .08); arm(-1, 1.1, .35, 1.95, -1.5); arm(1, 1.25, -.45, 1.7 + S(t * 7) * .03); leg(1, 1.95, 1.7, .16, .1); leg(-1, 1.95, 1.7, .16, .1); out.off = -.79; break }
     case 'stretch': { const u = Math.floor(q / 1.4) % 2 ? 1 : -1, s = ss(0, .5, q % 1.4); b(0, .1, 0, u * .25 * s); b(1, .1, 0, u * .35 * s); arm(u, 2.7 * s, .3, .3); arm(-u, .1, .5, 1.2); leg(u, .5 * s, .1, .15); break }
+    // Geschenke: überreichen, auspacken, hochhalten, umarmen, Kerzen ausblasen, schunkeln
+    case 'geben': { const u = ss(0, .5, q); b(0, .06 * u); b(1, .08 + br); arm(1, .6 + .45 * u, -.1, 1.0 - .55 * u); arm(-1, .6 + .45 * u, -.1, 1.0 - .55 * u); b(2, .06); leg(1, .18 * u, .15, .05); break }
+    case 'packen': { const u = q * 6; b(1, .14); b(2, .42); arm(1, .62 + S(u) * .08, -.14 + C(u) * .1, 1.2 + S(u * 1.3) * .14); arm(-1, .62 + C(u) * .1, -.14 - S(u) * .1, 1.2 + C(u * 1.2) * .16); break }
+    case 'hochhalten': { const u = Math.abs(S(t * 5)); b(1, -.06); b(2, -.3); arm(1, 2.1, -.1, .7); arm(-1, 2.1, -.1, .7); out.off = u * .06 - .02; break }
+    case 'umarmen': { const u = ss(0, .6, q); b(0, .05); b(1, .12, 0, S(t * 1.6 + i) * .05); b(2, .1, .4, .2); arm(1, 1.2 * u, -.25 * u, .85); arm(-1, 1.35 * u, -.3 * u, .95); break }
+    case 'blasen': { const u = ss(.5, 1.1, q) * (1 - ss(2, 2.5, q)); b(0, .3 * u); b(1, .1 + .35 * u); b(2, -.1 * u); arm(1, .3, .2, .9); arm(-1, .3, .2, .9); break }
+    case 'schunkeln': { const s = S(t * 2.6); b(0, 0, 0, s * .09); b(1, .02, 0, s * .1); b(2, -.06, 0, -s * .1); arm(1, .9 + s * .2, .1, 1.6 + s * .5); arm(-1, .9 - s * .2, .1, 1.6 - s * .5); leg(1, 0, .06 + .12 * Math.max(0, s), .06); leg(-1, 0, .06 + .12 * Math.max(0, -s), .06); break }
     case 'pet': { const s = S(t * 3); arm(-1, 1.25 + s * .15, .1, .35 + s * .1); arm(1, .3, .1, .4); b(1, .1); b(2, .05, .15); break }
     case 'hose': { const s = S(t * 14) * .012; b(0, .06); b(1, .1 + s, -.15); two(1.05 + s, .55, .1, 0, .12); leg(1, .5, .45, .12); leg(-1, -.35, .15, .12); out.off = -.07; break }
     case 'chainsaw': { const s = S(t * 40) * .012; b(0, .16); b(1, .32 + s, -.12); two(.72 + s, .7, .12, 0, .34); leg(1, .5, .6, .14); leg(-1, -.25, .4, .14); out.off = -.13; b(2, .15); break }
@@ -134,6 +141,7 @@ export function humanPose(p, t, ph) {
   }
   // Tragen überlagert die Arme
   const c = p.carry; if (c && (a === 'walk' || a === 'run' || a === 'idle')) { if (c.k === 'holz' || c.k === 'fleisch' || c.k === 'leder' || c.k === 'bretter' || c.k === 'balken') { arm(-1, 1.1, .35, 2.3); b(1, .06, P[4], .04) } else if (c.k === 'wasser') { b(6, -.02, 0, -.12); b(7, -.08); b(8, .1); b(1, .04, P[4], .1); arm(1, .15, .4, .25) } else if (c.k === 'essen' && !c.grain) { arm(1, .3, .12, .5, 0); b(5, .8) } else { arm(1, .62, -.12, 1.15); arm(-1, .62, -.12, 1.15); b(1, -.06, 0) } }
+  if (p.gst && !c && (a === 'walk' || a === 'idle' || a === 'run')) { arm(1, .62, -.12, 1.15); arm(-1, .62, -.12, 1.15); b(1, -.04, 0) }
   if (p.cart && a === 'walk') { arm(1, .62, .06, .5, .3); arm(-1, .62, .06, .5, .3); b(1, .16, P[4] * .3) }
   if (p.baby && !c && !p.tool && (a === 'walk' || a === 'idle')) { arm(1, .55, -.1, 1.5); arm(-1, .5, -.25, 1.45) }
   if (p.tool === 'spear' && (a === 'walk' || a === 'idle')) { arm(-1, .35, .15, 1.2, -1.45) } else if (p.tool === 'spear' && a === 'run') arm(-1, .3, .15, 1.0, -.1);
