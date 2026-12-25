@@ -1,0 +1,3 @@
+import { Sim, DAY } from '../game/sim.js';
+for (const A of [1,3,5]) { const s=new Sim(9,640);let v=null;for(let r=0;r<400&&!v;r+=20)v=s.addVillage(r*Math.cos(r),r*Math.sin(r),30,A);s.springe(9,8); let ph='',t0=0; for(let k=0;k<DAY*20;k++){s.tick(.1);s.ev.length=0;const a=v.fb?.a?v.fb.a.ph+(v.fb.a.D|0):v.fb?'g'+v.fb.g:'-';if(a!==ph){console.log(A,s.hour.toFixed(1),a,v.fb?.a?.cr.join());ph=a}}
+ s.springe(2,8);ph='';for(let k=0;k<DAY*30;k++){s.tick(.1);s.ev.length=0;const o=v.fm?.d,a=o?.a?o.m+o.a.ph+o.a.ab:o?o.m+'g'+o.g.toFixed(1):'-';if(a!==ph){console.log(A,s.season.toFixed(2),s.hour.toFixed(1),a);ph=a}} }

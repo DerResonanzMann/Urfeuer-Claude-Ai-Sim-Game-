@@ -1,0 +1,27 @@
+from pw import *
+serve()
+with sync_playwright() as p:
+    b,g=page(p,390,844,device_scale_factor=2,is_mobile=True,has_touch=True);g.add_init_script("window.HOLD=1");U='http://127.0.0.1:8123/game/index.html';g.goto(U);g.wait_for_function('window.GAME',timeout=120000)
+    E=g.evaluate;st=lambda n=4,d=.05:E(f'()=>{{for(let i=0;i<{n};i++)GAME.step({d})}}');cd=g.context.new_cdp_session(g);T=lambda t,P:cd.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':x,'y':y,'id':i} for i,(x,y) in enumerate(P)]})
+    E("(()=>{/*SETUPX*/GAME.begin('leer');return 1})()");st();print('Hinweis:',E("document.querySelector('#hint').textContent"));g.touchscreen.tap(195,380);st();print('leer: Dörfer, Menschen',E('[GAME.S.villages.length,GAME.S.people.length]'))
+    E("GAME.begin('modern');GAME.S.warOn=GAME.S.disOn=0;for(let i=0;i<200;i++)GAME.S.tick(.1);GAME.S.ev.length=0");st(8)
+    E("(()=>{const C=GAME.V.C,S=GAME.S;C.d=C.td=26;C.pit=C.tpit=1.1;const p=S.people.find(p=>!p.inside&&p.age>18&&!p.car);C.x=C.tx=p.x;C.z=C.tz=p.z})()");st(3)
+    q=E("(()=>{const S=GAME.S,V=GAME.V,L=S.people.filter(p=>p.vis&&!p.inside&&p.age>18&&!p.car).map(p=>{const a=V.scr(p.sx,S.w.h(p.sx,p.sz)+.9,p.sz);return [a.x,a.y,p.name,Math.hypot(a.x-195,a.y-420)]}).sort((a,b)=>a[3]-b[3]);return L[0]})()");g.touchscreen.tap(q[0],q[1]);st();print('angetippt',q[2],'->',E("document.querySelector('#pan h2').textContent"),'Höhe',E("document.querySelector('#pan').offsetHeight"))
+    g.tap('[data-a=follow]');st(10);print('folgt',E('GAME.V.C.follow>0'));T('touchStart',[(195,200)]);[T('touchMove',[(195+i*8,200)]) for i in range(6)];T('touchEnd',[]);print('folgt nach Schieben',E('GAME.V.C.follow>0'))
+    g.tap('[data-a=mut]');st(2);print('ermutigt',E("document.querySelector('.say').textContent"))
+    # Fenster groß ziehen
+    h=E("(()=>{const r=document.querySelector('#ph').getBoundingClientRect();return [r.x+120,r.y+12]})()");T('touchStart',[h]);T('touchMove',[(h[0],h[1]-60)]);T('touchEnd',[]);g.wait_for_timeout(350);print('Fensterstufe',E("document.querySelector('#pan').dataset.h"));g.tap('#px')
+    # Straße ziehen
+    E('(()=>{const v=GAME.S.villages[1],C=GAME.V.C;C.x=C.tx=v.x+14;C.z=C.tz=v.z+14;C.follow=0;C.d=C.td=40;GAME.V.cy=undefined})()');st(4);g.tap('[data-b=bauen]');g.tap('[data-t=weg]');n=E("GAME.S.villages.map(v=>v.roads.length).join()");T('touchStart',[(120,300)]);[T('touchMove',[(120+i*14,300+i*10)]) for i in range(12)];T('touchEnd',[]);print('Straße',n,'->',E("GAME.S.villages.map(v=>v.roads.length).join()"),E("document.querySelector('#hint').textContent"))
+    g.tap('[data-t=weg]') if E("!document.querySelector('#tray').hidden") else 0
+    # Nachbarn: Waren, Krieg
+    g.tap('#px') if E("!document.querySelector('#pan').hidden") else 0
+    E('GAME.V.C.follow=0');g.tap('#vil');st(1);g.tap('[data-v="2"]');st(1);g.tap('[data-k=gib]');st(1);g.screenshot(path='s_x.png');print(E("[document.querySelector('#pan h2').textContent,innerWidth,innerHeight]"));g.tap('#vil');st(1);g.tap('[data-v="2"]');st(1);(g.tap('[data-k=gib]') if E("!document.querySelector('[data-k=tr]')") else 0);st(1);QQ=E("+document.querySelector('[data-k=tr]').dataset.q");a=E(f"GAME.S.villages.find(v=>v.id=={QQ}).store.essen");g.locator('[data-k=tr][data-r=essen]').first.tap();print('Essen geschickt',E(f"GAME.S.villages.find(v=>v.id=={QQ}).store.essen")-a);st(1);g.locator('[data-k=war]').first.tap();st(1);g.locator('[data-k=war]').first.tap();st(2);print('Kriege',E("GAME.S.wars.length"),'Meldung:',E("document.querySelector('#alert span')?.textContent"));g.tap('[data-k=peace]');st(2);print('Frieden, Kriege',E("GAME.S.wars.length"))
+    g.tap('[data-v="1"]');st(1);g.tap('[data-s=plant][data-w="0"]');print('Planung aus',E("GAME.S.villages.some(v=>v.plant===0)"));g.tap('#px')
+    # Karte
+    g.tap('[data-b=karte]');k=E("(()=>{const h=GAME.map.hit.find(h=>h.v!==GAME.S.villages[0]&&h.x>20&&h.x<370&&h.y>70&&h.y<650);return [h.x,h.y,h.v.name,h.v.x,h.v.z]})()");g.touchscreen.tap(k[0],k[1]);print('Karte:',E("document.querySelector('#mi h2').textContent"),'erwartet',k[2]);g.tap('#mi [data-g="1"]');st(3);print('angekommen',E(f"Math.hypot(GAME.V.C.x-({k[3]}),GAME.V.C.z-({k[4]}))<3"))
+    g.tap('[data-b=weg]');print('frei',E("document.body.classList.contains('clean')"));g.tap('#eye');print('wieder da',not E("document.body.classList.contains('clean')"))
+    # überlappende oder abgeschnittene Knöpfe
+    print('Rand',E("[...document.querySelectorAll('#top>*,#dock')].map(e=>{const r=e.getBoundingClientRect();return [r.left|0,r.right|0]})"))
+    print('Speichern',E('GAME.save()'),E('[GAME.S.alive,GAME.S.t|0]'));g.reload();g.wait_for_function('window.GAME',timeout=120000);g.tap('[data-m=weiter]');st(4);print('Geladen',E('[GAME.S.alive,GAME.S.t|0]'));
+    E("(()=>{const d=JSON.parse(localStorage['urfeuer-1']);d.d=null;fetch('/t/alt-spielstand.json').then(r=>r.json()).then(j=>{d.d=j;d.cam=[0,0,40];localStorage['urfeuer-1']=JSON.stringify(d);window.OK=1})})()");g.wait_for_function('window.OK');E("window.dispatchEvent=()=>1;GAME.save=()=>1");d=E("localStorage['urfeuer-1']");g.goto('about:blank');g.goto(U);E("d=>localStorage['urfeuer-1']=d",d);g.reload();E("d=>localStorage['urfeuer-1']=d",d);g.wait_for_function('window.GAME',timeout=120000);g.evaluate("GAME.begin('weiter')");st(6);print('Alter Stand im Browser',E('[GAME.S.alive,GAME.S.villages.map(v=>v.name).join()]'));g.screenshot(path='s_alt.png',timeout=120000);b.close()

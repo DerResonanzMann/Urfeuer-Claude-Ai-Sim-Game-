@@ -1,0 +1,7 @@
+// Wirtschaft über viele Tage: Kasse, Preise, Betriebe, Pleiten. wirt.mjs modus tage seed
+import {Sim,DAY} from '../game/sim.js';import {BD} from '../game/data.js';
+const [,,m='stadt',D=12,sd=23]=process.argv;const s=new Sim(+sd);s.start(m);s.warOn=s.disOn=0;const f=x=>Math.round(x*10)/10;let pl=0,t0=Date.now();
+for(let d=1;d<=+D;d++){for(let t=0;t<DAY;t+=.2){s.focus={x:s.villages[0].x,z:s.villages[0].z,d:40};s.tick(.2);s.ev.length=0}
+for(const v of s.villages.filter(v=>!v.dead).slice(0,3)){const w=v.wi,B=v.b.filter(b=>b.fi);if(d%3===0||d==+D)console.log(`T${d} ${v.name} A${v.age} n${s.of(v).length} Kasse ${f(v.kasse)} Kredit ${w.kr} Steuer ${v.steuer} Zust ${f(v.appr)} Index ${f(s.index(v))} Geld/K ${w.h.at(-1)?.[5]} BIP ${w.h.at(-1)?.[3]}\n   ein ${JSON.stringify(w.g?.ein,(k,x)=>typeof x=='number'?f(x):x)} aus ${JSON.stringify(w.g?.aus,(k,x)=>typeof x=='number'?f(x):x)}\n   Preise ${Object.entries(w.p).map(([k,x])=>k+f(x)).join(' ')}\n   Betriebe ${B.map(b=>`${b.k}:${f(b.fi.g)}/${f(b.fi.gw)}/L${b.fi.lv}/${b.fi.n||0}${b.zu>s.t?'ZU':''}`).join(' ')}\n   Handel im ${JSON.stringify(w.g?.im)} ex ${JSON.stringify(w.g?.ex)}  Bedarf ${JSON.stringify(s.bedarf(v),(k,x)=>typeof x=='number'?f(x):x)}`)}}
+console.log('Meldungen',s.log.filter(e=>/pleite|macht wieder|Stufe|leiht/.test(e.txt)).map(e=>e.txt).slice(-14),(Date.now()-t0)/1e3|0,'s');
+const q=Sim.load(JSON.parse(JSON.stringify(s.save())));q.tick(.2);console.log('geladen',q.villages.map(v=>[f(v.kasse),f(v.store.geld)]));

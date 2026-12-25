@@ -1,0 +1,9 @@
+from pw import *
+serve()
+with sync_playwright() as p:
+    b,g=page(p,900,560);g.set_default_timeout(180000);g.add_init_script("window.HOLD=1");g.goto('http://127.0.0.1:8123/game/index.html');g.wait_for_function('window.GAME',timeout=120000);J=lambda s:g.evaluate('()=>{'+s+'}')
+    J("const V=GAME.V;V.post&&(V.post.render=()=>{});V.r.render=()=>{}")
+    g.click('[data-n="3"]');g.click('[data-v=modern]');g.click('[data-z1]');J("const V=GAME.V;for(let i=0;i<60;i++)GAME.S.tick(.1);V.post&&(V.post.render=()=>{});V.r.render=()=>{}");g.keyboard.press('l');print(J("GAME.step(.03);return [GAME.me.on]"))
+    g.keyboard.down('w');P0=J("const p=GAME.me.p;return [p.x,p.z]");J("for(let i=0;i<40;i++)GAME.step(.04)");P1=J("const p=GAME.me.p;return [p.x,p.z]");g.keyboard.up('w');print('Weg',P0,P1)
+    print(J("""const S=GAME.S,me=GAME.me,p=me.p,o=[],go=(x,z)=>{S.abort(p);p.x=x;p.z=z;p.hold=0;me.uT=0;GAME.step(.03);return me.act&&me.act.n},run=n=>{for(let i=0;i<n;i++)GAME.step(.04)};const c=S.villages[0].cars.find(c=>!c.by&&!c.g&&!c.fw);o.push(go(c.x+1.4,c.z));me.act.f();o.push(p.car===c.id);me.uT=0;GAME.step(.03);o.push(me.act.n);me.act.f();o.push(p.car);const t=S.w.trees.find(t=>t.st===0&&t.g>.9&&S.w.walk(t.x+1.2,t.z)&&S.w.walk(t.x+2,t.z)&&!S.villages.some(v=>Math.hypot(v.x-t.x,v.z-t.z)<90));o.push(go(t.x+1.2,t.z));me.act.f();run(340);o.push(t.st);const v=S.villages[0],b=v.b.find(b=>b.k==='schule'),d=S.door(b,.6);o.push(go(d.x,d.z));me.act.f();run(30);me.uT=0;GAME.step(.03);o.push(p.inside===b.id,me.act.n);me.act.f();run(40);o.push(p.inside);const q=S.people.find(q=>q!==p&&q.state==='live'&&!q.inside&&!q.car&&!q.bus&&q.age>16);o.push(go(q.x+1,q.z));p.hp=1;S.wound(p,50,null);o.push(p.state,p.hp);return o"""))
+    g.keyboard.press('Escape');print(J("return [GAME.me.on,GAME.save(),!!localStorage.getItem('urfeuer-3')]"));b.close()

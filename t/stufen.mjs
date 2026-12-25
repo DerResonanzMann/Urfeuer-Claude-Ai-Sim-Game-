@@ -1,0 +1,4 @@
+// Vergleich: gleiche Welt voll berechnet, vereinfacht und abstrakt
+import {Sim,DAY} from '../game/sim.js';
+for(const [n,f] of [['voll',null],['Stufe 1',{o:120,r:60}],['Stufe 2',{o:999,r:1}]])for(const sd of [1,2]){const s=new Sim(sd);s.start('welt');s.warOn=s.disOn=0;if(f)s.focus=f.o>900?{x:9e3,z:9e3,r:1}:{x:s.home.x+f.r+40,z:s.home.z,r:f.r-20};let die={};const d0=s.die;s.die=function(p,w){if(p.state==='live')die[w]=(die[w]||0)+1;return d0.call(this,p,w)};const t0=Date.now();for(let i=0;i<DAY*10*18;i++){s.tick(.1);s.ev.length=0}
+console.log(n.padEnd(8),sd,((Date.now()-t0)/18|0)+'ms/Tag',s.villages.map(v=>`A${v.age} ${s.of(v).length}/${s.beds(v)}B G${v.b.filter(b=>b.done).length} Tage${v.foodDays.toFixed(1)} Wege${v.roads.length} m${v.mood|0}`).join(' | '),'Tote',JSON.stringify(die),'Bäume',s.stat.trees)}

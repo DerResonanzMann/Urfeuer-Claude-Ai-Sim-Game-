@@ -1,0 +1,6 @@
+// Viele Menschen in einem Dorf: wo sind sie nachts und tagsüber?
+import {Sim,DAY} from '../game/sim.js';const [,,m='stadt',sd=5,add=250,D=3]=process.argv;
+const s=new Sim(+sd);s.start(m);s.setPop(+add+80);s.warOn=0;s.disOn=0;const v=s.villages[0];const run=t=>{for(let i=0;i<t*10;i++){s.tick(.1);s.ev.length=0}};
+for(let i=0;i<add;i++)s.addPerson(v.x+Math.cos(i)*(4+i%9),v.z+Math.sin(i)*(4+i%9));v.store.essen=v.store.wasser=v.store.holz=150;
+for(let d=0;d<D;d++)for(const h of [2,9,13,17,21]){let g=0;while(Math.abs(s.hour-h)>.06&&g++<9999)run(.5);const L=s.of(v),nah=L.filter(p=>!p.inside&&Math.hypot(p.x-v.x,p.z-v.z)<5).length,slp=L.filter(p=>p.anim==='sleep'),W={};for(const p of L){const k=p.why.replace(/ (mit|bei|von) .*/,'').replace(/[:(].*/,'').slice(0,34);W[k]=(W[k]||0)+1}let eng=0;const O=L.filter(p=>!p.inside&&!p.q.some(q=>q.k==='go'));for(const p of O)if(O.some(q=>q!==p&&Math.hypot(p.x-q.x,p.z-q.z)<.35))eng++;
+console.log(`Tag ${d} ${h} Uhr: ${L.length} Leute, ohne Haus ${v.hl}, drinnen ${L.filter(p=>p.inside).length}, am Feuer ${nah}, schlafen draußen ${slp.filter(p=>!p.inside).length}, stehen ineinander ${eng}, Essen ${v.store.essen|0}\n   `+Object.entries(W).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([k,n])=>n+' '+k).join(' | '))}

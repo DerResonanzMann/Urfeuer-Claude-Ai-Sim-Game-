@@ -1,0 +1,4 @@
+import {Sim,DAY} from '../game/sim.js'
+const s=new Sim(7);s.start('welt');const v=s.villages[0];for(let i=0;i<9;i++)s.mkPerson({v,age:3.5+i*1.1,x:v.x+i-4,z:v.z+4,parents:[s.of(v)[0].id,s.of(v)[1].id]});v.store.essen=300
+const C={},W={},G={};let grp=0,smp=0;for(let i=0;i<DAY*10*5;i++){s.tick(.1);s.ev.length=0;if(i%20===0&&!s.night){for(const p of s.of(v))if(p.age>=3&&p.age<14){const a=p.age<6?'3-5':p.age<10?'6-9':'10-13';const k=p.why.replace(/ (mit|zu|bei|Jagt) .*/,'').replace(/^(Schaut|Läuft|Hat) .*/,'$1…');((W[a]=W[a]||{})[k]=(W[a][k]||0)+1)}if(v.game){G[v.game.ty]=(G[v.game.ty]||0)+1;grp+=v.game.kids.length;smp++}}}
+console.log('Spiele',G,'Gruppengröße',(grp/smp).toFixed(1));for(const a in W)console.log(a,Object.entries(W[a]).sort((x,y)=>y[1]-x[1]).slice(0,9).map(e=>e.join(' ')).join(' | '))

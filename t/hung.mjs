@@ -1,0 +1,2 @@
+import {Sim} from '../game/sim.js'
+const s=new Sim(14);s.start('stadt');const d=s.die;s.die=function(p,w){if(p.state==='live'&&w==='Hunger'){const v=this.V(p);console.log('J',this.year,'S',this.season.toFixed(1),v?.name,'pop',v&&this.of(v).length,'A',v?.age,'food',v&&(v.store.essen+v.store.fleisch|0),'korn',v&&v.store.korn|0,'alter',p.age|0,p.why,p.anim,p.path?'path':'',Math.hypot(p.x-v.x,p.z-v.z)|0)}return d.call(this,p,w)};for(let i=0;i<48000;i++){s.tick(.1);s.ev.length=0}

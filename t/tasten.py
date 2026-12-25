@@ -1,0 +1,22 @@
+from pw import *
+serve()
+with sync_playwright() as p:
+    b,g=page(p,1280,720);g.set_default_timeout(200000);er=[];g.on('pageerror',lambda e:er.append(str(e)[:200]));g.add_init_script("window.HOLD=1");g.goto('http://127.0.0.1:8123/game/index.html');g.wait_for_function('window.GAME',timeout=120000)
+    g.evaluate("()=>{GAME.begin('paar',{mode:'paar',gr:640,seed:7,orte:1,name:'T',pop:200,war:1,dis:0,season:0,ziel:''});GAME.V.post&&(GAME.V.post.render=()=>{});GAME.step(.05)}")
+    st=lambda n=2:g.evaluate("n=>{for(let i=0;i<n;i++)GAME.step(.05)}",n)
+    fest=lambda:g.evaluate("!!document.pointerLockElement")
+    yaw=lambda:g.evaluate("[GAME.V.C.tyaw,GAME.V.C.tpit].map(x=>+x.toFixed(3))")
+    vis=lambda q:g.evaluate("q=>{const e=document.querySelector(q);return !!e&&!e.hidden}",q)
+    g.mouse.move(640,300);g.mouse.click(640,300);g.wait_for_timeout(300);print('Klick faengt Maus',fest(),'Kreuz',vis('#kreuz'))
+    a=yaw();g.mouse.move(740,340,steps=5);print('Kamera ohne Druecken',a,yaw())
+    for k,q in(('o','#pan'),('b','#tray'),('k','#tray'),('t','#spd'),('m','#map'),('g','#fen'),('v','#fen'),('p','#fen')):
+        g.keyboard.press(k);st();g.wait_for_timeout(200);x=(vis(q),fest());g.keyboard.press(k);st();g.wait_for_timeout(1400);st();g.wait_for_timeout(300);print(k,q,'auf',x[0],'Maus gefangen',x[1],'| zu',not vis(q),'gefangen',fest())
+    g.keyboard.press('Alt');g.wait_for_timeout(200);print('Alt frei',not fest());g.keyboard.press('Alt');g.wait_for_timeout(1500);print('Alt fest',fest())
+    g.keyboard.press('b');st();g.keyboard.press('1');st();print('Bauen 1',vis('#plc'));g.screenshot(path='/tmp/ta1.png');g.keyboard.press('r');g.keyboard.press('Escape');st();g.keyboard.press('Escape');st()
+    s0=g.evaluate("document.querySelector('[data-b=tempo] b').textContent");g.keyboard.press(' ');st();print('Pause',s0,g.evaluate("document.querySelector('[data-b=tempo] b').textContent"));g.keyboard.press(' ')
+    g.wait_for_timeout(1500);st();g.keyboard.press('l');st(4);g.wait_for_timeout(1500);st();print('Laufen',g.evaluate("GAME.me.on"),'gefangen',fest())
+    P=lambda:g.evaluate("[GAME.me.p.x,GAME.me.p.z].map(x=>+x.toFixed(1))")
+    a=yaw();q=P();g.mouse.move(900,320,steps=6);g.keyboard.down('w');st(20);g.keyboard.up('w');print('Blick',a,yaw(),'Weg',q,P())
+    g.keyboard.press('q');st();print('Liste',vis('#ml'),g.evaluate("document.querySelectorAll('#ml button').length"));g.screenshot(path='/tmp/ta2.png');g.keyboard.press('1');st();print('gewaehlt',not vis('#ml'),g.evaluate("GAME.me.p.anim"))
+    g.keyboard.press('l');st();print('Ende',not g.evaluate("GAME.me.on"))
+    g.keyboard.press('p');st();g.evaluate("GAME.einst('hilfe')");g.wait_for_timeout(300);g.screenshot(path='/tmp/ta3.png');g.click('[data-f=maus]');print('Schalter aus',g.evaluate("GAME.opt?.maus"));print('Fehler',er);b.close()

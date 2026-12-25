@@ -1,0 +1,5 @@
+import {Sim,DAY} from '../game/sim.js';const mode=process.argv[2]||'stadt',days=+process.argv[3]||9;const s=new Sim(5);s.start(mode);s.warOn=s.disOn=0;const v=s.villages[0],C={};let mk=0,best=0,tot=0,un=0;
+const lamp=()=>v.b.filter(b=>b.k==='laterne'&&b.done).length,L0=lamp();let lv0=v.roads.map(r=>r.lv).join('');
+for(let i=0;i<DAY*days*10;i++){s.tick(.1);s.ev.length=0;if(i%20===0){const P=s.of(v);let n=0;for(const p of P){const w=p.why;for(const k of['Schmiedet eine Lat','Zimmert','Töpfert','Mauert ein','Bringt','Verkauft auf dem W','Kauft auf dem W','Tauscht','Tankt','Fährt zur Tank','Pflaster','Baut an'])if(w.includes(k))C[k]=(C[k]||0)+1;if(w.includes('Wochenmarkt'))n++}if(s.marketOpen(v)){mk++;tot+=n;best=Math.max(best,n)}}
+if(i%(DAY*10)===0)console.log('Tag',i/DAY/10,'Zeitalter',v.age,'Leute',v.ad,'Lampen',lamp(),'Zelte',v.b.filter(b=>b.k==='zelt').length,'Wege',v.roads.map(r=>r.lv+':'+Math.round(100*r.n/r.pts.length)+(r.p?'/'+Math.round(100*r.p/r.pts.length):'')).join(' '),'Tank',(v.cars||[]).map(c=>(c.f??1).toFixed(1)).join())}
+console.log(mode,C,'Markt Schnitt',mk&&(tot/mk).toFixed(1),'max',best);

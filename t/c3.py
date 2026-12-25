@@ -1,0 +1,3 @@
+from sh import *
+shots([('k1',"""S.weather.k='klar';S.weather.t=1e5;S.weather.cloud=.15;S.warOn=S.disOn=0;let q=null;for(let i=0;i<4000&&!q;i++){const a={x:S.rnd(-250,250),z:S.rnd(-250,250)};if(S.w.walk(a.x,a.z)&&S.w.h(a.x,a.z)>.9&&S.w.h(a.x,a.z)<4&&S.fits(a.x,a.z,'feuer',0,2)&&!S.villages.some(v=>Math.hypot(v.x-a.x,v.z-a.z)<120)){const w=S.nearest(S.w.shore,a,()=>true,300);if(w&&Math.hypot(w.x-a.x,w.z-a.z)>55)q=a}}const v=S.addVillage(q.x,q.z,16,2);v.canT=0;S.planCanal(v);const c=v.can;if(!c)return 'kein Plan';S.digTo(v,c.pts.length*.6|0);window.VV=v;adv(20,()=>0);const e=c.pts[c.n-1];cam(e.x,e.z,30,.7,.6);fr(8);return c.pts.length"""),
+('k2',"S.digTo(VV,999);const c=VV.can,e=c.pts[c.pts.length*.6|0];cam((e.x+VV.x)/2,(e.z+VV.z)/2,85,.7,.8);fr(8);return 1")],'leer')

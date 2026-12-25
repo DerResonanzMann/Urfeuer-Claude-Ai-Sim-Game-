@@ -1,0 +1,4 @@
+from sh import *
+import sys
+J="const v=S.villages[0],p=S.people.find(p=>p.v===v.id&&p.age>16);S.t=Math.floor(S.t/300)*300+28%%24/24*300;S.weather={...S.weather,k:'klar',t:1e5,rain:0};GAME.tu('gd',.1);let q={x:v.x,z:v.z,s:0};for(let i=0;i<900;i++){const a=i*2.4,R=7+i*.05,x=v.x+Math.cos(a)*R,z=v.z+Math.sin(a)*R,h=S.w.hy(x,z)-S.w.hy(x,z+1.5);if(S.w.walk(x,z)&&S.w.h(x,z)>1&&!S.nearest(S.w.trees,{x,z},t=>t.st<2,4)&&h*%s>q.s)q={x,z,s:h*%s}}S.abort(p);p.inside=0;p.x=q.x;p.z=q.z;p.rot=p.sr=%s;p.q=[{k:'act',anim:'%s',d:400,t:0}];p.cool=99;cam(p.x,p.z,4,1.3,.4);V.bd=1;for(let i=0;i<40;i++){p.anim='%s';p.at=5;p.x=q.x;p.z=q.z;p.rot=3.1416;GAME.S.tick=()=>{};p.path=null;GAME.step(.05)}return [q.s,p.anim,p.x-v.x,S.w.h(p.x,p.z)]"
+shots([(f'lieg{i}',J%(z,z,r,a,a)) for i,(z,r,a) in enumerate([(-1,3.1416,'sleep'),(1,3.1416,'sleep')])],'paar',700,500)

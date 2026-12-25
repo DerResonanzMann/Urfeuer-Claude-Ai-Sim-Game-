@@ -1,0 +1,10 @@
+// Berufswechsel, Verteilung, Bauzeiten und Zeitalter: beruf.mjs modus tage seed [spielordner]
+const [,,m='stadt',D=8,sd=23,dir='../game']=process.argv;const {Sim,DAY}=await import(dir+'/sim.js'),{BD}=await import(dir+'/data.js');
+const s=new Sim(+sd);s.start(m);s.warOn=s.disOn=0;const f=x=>Math.round(x*100)/100,job=new Map(),akt=new Map(),voll=new Map();let w=0,wa=0,pt=0;const zeit=[],off=new Set();
+for(const v of s.villages)for(const b of v.b)if(b.done)off.add(b.id);
+const kopf=x=>x.replace(/:.*|,.*/,'').slice(0,26);
+for(let d=1;d<=+D;d++){for(let t=0;t<DAY;t+=.2){s.focus={x:s.villages[0].x,z:s.villages[0].z,d:40};s.tick(.2);s.ev.length=0;
+ if(Math.round(t*5)%10===0)for(const p of s.people){if(p.state!=='live'||p.age<14||!p.v)continue;pt+=2/DAY;if(p.job&&job.get(p.id)&&job.get(p.id)!==p.job)w++;if(p.job)job.set(p.id,p.job)}
+ if(Math.round(t*5)%25===0)for(const v of s.villages)for(const b of v.b){if(off.has(b.id))continue;if(!b.done){let g=1;for(const k in b.cost)if((b.got[k]||0)<b.cost[k])g=0;if(g&&!voll.has(b.id))voll.set(b.id,s.t)}else{off.add(b.id);if(voll.has(b.id)&&BD[b.k].beds)zeit.push((s.t-voll.get(b.id))/DAY)}}}
+ if(d%4===0||d==+D)for(const v of s.villages.filter(v=>!v.dead).slice(0,2)){const L=s.of(v),C={};for(const p of L)if(p.age>=14)C[p.job||'-']=(C[p.job||'-']||0)+1;const H=v.b.filter(b=>b.done&&BD[b.k].beds),A=[0,0,0,0,0,0];for(const b of H)A[BD[b.k].age]++;const l=v.b.filter(b=>b.k==='laterne');console.log(`T${d} ${v.name} A${v.age} ka${v.ka} n${L.length} Vorrat ${f(v.foodDays)} Häuser je Zeit ${A} Baustellen ${v.b.filter(b=>!b.done&&!BD[b.k].deco).length} (voll ${v.b.filter(b=>!b.done&&voll.has(b.id)).map(b=>b.k+f((s.t-voll.get(b.id))/DAY)).join(' ')}) Lampen neu ${l.filter(b=>b.m).length}/${l.length} Masten ${v.b.filter(b=>b.k==='mast').length} Autos ${v.cars?.length||0} KW ${!!s.has(v,'kraftwerk')}\n   ${Object.entries(C).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+n).join(' ')}`)}}
+zeit.sort((a,b)=>a-b);console.log('Wechsel je Erwachsenem und Tag',f(w/pt),'| Haus fertig nach Material: n',zeit.length,'Mitte',f(zeit[zeit.length>>1]||0),'max',f(zeit.at(-1)||0),'| Menschen',s.people.filter(p=>p.state==='live').length);

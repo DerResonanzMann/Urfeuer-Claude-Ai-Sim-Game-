@@ -1,0 +1,3 @@
+import {Sim,DAY} from '../game/sim.js';import {BD} from '../game/data.js'
+const s=new Sim(+process.argv[2]);s.start('paar');for(let i=0;i<DAY*10*(+process.argv[3]);i++){s.tick(.1);s.ev.length=0}
+for(const v of s.villages){console.log(v.name,v.age,Object.entries(v.store).map(([k,n])=>k+(n|0)).join(' '));for(const b of v.b)if(!b.done)console.log(' offen',b.k,b.prog,JSON.stringify(b.got),JSON.stringify(BD[b.k].cost),'inc',JSON.stringify(b.inc),'clear',b.clear.map(i=>{const t=s.w.trees[i];return t.st+':'+(t.res||0)}).join());console.log(Object.entries(v.need).map(([k,x])=>k+x.toFixed(2)).join(' '));for(const p of s.of(v))console.log('  ',p.name,p.age|0,p.job,'|',p.why)}

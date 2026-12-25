@@ -1,0 +1,5 @@
+node_modules
+t/*.png
+t/*.jpg
+__pycache__
+out

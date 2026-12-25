@@ -1,0 +1,1 @@
+cd /home/claude/dorf/t; rm -f u_*; python3 ui.py; for f in u_*.png;do convert $f -quality 87 ${f%.png}.jpg;done; montage u_pc_a.jpg u_pc_person.jpg u_pc_village.jpg u_pc_kraft.jpg -tile 2x2 -geometry 1000x+4+4 m1.jpg; montage u_ph_title.jpg u_ph_a.jpg u_ph_person.jpg u_ph_kraft.jpg -tile 2x2 -geometry 1000x+4+4 m2.jpg

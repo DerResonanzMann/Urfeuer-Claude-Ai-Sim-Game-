@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module">
+import * as T from 'three';import {loadAssets,G} from './game/gfx.js';import {View} from './game/view.js';import {Sim,DAY} from './game/sim.js';
+const f=window.fetch;window.fetch=(u,...a)=>f(String(u).replace('./','./game/'),...a);const I=Image;const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{set(v){d.set.call(this,v.replace('./','./game/'))},get:d.get});
+try{await loadAssets();window.Sim=Sim;window.DAY=DAY;window.T=T;window.G=G;window.V=new View(document.getElementById('c'),false);window.ready=1}catch(e){window.err=e.stack;console.error(e.stack)}
+</script>

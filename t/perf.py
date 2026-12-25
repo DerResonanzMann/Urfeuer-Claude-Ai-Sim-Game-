@@ -1,0 +1,6 @@
+from pw import *
+serve()
+with sync_playwright() as p:
+    for (w,h,mob,mode) in [(1440,810,False,'stadt'),(844,390,True,'stadt')]:
+        b,g=page(p,w,h,is_mobile=mob,has_touch=mob);g.add_init_script("window.HOLD=1");g.goto('http://127.0.0.1:8123/game/index.html');g.wait_for_function('window.GAME',timeout=120000)
+        print(g.evaluate('''(m)=>{GAME.begin(m);const S=GAME.S,V=GAME.V;for(let k=0;k<12;k++){for(let i=0;i<500;i++){S.tick(.1);S.ev=S.ev.filter(e=>['tree','rock','build','done'].includes(e.k))}}const R=V.post||V.r,o=R.render;for(let i=0;i<40;i++){R.render=()=>{};GAME.step(.03)}const T={};for(const k of['people','buildings','items','fx','bodies','lights','ground','trees','sky_','move2','crops','treeSet','camera'])(k=>{const f=V[k];V[k]=function(...a){const t=performance.now(),r=f.apply(this,a);const e=T[k]||(T[k]=[0,0]);e[0]+=performance.now()-t;e[1]=Math.max(e[1],performance.now()-t);return r}})(k);const t=performance.now();for(let i=0;i<200;i++)GAME.step(.016);const js=(performance.now()-t)/200;R.render=o;GAME.step(.016);const out={js:js.toFixed(2),pop:S.people.filter(p=>p.state=='live').length,tri:(V.post?V.post.tri:V.r.info.render.triangles),q:V.quality};for(const k in T)out[k]=(T[k][0]/200).toFixed(2)+'/'+T[k][1].toFixed(1);return JSON.stringify(out)}''',mode));b.close()

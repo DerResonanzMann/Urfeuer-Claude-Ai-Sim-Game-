@@ -1,0 +1,20 @@
+// Anzeige der Festmärkte: Buden, Stände, Tische, Maibaum, Lichterketten und Wimpel, Dampf über dem Punsch
+import { LAGE } from './seile.js';
+import { Pool } from './gfx.js';
+const FARBE = [[.80, .16, .14], [.16, .42, .62], [.86, .58, .12], [.28, .52, .24]];
+export function marktPools(V, R) { for (const [k, n] of [['bude_punsch', 14], ['bude_lebkuchen', 14], ['bude_spiel', 14], ['stand_obst', 14], ['stand_blumen', 14], ['stand_speisen', 14], ['festtisch', 14], ['maibaum', 8], ['erntegaben', 8], ['wimpel', 160]]) V.bp[k] = new Pool(R, k, n) }
+const set = (Q, i, w, c) => { if (i >= 0) { Q.attr(i, 'iA', c ? c[0] : 1, c ? c[1] : 1, c ? c[2] : 1, w); Q.attr(i, 'iB', 1, 1, 1, 0); Q.attr(i, 'iC', 1, 1, 1, 0) } };
+// Kette von a nach b (Punkte mit Höhe), hängt in der Mitte durch
+export function kette(Q, a, b, tief = .4) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d < .5) return; const n = Math.max(1, Math.round(d / 2.6)), r = Math.atan2(-dz, dx), h = i => { const f = i / n; return a.y + (b.y - a.y) * f - tief * 4 * f * (1 - f) }; for (let k = 0; k < n; k++) { const f = (k + .5) / n, y0 = h(k), y1 = h(k + 1); set(Q, Q.put(a.x + dx * f, (y0 + y1) / 2 + .02, a.z + dz * f, r, 1, { sx: d / n / 2, sy: .55, rz: Math.atan2(y1 - y0, d / n) }), 1) } }
+export function marktBild(V, B) {
+  const s = V.sim, w = s.w, cp = V.cam.position, nah = (x, y, z, D) => Math.hypot(x - cp.x, y - cp.y, z - cp.z) < D && V.seenB(x, y, z), dunkel = s.hour > 15.5 || s.hour < 8.5; V.dampf = [];
+  for (const v of s.villages) {
+    const F = v.fm; if (v.dead || !F) continue; const wi = F.k === 'advent' || F.k === 'silvester', Q = B[wi ? 'lichterkette' : 'wimpel'], O = []; if (F.d && F.d.g > 0) { const y = w.h(F.d.x, F.d.z); if (nah(F.d.x, y + 2, F.d.z, 170)) { const l = F.d.m === 'maibaum' && LAGE(F.d, y); set(B[F.d.m], l ? B[F.d.m].put(l.x, l.y, l.z, l.r, 1, { rx: l.rx }) : B[F.d.m].put(F.d.x, y, F.d.z, Math.atan2(v.x - F.d.x, v.z - F.d.z), 1), l ? 1 : F.d.g) } }
+    for (const o of F.S) { if (o.g <= 0) continue; const y = w.h(o.x, o.z), bude = o.a !== 'festtisch'; if (bude && o.g >= 1) O.push({ o, y, a: Math.atan2(o.x - v.x, o.z - v.z) }); if (nah(o.x, y + 1, o.z, 150)) { set(B[o.a], B[o.a].put(o.x, y, o.z, o.rot, 1), o.g, FARBE[o.f || 0]); if (o.a === 'bude_punsch' && o.g >= 1 && Math.hypot(o.x - cp.x, o.z - cp.z) < 55) { const S = Math.sin(o.rot), C = Math.cos(o.rot); V.dampf.push([o.x - .55 * C + .62 * S, y + 1.25, o.z + .55 * S + .62 * C]) } } if (bude && o.g >= 1 && dunkel) { const S = Math.sin(o.rot), C = Math.cos(o.rot); V.fires.push({ x: o.x + S * .9, y: y + 1.7, z: o.z + C * .9, s: .3, l: .3, i: .3, r: 4.5, k: 1 }) } }
+    if (!O.length || !nah(v.x, w.h(v.x, v.z) + 2, v.z, 120)) continue; O.sort((a, b) => a.a - b.a); const eck = (q, u) => { const S = Math.sin(q.o.rot), C = Math.cos(q.o.rot); return { x: q.o.x + u * C + 1.08 * S, y: q.y + (wi ? 2.1 : 2.02), z: q.o.z - u * S + 1.08 * C } };
+    // Von Stand zu Stand, dazu hinauf zum Baum in der Mitte
+    if (O.length > 1) for (let i = 0; i < O.length; i++) { const a = O[i], b = O[(i + 1) % O.length]; if (O.length === 2 && i) break; let best = null, bd = 1e9; for (const u of [-1.15, 1.15]) for (const t of [-1.15, 1.15]) { const p = eck(a, u), q = eck(b, t), d = Math.hypot(p.x - q.x, p.z - q.z); if (d < bd) { bd = d; best = [p, q] } } if (bd < 7.5) kette(Q, best[0], best[1], .1 + bd * .05) }
+    const m = wi ? v.fb && !v.fb.a && v.fb.g >= 1 && { x: v.fb.x, z: v.fb.z, y: w.h(v.fb.x, v.fb.z) + 4.6 * (v.age > 3 ? 1.25 : 1) } : F.d && F.d.m === 'maibaum' && !F.d.a && F.d.g >= 1 && { x: F.d.x, z: F.d.z, y: w.h(F.d.x, F.d.z) + 5 }; if (m) for (const q of O) { const p = eck(q, 0); p.y += .35; kette(Q, p, m, .55) }
+  }
+}
+export function marktDampf(V, dt) { if (!V.dampf?.length || !V.spd0) return; for (const [x, y, z] of V.dampf) if (Math.random() < dt * 5) V.part.add({ x: x + (Math.random() - .5) * .15, y, z: z + (Math.random() - .5) * .15, vx: (Math.random() - .5) * .12, vy: .42, vz: (Math.random() - .5) * .12, l: 1.8, s: .09, s1: .34, c: [.9, .92, .95], al: .22 }) }
