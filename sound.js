@@ -34,7 +34,7 @@ export class Sound {
   // Endlose Umgebungsklänge: dieselbe Aufnahme zweimal versetzt, links und rechts. Geladen wird erst, was man auch hört
   s(n, v, f = 16000, z = .7) {
     let L = this.L[n]; if (!L) { if (v < .004 || !this.P) return; L = this.L[n] = { g: this.c.createGain(), F: this.c.createBiquadFilter() }; L.g.gain.value = 0; L.F.type = 'lowpass'; L.F.frequency.value = f; L.F.connect(L.g); L.g.connect(this.o); this.lies(n).then(b => { const [a, d] = this.P.s[n], o = this.marke(b); for (const [p, r, w] of [[-.75, 1, 0], [.75, .965, .47]]) { const s = this.c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = a + o + .1; s.loopEnd = a + o + .1 + d; s.playbackRate.value = r; if (this.c.createStereoPanner) { const P = this.c.createStereoPanner(); P.pan.value = p; s.connect(P); P.connect(L.F) } else s.connect(L.F); s.start(0, a + o + .1 + d * w) } }).catch(() => { }) }
-    const t = this.c.currentTime; L.g.gain.setTargetAtTime(v, t, z); L.F.frequency.setTargetAtTime(f, t, z)
+    const t = this.c.currentTime; L.g.gain.setTargetAtTime(v, t, z); L.F.frequency.setTargetAtTime(Math.max(60, Math.min(18000, f)), t, z)
   }
   ambient(w, C, night, fd) {
     if (!this.on || this.m) return; const E = this.env || {}, hoch = Math.min(1, Math.max(0, (C.d - 12) / 90)), q = 1 / (1 + Math.pow(C.d / 38, 1.4)), nass = w.rain, se = E.season ?? 1; if (this.c.currentTime < (this.na || 0)) return; this.na = this.c.currentTime + .12;

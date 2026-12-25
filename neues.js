@@ -1,5 +1,16 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '2.3.0', d: '25. Dezember 2026', n: [
+    'Das Spiel heißt jetzt Emberfolk',
+    'Neues Hauptmenü und neues Fenster zum Einrichten einer Welt, für PC und Handy',
+    'Kartenvorschau: Bei zwei Menschen wählst du den Platz für dein Dorf selbst und siehst, wie weit Wasser, Stein und Kohle weg sind',
+    'Fünf Landschaften: Flusstal, Insel, Gebirge, Weites Land und Seenland, dazu wenig, normal oder viel Wald',
+    'Wetter, Tageszeit und wilde Tiere für den Anfang einstellbar',
+    'Bis zu 1500 Menschen, mit Warnung'], b: [
+    'Voreinstellung: Freies Spiel, zwei Menschen, riesige Karte, 500 Menschen, Frühling',
+    'Der Fluss läuft auf neuen Karten nicht mehr immer von Norden nach Süden'], f: [
+    'Beim Start waren Bäume gepunktet, bis die Texturen geladen waren. Jetzt wartet das Spiel darauf',
+    'Ein Klangfilter bekam beim Hinausfahren der Kamera ungültige Werte'] },
   { v: '2.2.1', d: '25. Dezember 2026', b: [
     'Bäume und Büsche haben jetzt ganze Äste aus vielen kleinen Trieben statt großer flacher Blattkarten',
     'Tannen mit einzelnen Astlagen, rundere Kronen, ruhigere Farbe bei Kiefern'], f: [

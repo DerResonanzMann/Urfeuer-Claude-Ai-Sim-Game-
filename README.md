@@ -1,4 +1,4 @@
-# Zeitfunke
+# Emberfolk
 
 **From the first campfire to a city with traffic lights.** A 3D life simulation that runs in your browser, on PC and phone. No install, no account.
 
