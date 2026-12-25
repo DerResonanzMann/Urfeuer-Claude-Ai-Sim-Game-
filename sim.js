@@ -1,4 +1,5 @@
 // Leben, Arbeit, Dörfer, Wetter. Läuft ohne Grafik und meldet Ereignisse über emit().
+import { extendLebhaft } from './lebhaft.js';
 import { World, rng, clamp, lerp, smooth, dist, HALF, SIZE } from './world.js';
 import { BD, JOBS, JOBF, AGES, AGE_NEED, NM, NF, FAM, VN, VC, TRAITS } from './data.js';
 import { extend, NEWSTORE } from './econ.js';
@@ -453,4 +454,4 @@ extendBerufe(Sim);
 extendTransport(Sim);
 extendMarkt(Sim);
 extendAusbau(Sim);
-extendHeim(Sim); extendRasen(Sim); extendWinterdienst(Sim); extendHindernis(Sim); extendAlltag(Sim); extendAufrichten(Sim); extendUnwetter(Sim); extendBestattung(Sim); extendSzenen(Sim); extendGeschenke(Sim);
+extendHeim(Sim); extendRasen(Sim); extendWinterdienst(Sim); extendHindernis(Sim); extendAlltag(Sim); extendAufrichten(Sim); extendUnwetter(Sim); extendBestattung(Sim); extendSzenen(Sim); extendGeschenke(Sim); extendLebhaft(Sim);

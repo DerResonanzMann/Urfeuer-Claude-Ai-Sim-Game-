@@ -1,5 +1,14 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '2.4.0', d: '25. Dezember 2026', n: [
+    'Wäsche: Bewohner hängen sie auf, nehmen sie trocken ab und rennen los, wenn es regnet',
+    'Stammtisch am Abend: immer dieselben Leute am selben Platz',
+    'Kinder springen Seil, lassen im Herbst Drachen steigen und hüpfen in Pfützen',
+    'Eltern gehen mit kleinen Kindern an der Hand, Jüngere stützen ältere Leute',
+    'Jeder hat einen Lieblingsplatz. Ältere Leute drehen morgens ihre Runde'], b: [
+    'Kleine Gesten: grüßen, gähnen, frieren, schwitzen, Rücken strecken',
+    'Vor den Häusern wird gekehrt',
+    'Wird jemand mit der Trage geholt, bleiben Leute besorgt stehen'] },
   { v: '2.3.0', d: '25. Dezember 2026', n: [
     'Das Spiel heißt jetzt Emberfolk',
     'Neues Hauptmenü und neues Fenster zum Einrichten einer Welt, für PC und Handy',

@@ -34,6 +34,16 @@ export function humanPose(p, t, ph) {
     case 'hochhalten': { const u = Math.abs(S(t * 5)); b(1, -.06); b(2, -.3); arm(1, 2.1, -.1, .7); arm(-1, 2.1, -.1, .7); out.off = u * .06 - .02; break }
     case 'umarmen': { const u = ss(0, .6, q); b(0, .05); b(1, .12, 0, S(t * 1.6 + i) * .05); b(2, .1, .4, .2); arm(1, 1.2 * u, -.25 * u, .85); arm(-1, 1.35 * u, -.3 * u, .95); break }
     case 'blasen': { const u = ss(.5, 1.1, q) * (1 - ss(2, 2.5, q)); b(0, .3 * u); b(1, .1 + .35 * u); b(2, -.1 * u); arm(1, .3, .2, .9); arm(-1, .3, .2, .9); break }
+    // Wäsche aufhängen, fegen, anstoßen, trinken, Seil drehen und springen, klatschen, Drachen halten, staunen
+    case 'haengen': { const u = (q % 1.6) / 1.6, r = u < .4 ? ss(0, .35, u) : u < .8 ? 1 : 1 - ss(.8, 1, u); b(0, mix(.45, -.04, r)); b(1, mix(.45, -.06, r)); b(2, mix(.1, -.35, r)); const z = u > .45 && u < .8 ? S(q * 9) * .05 : 0; arm(1, mix(1.0, 2.35, r) + z, -.06, mix(.2, .5, r)); arm(-1, mix(1.0, 2.35, r) - z, -.06, mix(.2, .5, r)); leg(1, mix(.45, .02, r), mix(.5, .04, r), .07); leg(-1, mix(.35, .02, r), mix(.45, .04, r), .07); out.off = mix(-.07, 0, r); break }
+    case 'fegen': { const s = S(q * 3.6); b(0, .1, s * .2); b(1, .2, s * .32); b(2, .26, -s * .2); two(.72 + s * .1, .55, .35, s * .3, .2); leg(1, .16, .2, .1); leg(-1, -.12, .12, .1); break }
+    case 'anstossen': { const u = ss(0, .5, q) * (1 - ss(1.6, 2.1, q)); b(1, .04); b(2, -.1 * u); arm(-1, .6 + .75 * u, -.12, 1.25 - .75 * u); arm(1, .1, .1, .3); break }
+    case 'trinken': { const u = ss(0, .3, q) * (1 - ss(.75, 1, q)); b(1, -.05 * u); b(2, -.28 * u); arm(-1, .7 + .7 * u, -.16, 1.2 + .95 * u); arm(1, .1, .1, .3); break }
+    case 'seildrehen': { const w = t * 6.4, s = S(w), c = C(w); arm(-1, 1.05 + s * .42, .25 + c * .3, .55 + s * .2); arm(1, .15, .1, .4); b(1, .04, c * .08); leg(1, .12, .1, .12); leg(-1, -.08, .1, .12); break }
+    case 'seilhuepfen': { const s = Math.max(0, -C(t * 6.4)); out.off = s * .2 - .03; out.k = 24; leg(1, .1, .3 * (1 - s) + .1, .04); leg(-1, .1, .3 * (1 - s) + .1, .04); arm(1, .25, .25 + s * .2, .9); arm(-1, .25, .25 + s * .2, .9); break }
+    case 'klatschen': { const s = Math.abs(S(t * 5 + i)); arm(1, 1.0, -.1 - .16 * s, 1.0); arm(-1, 1.0, -.1 - .16 * s, 1.0); b(1, .03, 0, S(t * 2.5 + i) * .04); break }
+    case 'drachen': { const s = S(t * 2.1 + i); b(0, -.1); b(1, -.06); b(2, -.42); arm(1, 1.55 + s * .16, -.1, .8); arm(-1, 1.75 - s * .16, -.1, .65); leg(1, .28, .2, .1); leg(-1, -.14, .1, .1); break }
+    case 'staunen': { b(1, -.05 + br); b(2, -.3, S(t * .4 + i) * .15); arm(-1, 1.4, -.2, 2.0); arm(1, .25, .06, 1.3); break }
     case 'schunkeln': { const s = S(t * 2.6); b(0, 0, 0, s * .09); b(1, .02, 0, s * .1); b(2, -.06, 0, -s * .1); arm(1, .9 + s * .2, .1, 1.6 + s * .5); arm(-1, .9 - s * .2, .1, 1.6 - s * .5); leg(1, 0, .06 + .12 * Math.max(0, s), .06); leg(-1, 0, .06 + .12 * Math.max(0, -s), .06); break }
     case 'pet': { const s = S(t * 3); arm(-1, 1.25 + s * .15, .1, .35 + s * .1); arm(1, .3, .1, .4); b(1, .1); b(2, .05, .15); break }
     case 'hose': { const s = S(t * 14) * .012; b(0, .06); b(1, .1 + s, -.15); two(1.05 + s, .55, .1, 0, .12); leg(1, .5, .45, .12); leg(-1, -.35, .15, .12); out.off = -.07; break }
@@ -150,6 +160,15 @@ export function humanPose(p, t, ph) {
   if (p.army && !p.army.out && (a === 'walk' || a === 'run' || a === 'idle')) { const R = p.army.k === 'muskete' || p.army.k === 'gewehr' || p.army.k === 'armbrust'; arm(-1, R ? .75 : .35, .12, R ? 1.2 : 1.25, R ? -.9 : -1.35); if (R) arm(1, .95, -.3, .9) }
   if (p.mount) { leg(1, 1.05, .95, .5); leg(-1, 1.05, .95, .5); out.off = 0; b(0, a === 'run' || a === 'march' ? .12 : 0); if (!['slash', 'stab', 'hieb', 'seit', 'stich', 'stoss'].includes(a)) arm(1, .75, .02, .7) }
   if (p.wagon) { leg(1, 1.5, 1.35, .1, .1); leg(-1, 1.5, 1.35, .1, .1); out.off = 0; b(0, 0); b(1, .12); arm(1, .8, -.05, .55); arm(-1, .8, -.05, .55) }
+  // Hand in Hand: 1 Kind, 3 großer Mensch, 2 stützt, 4 wird gestützt
+  if (p.hd) { if (p.hd === 1) { arm(-1, .25, 1.25, .1) } else if (p.hd === 3) arm(1, .1, .2, .12); else if (p.hd === 2) arm(-1, .5, .2, 1.45); else arm(1, .3, .34, 1.3) }
+  // Kleine Gesten über Stehen, Sitzen und Gehen gelegt
+  if (p.ge && t >= p.ge.a && t < p.ge.b) { const d = p.ge.b - p.ge.a, w = t - p.ge.a, u = ss(0, .3, w) * (1 - ss(d - .35, d, w)); switch (p.ge.k) {
+    case 'gruss': if (p.id & 1) { arm(-1, .15 + 2.2 * u, .12, .2 + 1.75 * u); P[6] += .16 * u } else arm(-1, .15 + 2.0 * u, .35 * u + .1, .3 + .7 * u + S(t * 13) * .3 * u); break;
+    case 'gaehnen': arm(-1, 1.5 * u, -.1, .2 + 1.95 * u); P[6] -= .3 * u; P[3] -= .12 * u; break;
+    case 'frieren': { const s = S(t * 11) * .1; arm(1, .85 * u + .05, -.42 * u + .08, .2 + 1.35 * u + s); arm(-1, .85 * u + .05, -.42 * u + .08, .2 + 1.35 * u - s); P[3] += .16 * u; P[6] += .1 * u; P[5] += S(t * 31) * .012; break }
+    case 'wischen': arm(-1, 1.6 * u, -.2 + S(t * 4) * .12, .2 + 1.95 * u); P[6] -= .06 * u; break;
+    case 'ruecken': arm(1, -.35 * u, .42 * u + .08, .2 + 1.3 * u); arm(-1, -.35 * u, .42 * u + .08, .2 + 1.3 * u); P[0] -= .14 * u; P[3] -= .24 * u; P[6] -= .2 * u } }
   if (p.age > 62 && (a === 'walk' || a === 'idle')) { P[3] += .28; P[6] -= .2 }
   return P;
 }
