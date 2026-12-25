@@ -1,5 +1,7 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '0.31.2', d: '25. Dezember 2026', n: [], b: [
+    'Menschen kosten die Grafikkarte nur noch etwa halb so viele Dreiecke: Haare, Hüte, Werkzeug und Kleider laufen nur noch für die durch, die sie wirklich tragen. Das Bild bleibt genau gleich'], f: [] },
   { v: '0.31.1', d: '25. Dezember 2026', n: [], b: [
     'Tiere und Familien brauchen bei vielen Menschen weniger Rechenzeit'], f: [
     'Lange Aussetzer, sobald im Ort Straßen oder Häuser gebaut wurden (Fehler seit 0.26)',
