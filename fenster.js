@@ -15,7 +15,7 @@ export class Fenster {
 // Bausteine
 export const zeile = (n, c, s = '') => `<div class="z"><div><b>${n}</b>${s ? `<small>${s}</small>` : ''}</div>${c}</div>`;
 export const schalter = (f, an, n, s) => zeile(n, `<button class="sw ${an ? 'on' : ''}" data-f="${f}" data-w="${an ? 0 : 1}" role="switch" aria-checked="${!!an}" aria-label="${n}"><i></i></button>`, s);
-export const wahl = (f, L, x, n, s) => `<div class="z v"><div><b>${n}</b>${s ? `<small>${s}</small>` : ''}</div><div class="sg">${L.map(([w, t]) => `<button data-f="${f}" data-w="${w}" class="${w === x ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
+export const wahl = (f, L, x, n, s) => `<div class="z v"><div><b>${n}</b>${s ? `<small>${s}</small>` : ''}</div><div class="sg${L.length > 5 ? ' sg3' : ''}">${L.map(([w, t]) => `<button data-f="${f}" data-w="${w}" class="${w === x ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
 export const regler = (f, a, b, st, x, n, e = ' %', s) => `<div class="z v"><div><b>${n}</b>${s ? `<small>${s}</small>` : ''}</div><label><input type="range" data-f="${f}" data-e="${e}" min="${a}" max="${b}" step="${st}" value="${x}" aria-label="${n}"><output>${x}${e}</output></label></div>`;
 export const gruppe = (t, ...L) => `<section><h3>${t}</h3>${L.filter(Boolean).join('')}</section>`;
 export const knopf = (f, i, t, k = '') => `<button class="kn ${k}" data-f="${f}">${i}<span>${t}</span></button>`;

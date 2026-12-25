@@ -6,7 +6,7 @@ import { Pool, lodIndex, U, matFern } from './gfx.js';
 const M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = new T.Vector3(), S = new T.Vector3();
 export class Fest {
   // name: Modell, nah: Entfernung für das volle Modell, weit: Sichtweite, grob: Zellgröße der einfachen Form
-  constructor(R, name, cap, o) { this.o = o; this.n = 0; this.L = []; this.cells = new Map(); const l = lodIndex(name, o.grob), mk = (n, idx, lay) => { const p = new Pool(R, name, n, undefined, undefined, !idx || o.schatten !== 0, idx); if (lay) { p.m.layers.set(lay); p.m.material = matFern; p.m.receiveShadow = false; p.m.castShadow = false } return p }; this.a = mk(Math.min(cap, o.max || 90)); this.b = mk(cap, l); this.c = mk(cap, l, 2); this.cap = cap }
+  constructor(R, name, cap, o) { this.o = o; this.n = 0; this.L = []; this.cells = new Map(); const l = lodIndex(name, o.grob), mk = (n, idx, lay) => { const p = new Pool(R, name, n, o.mat, o.mat?.dep, !idx || o.schatten !== 0, idx); if (lay) { p.m.layers.set(lay); p.m.material = o.mat || matFern; p.m.receiveShadow = false; p.m.castShadow = false } return p }; this.a = mk(Math.min(cap, o.max || 90)); this.b = mk(cap, l); this.c = mk(cap, l, 2); this.cap = cap }
   begin() { this.L.length = 0; this.cells.clear() }
   put(flo, x, y, z, r, s) { const i = this.L.length; if (i >= this.cap) return -1; M4.compose(P.set(x, y, z), Q.setFromEuler(E.set(0, r, 0)), S.setScalar(s)); this.L.push([x, y, z, M4.toArray()]); const c = flo.cellOf(x, z); (this.cells.get(c) || this.cells.set(c, []).get(c)).push(i); return i }
   zeig(flo, cam, D, k) {
