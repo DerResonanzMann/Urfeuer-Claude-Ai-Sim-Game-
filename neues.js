@@ -1,5 +1,11 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '2.2.1', d: '25. Dezember 2026', b: [
+    'Bäume und Büsche haben jetzt ganze Äste aus vielen kleinen Trieben statt großer flacher Blattkarten',
+    'Tannen mit einzelnen Astlagen, rundere Kronen, ruhigere Farbe bei Kiefern'], f: [
+    'Schnee färbt nicht mehr ganze Zweige weiß, er liegt oben auf den Trieben',
+    'Bäume wirken nicht mehr eckig',
+    'Im Winter hängen keine einzelnen Blattbüschel mehr an kahlen Bäumen'] },
   { v: '2.2.0', d: '25. Dezember 2026', n: [
     'Weihnachten mit Geschenken: Bewohner kaufen oder basteln sie, packen sie ein, legen sie unter den Baum und überreichen sie. Passend zum Zeitalter',
     'Geburtstage mit Familie, Freunden, Kuchen, Kerzen und Geschenken. Kinder nehmen ihr neues Spielzeug mit'], b: [
