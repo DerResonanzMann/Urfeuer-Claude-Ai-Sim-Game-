@@ -1,5 +1,14 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '2.6.0', d: '25. Dezember 2026', n: [
+    'Neue Unglücke: Erdrutsch, Heuschrecken, Vulkanausbruch mit Ascheregen, Meteorit, Gasexplosion und Chemieunfall mit Räumung',
+    'Neue Treffen: Kirmes mit Karussell, Zirkus, Flohmarkt, Fußball (auch gegen das Nachbardorf), Gericht, Hochzeitszug, Taufe, Richtfest, Schatzsuche und die Suche nach einem ausgebüxten Tier',
+    'Sonnenfinsternis: Mitten am Tag wird es dunkel, und alle schauen nach oben',
+    'Unter Welt gibt es das neue Fach Ereignisse. Dort startest du alles davon sofort',
+    'Im Frühling treiben Eisschollen auf dem Wasser'], b: [
+    'Nach Erdrutsch und Explosion räumen die Bewohner Geröll und Trümmer weg und gewinnen daraus Steine',
+    'Vulkanasche schadet erst den Feldern und macht sie danach fruchtbarer',
+    'Häuser und Dinge werden nur noch neu an die Grafikkarte geschickt, wenn sich etwas ändert'], f: [] },
   { v: '2.5.0', d: '25. Dezember 2026', n: [
     'Ritterzeit: Turniere mit Lanzen, Ritterschlag, Rüstungen, Banner und Katapulte',
     'Weltkrieg ab der Dampfzeit und mindestens zwei Städten: Schützengräben, Panzer, Doppeldecker, Gasangriffe, Weihnachtsfrieden und Heimkehr',

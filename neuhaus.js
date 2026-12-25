@@ -1,6 +1,6 @@
 // Alle Gebäude aus der Bauapp zeichnen: ein gemeinsamer Texturstapel, je Modell ein Netz mit vielen Exemplaren. Geladen wird erst, was zu sehen ist
 import * as T from 'three';
-import { U, schneeLast } from './gfx.js';
+import { hoch, U, schneeLast } from './gfx.js';
 import { SCHICHTEN } from './haustab.js';
 import { pflanzen, rankMat, altBild, NZ } from './ranken.js';
 import { RAUMGL, RAUMKOPF } from './raum.js';
@@ -59,7 +59,7 @@ class Satz { // ein Netz mit vielen Exemplaren
   constructor(R, g, m, sh, lay) { this.R = R; this.g0 = g; this.mat = m; this.sh = sh; this.lay = lay; this.cap = 0; this.n = 0; this.bau(4) }
   bau(c) { const alt = this.m, A = this.A, W = this.W; const g = new T.BufferGeometry(); for (const k in this.g0.attributes) g.setAttribute(k, this.g0.attributes[k]); g.setIndex(this.g0.index); g.boundingSphere = this.g0.boundingSphere; this.A = new T.InstancedBufferAttribute(new Float32Array(c * 4), 4); this.W = new T.InstancedBufferAttribute(new Float32Array(c * 4), 4); this.A.setUsage(T.DynamicDrawUsage); this.W.setUsage(T.DynamicDrawUsage); g.setAttribute('iP', this.A); g.setAttribute('iW', this.W); const m = this.m = new T.InstancedMesh(g, this.mat, c); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.customDepthMaterial = this.mat.tief; m.castShadow = this.sh; m.receiveShadow = this.lay !== 2; m.frustumCulled = false; m.count = 0; if (alt) { m.instanceMatrix.array.set(alt.instanceMatrix.array); this.A.array.set(A.array); this.W.array.set(W.array); this.R.remove(alt); alt.dispose() } this.R.add(m); this.cap = c }
   put(M, p, w) { if (this.n >= this.cap) this.bau(this.cap * 2); const i = this.n++; this.m.instanceMatrix.array.set(M.elements, i * 16); this.A.array.set(p, i * 4); this.W.array.set(w, i * 4) }
-  end(D) { const m = this.m; m.count = this.n; m.visible = this.n > 0; if (this.n) { m.layers.mask = this.lay === 2 ? 4 : D ? 2 : 1; m.instanceMatrix.needsUpdate = this.A.needsUpdate = this.W.needsUpdate = true } this.n = 0 }
+  end(D) { const m = this.m; m.count = this.n; m.visible = this.n > 0; if (this.n) { m.layers.mask = this.lay === 2 ? 4 : D ? 2 : 1; hoch(m.instanceMatrix, this.n * 16); hoch(this.A, this.n * 4); hoch(this.W, this.n * 4) } this.n = 0 }
   weg() { this.R.remove(this.m); this.m.dispose() }
 }
 async function auspacken(u) { const r = await fetch(u); if (!r.ok) throw Error(u); const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), L = []; let o = 0; while (o < b.byteLength) { const l = new DataView(b).getUint32(o, true); L.push(netz(b.slice(o + 4, o + 4 + l))); o += 4 + l } return L }
@@ -93,6 +93,8 @@ export class Neubau {
   ding(n, x, y, z, ry = 0, o = {}) {
     const T_ = ding(n); if (!T_) return false; const cp = this.V.cam.position, cd = Math.hypot(x - cp.x, y - cp.y, z - cp.z), E = this.hol(T_, cd); if (!E) return false; EU.set(o.rx || 0, ry, o.rz || 0, 'YXZ'); const s = o.s || 1; M4.compose(P3.set(x, y, z), Q.setFromEuler(EU), S3.set(s, s * (o.sy || 1), s)); this.reihe(E, x, y, z, cd * (o.fein ? .5 : 1), [o.pr ?? 1, 1, 0, 0], [o.al || 0, 0, zufall(o.id || 1), y], 3 + T_.hoch); return true
   }
+  // Nur das Netz eines Modells
+  form(n) { const T_ = ding(n), E = T_ && this.hol(T_, 50); return E ? E.g[1] : null }
   // Garten der Familie: so weit, wie sie ihn schon angelegt hat, neue Teile wachsen auf
   gaerten(b, y, cd) { if (!(b.gs > 0) || cd > this.lod * 3) return; const t = this.V.sim.t; for (let k = 1; k <= b.gs; k++) { const T_ = garten(b, k), f = k === b.gs && b.gz !== undefined ? Math.max(0, Math.min(1, (t - b.gz) / 14)) : 1; if (T_) this.put({ id: b.id, x: b.x, z: b.z, rot: b.rot, sx: 1 }, T_, y, cd * 1.5, f, 0, 0, 0) } }
   end() {
