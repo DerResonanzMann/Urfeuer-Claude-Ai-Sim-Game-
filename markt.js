@@ -18,11 +18,21 @@ export function extendMarkt(Sim) {
     // Zur Marktzeit gehört der Baum schon Ende November dazu
     adventszeit() { return adv.call(this) || jahrTag(this) === 8 && this.hour >= 15.5 },
     // Freie Plätze rund ums Feuer, Blick zur Mitte. Straßen, Türen, Laternen und Bäume bleiben frei
+    // Buden stehen wie die Obststände am Straßenrand nahe der Dorfmitte, mit dem Tresen zur Straße. Auf dem Pflaster selbst steht nichts
+    marktRand(v, S) {
+      const W = this.w, o = 4.7; let best = null, bd = 1e9;
+      for (const r of v.roads || []) for (let j = 1; j < r.pts.length - 1; j += 2) { const a = r.pts[j], b = r.pts[j + 1]; if (dist(a, v) > 36 || dist(a, v) < 5.5) continue; const an = Math.atan2(b.x - a.x, b.z - a.z); for (const sd of [1, -1]) {
+        const x = a.x + Math.cos(an) * sd * o, z = a.z - Math.sin(an) * sd * o, q = { x, z }, d = dist(q, v); if (d >= bd || d < 6.4) continue; const rot = Math.atan2(a.x - x, a.z - z), s = Math.sin(rot), c = Math.cos(rot); if (S.some(k => dist(k, q) < 3.3) || v.fb && dist(v.fb, q) < 3 || v.fm?.d && dist(v.fm.d, q) < 2.9) continue;
+        let ok = true, h0 = W.h(x, z); for (const [u, w] of [[-1.3, -.9], [1.3, -.9], [-1.3, .9], [1.3, .9], [0, 0], [0, -.9], [-1.3, 0], [1.3, 0]]) { const X = x + u * c + w * s, Z = z - u * s + w * c, id = W.idx(X, Z); if (!W.walk(X, Z) || W.rd[id] > .25 || W.soil[id] || Math.abs(W.h(X, Z) - h0) > .55) { ok = false; break } } if (!ok || !W.walk(x + s * 1.5, z + c * 1.5)) continue;
+        if (v.b.some(k => k.k !== 'feuer' && dist(k, q) < (BD[k.k].w < 1.6 ? 1.7 : Math.max(BD[k.k].w, BD[k.k].d) / 2 + 1.6)) || this.nearest(W.trees, q, t => t.st < 2, 1.9) || W.rocks.some(k => k.n > 0 && dist(k, q) < k.s + 1.8) || (v.pk || []).some(k => dist(k, q) < 4)) continue; bd = d; best = { x, z, rot }
+      } } return best
+    },
     marktPlatz(v, S, tisch) {
+      if (!tisch) { const q = this.marktRand(v, S); if (q) return q }
       const W = this.w, auto = this.ka(v) >= 4, RR = tisch ? auto ? [8.9, 9.6, 10.6, 11.6] : [5.6, 6.4, 8.8, 9.8, 10.8] : auto ? [9.6, 10.2, 11, 12] : [6.7, 7.2, 8.8, 9.6, 10.4, 11.4], arme = (v.roads || []).filter(r => r.e !== 'ring' && r.pts.some(q => dist(q, v) < 14)), a0 = Math.PI / 4;
       for (const R of RR) for (let i = 0; i < 24; i++) {
         const a = a0 + (i % 4) * Math.PI / 2 + ((i >> 2) % 2 ? 1 : -1) * ((i >> 2) + 1 >> 1) * .26, x = v.x + Math.sin(a) * R, z = v.z + Math.cos(a) * R, rot = a + Math.PI, s = Math.sin(rot), c = Math.cos(rot); if (S.some(o => dist(o, { x, z }) < 3.1) || v.fb && dist(v.fb, { x, z }) < 3 || v.fm?.d && dist(v.fm.d, { x, z }) < 2.9) continue;
-        if (arme.some(r => r.pts.some(q => dist(q, { x, z }) < 2.5))) continue; let ok = true, h0 = W.h(x, z); for (const [u, w] of [[-1.2, -.8], [1.2, -.8], [-1.2, .8], [1.2, .8], [0, 0], [0, 1.6], [-.8, 1.6], [.8, 1.6], [0, -1.4]]) { const X = x + u * c + w * s, Z = z - u * s + w * c; if (!W.walk(X, Z) || W.soil[W.idx(X, Z)] || Math.abs(W.h(X, Z) - h0) > .55) { ok = false; break } } if (!ok) continue;
+        if (arme.some(r => r.pts.some(q => dist(q, { x, z }) < 2.5))) continue; let ok = true, h0 = W.h(x, z); for (const [u, w] of [[-1.2, -.8], [1.2, -.8], [-1.2, .8], [1.2, .8], [0, 0], [0, 1.6], [-.8, 1.6], [.8, 1.6], [0, -1.4]]) { const X = x + u * c + w * s, Z = z - u * s + w * c; if (!W.walk(X, Z) || W.rd[W.idx(X, Z)] > .25 || W.soil[W.idx(X, Z)] || Math.abs(W.h(X, Z) - h0) > .55) { ok = false; break } } if (!ok) continue;
         if (v.b.some(b => b.k !== 'feuer' && dist(b, { x, z }) < (BD[b.k].w < 1.6 ? 1.7 : Math.max(BD[b.k].w, BD[b.k].d) / 2 + 1.5))) continue; if (this.nearest(W.trees, { x, z }, t => t.st < 2, 1.9) || W.rocks.some(r => r.n > 0 && dist(r, { x, z }) < r.s + 1.8)) continue; return { x, z, rot }
       } return null
     },
