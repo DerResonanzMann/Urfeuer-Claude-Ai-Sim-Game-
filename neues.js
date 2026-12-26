@@ -1,6 +1,12 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
   {
+    v: '0.40.0', d: '26. Dezember 2026',
+    n: ['Bäume, Büsche, Blumen, Farn, Schilf, Getreide, Pilze und Steine neu aus der Bauapp, mit dichtem Laub und eigenen Blättern je Baumart', 'Gärten und Rundbeete neu'],
+    b: ['Bergleute tragen unter Tage ihre Arbeitskleidung mit Helm'],
+    f: ['Viele Blätter an Bäumen und Hecken waren zu langen Streifen verzerrt. Dadurch sahen Kronen eckig und löchrig aus (Fehler seit dem ersten Einbau der Bauapp-Pflanzen)']
+  },
+  {
     v: '0.39.0', d: '26. Dezember 2026',
     n: ['Alle Menschen neu aus der Bauapp, mit passender Kleidung für jedes Zeitalter und jeden Beruf: vom Fellumhang über Mieder und Schürze bis zu Arbeitsweste, Kittel und Uniform', 'Eigene Winterkleidung mit Umhang, Schultertuch, Schal und Handschuhen', '33 verschiedene Hüte und Helme, 22 Frisuren und 6 Bärte', 'Soldaten tragen die Rüstung ihrer Zeit: Lederhelm, Römerhelm, Topfhelm, Tschako, Stahlhelm', 'Werkzeuge und Waffen in der Hand wechseln mit dem Zeitalter: Steinaxt, Eisenaxt, moderne Axt, dazu Schwerter, Schilde, Speere, Bögen und Gewehre'],
     b: ['Menschen haben natürlichere Größenverhältnisse', 'Vier Detailstufen für Menschen, ferne brauchen weniger Dreiecke'],
