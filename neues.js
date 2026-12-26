@@ -1,6 +1,12 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
   {
+    v: '0.39.0', d: '26. Dezember 2026',
+    n: ['Alle Menschen neu aus der Bauapp, mit passender Kleidung für jedes Zeitalter und jeden Beruf: vom Fellumhang über Mieder und Schürze bis zu Arbeitsweste, Kittel und Uniform', 'Eigene Winterkleidung mit Umhang, Schultertuch, Schal und Handschuhen', '33 verschiedene Hüte und Helme, 22 Frisuren und 6 Bärte', 'Soldaten tragen die Rüstung ihrer Zeit: Lederhelm, Römerhelm, Topfhelm, Tschako, Stahlhelm', 'Werkzeuge und Waffen in der Hand wechseln mit dem Zeitalter: Steinaxt, Eisenaxt, moderne Axt, dazu Schwerter, Schilde, Speere, Bögen und Gewehre'],
+    b: ['Menschen haben natürlichere Größenverhältnisse', 'Vier Detailstufen für Menschen, ferne brauchen weniger Dreiecke'],
+    f: []
+  },
+  {
     v: '0.38.0', d: '26. Dezember 2026',
     n: ['Fahrzeuge neu aus der Bauapp: sieben Autos in vielen Farben, Oldtimer, Polizei, Rettungswagen, Feuerwehr, Laster, Bus, Traktor, Bagger, Hubschrauber, Flugzeug, Lok und Wagen', 'Räder drehen sich beim Fahren, auch bei Karren und Planwagen', 'Pferde, Rinder, Schafe, Hirsche, Wildschweine, Wölfe, Füchse, Hasen, Hühner und Enten neu, mit Fell, Mähne und Hörnern', 'Karren und Boote passen zum Zeitalter: Scheibenräder, Handkarren, Hochradkarren, Einbaum, Ruderboot', 'Zäune je Zeitalter: Flechtzaun, Holzzaun, Lattenzaun'],
     b: ['Neu aus der Bauapp: Waren und Baustoffe am Lager, Möbel in den Häusern, Schmuck am Haus, Marktstände und Weihnachtsbuden, Schneemänner, Schlitten, Lichterketten', 'Alle neuen Dinge haben vier Detailstufen'],

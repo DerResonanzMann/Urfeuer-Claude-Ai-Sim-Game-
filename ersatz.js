@@ -22,6 +22,14 @@ const EZ = new Map(); let ezT = -1;
 // Zeitalter am Ort: das des nächsten Dorfes
 function epAn(V, x, z) { const s = V.sim; if (Math.abs(s.t - ezT) > 5) { EZ.clear(); ezT = s.t } const k = (Math.round(x / 24) + 5000) * 10000 + Math.round(z / 24) + 5000; let e = EZ.get(k); if (e === undefined) { let d = 1e12, b = null; for (const v of s.villages) { if (v.dead) continue; const q = (v.x - x) ** 2 + (v.z - z) ** 2; if (q < d) { d = q; b = v } } e = b ? s.epNr ? s.epNr(b) : 1 : 1; EZ.set(k, e) } return e }
 const M = new T.Matrix4(), pack = (r, g, b) => { const f = v => Math.round(Math.sqrt(Math.max(0, Math.min(1, v))) * 31); return f(r) * 1024 + f(g) * 32 + f(b) };
+// Werkzeug und Waffen in der Hand: nahe Menschen halten das Modell aus der Bauapp, ferne das einfache aus dem Menschennetz
+const HAND = {}; for (const n in HT) { const q = /^x_w_(\w+)_(\d+)$/.exec(n); if (q) (HAND[q[1]] || (HAND[q[1]] = [])).push([+q[2], n]) } for (const k in HAND) HAND[k].sort((a, b) => a[0] - b[0]);
+const LINKS = { bow: 1, basket: 1, shield: 1 }, HM = [];
+export function inHand(V, k, C, e, x, y, z) {
+  const L = HAND[k]; if (!L || V.nh.aus) return false; let n = L[0][1]; for (const [a, m] of L) if (e >= a) n = m; const cp = V.cam.position, cd = Math.hypot(x - cp.x, y - cp.y, z - cp.z), E = V.nh.hol(ding(n), cd); if (!E) return false;
+  const W = C.W, o = (LINKS[k] ? 5 : 8) * 12, m = new T.Matrix4().set(W[o], W[o + 1], W[o + 2], W[o + 3], W[o + 4], W[o + 5], W[o + 6], W[o + 7], W[o + 8], W[o + 9], W[o + 10], W[o + 11], 0, 0, 0, 1); HM.push([E, m, x, y, z, cd]); return true
+}
+export function haende(V) { for (const [E, m, x, y, z, cd] of HM) if (E.st === 2) V.nh.frei_(E, m, x, y, z, cd * 1.6, [1, 1, 0, 0], [0, 0, .5, y], 3); HM.length = 0 }
 export const hatErsatz = k => !!ERS[k];
 // Welches Modell für welches Exemplar? Gibt false zurück, solange noch eins davon lädt
 function auswahl(V, P) {

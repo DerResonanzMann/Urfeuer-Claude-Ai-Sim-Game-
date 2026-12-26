@@ -1,0 +1,27 @@
+// Kleidung aus der Bauapp: für jedes der zehn Zeitalter und jeden Beruf eigene Trachten für Männer, Frauen und Kinder, im Sommer und im Winter
+import * as T from 'three';
+import { KIT } from './war.js';
+import { MI } from './gfx.js';
+let D = null, F = [];
+export async function ladeTracht() { try { const r = await fetch('./tracht.gz'); if (!r.ok) return; D = JSON.parse(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text()); F = D.farben.map(h => { const c = new T.Color(h); return [c.r, c.g, c.b] }) } catch (e) { D = null; console.warn('Trachten', e) } }
+export const hatTracht = parts => !!D && parts.torso !== undefined;
+// Berufe des Spiels und ihre Tracht
+const BE = { holz: 'holz', forst: 'holz', saeger: 'zimmermann', zimmer: 'zimmermann', tischler: 'tischler', bauen: 'maurer', ziegler: 'maurer', versorg: 'maurer', technik: 'maurer', stein: 'steinmetz', metz: 'steinmetz', bruch: 'steinmetz', kohle: 'bergmann', farm: 'bauer', agrar: 'bauer', vieh: 'bauer', sammeln: 'sammler', jagen: 'jaeger', fischen: 'fischer', fuhr: 'fuhrmann', stall: 'fuhrmann', schmied: 'schmied', schmelzer: 'schmied', glaser: 'schmied', baecker: 'baecker', koch: 'koch', schneider: 'schneider', handel: 'haendler', laden: 'haendler', wirt: 'wirt', lehrer: 'lehrer', arzt: 'arzt', polizist: 'polizist', feuerw: 'feuerwehr', soldat: 'soldat' };
+const HAAR = { m: [['lang', 'mittel', 'dreads', 'mdutt', 'locken'], ['mittel', 'kurz', 'lang', 'locken', 'schwanz', 'seite'], ['seite', 'kurz', 'tolle', 'locken', 'kranz'], ['kurz', 'tolle', 'seite', 'afro', 'locken', 'stoppel', 'mdutt', 'mittel']], w: [['lang', 'wellen', 'zoepfe', 'zopf'], ['zopf', 'zoepfe', 'flecht', 'lang', 'dutt', 'wellen'], ['hoch', 'dutt', 'flecht', 'locken', 'zopf'], ['lang', 'bob', 'pony', 'wellen', 'schwanz', 'pixie', 'mittel', 'locken', 'dutt']] };
+const ZU = /^h_(kapuze|kopftuch|haube|schleier|topfhelm|raumhelm)$/, col = h => { const c = new T.Color(h); return [c.r, c.g, c.b] }, h1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) };
+export function tracht(V, p, v) {
+  const h = V.hum.parts, s = V.sim, L = p.look, g = p.sex === 'm' ? 'm' : 'w', id = p.id, kid = p.age < 14, e = v ? s.epNr(v) : 1, T0 = s.temp(), j = T0 < 9 ? 1 : 0, king = v && v.king === p.id, K = p.uni ? KIT[p.uni] : p.army ? KIT[p.army.k] : p.job === 'soldat' ? KIT[p.sk] || KIT.speer : null;
+  const alt_ = p.age > 62, b = kid ? 'kind' : K ? 'soldat' : p.sch ? 'bestatter' : king ? 'koenig' : BE[p.job] || (alt_ ? id % 3 ? 'alt' : 'aeltester' : ''), Q = D.tab[e + '|' + b + '|' + g + '|' + j] || D.tab[e + '||' + g + '|' + j]; if (!Q) return false;
+  const seite = v ? v.id % 2 : 0, E = D.liste[K ? Q[(seite + 2 * (id % 2)) % Q.length] : Q[h1(id + (b.length || 9)) * Q.length | 0]], on = [], N = V.trN || (V.trN = Object.fromEntries(Object.entries(h).map(([k, i]) => [i, k]))); let i = 0; for (; E[i] !== -1; i++) on.push(E[i]);
+  const skin = col(L.skin), pal = [skin, skin, skin, 0, skin, skin, skin, skin, skin, skin, skin], la = new Array(11).fill(0), arm = p.arm || p.obd ? .5 : 0, ju = (h1(id * 3 + 1) - .5) * .16 + 1; for (i++; i < E.length; i += 3) { const c = E[i + 2] < 0 ? skin : F[E[i + 2]].map(x => Math.min(1.1, x * ju * 1.45 + .014)), l = c[0] * .3 + c[1] * .59 + c[2] * .11; pal[E[i] - 1] = arm ? c.map((x, q) => x + (l * [1.05, .92, .72][q] - x) * arm) : c; la[E[i] - 1] = E[i + 1] }
+  const nm = on.map(q => N[q]), hut = nm.find(n => n.startsWith('h_')), S = new Set(nm);
+  // Truppen tragen die Farbe ihres Ortes, im Weltkrieg die ihrer Seite
+  if (K && v) { const c = col(v.col); if (K.f) { const u = col(K.f[1]); pal[1] = pal[2] = pal[5] = u; if (S.has('h_stahlhelm') || S.has('h_tellerhelm')) pal[6] = u.map(x => x * .8) } else { if (S.has('weste') && e > 4) pal[7] = c; if (e === 4) pal[1] = c; if (e === 7) pal[5] = c; if (/umhang/.test(nm.join())) pal[5] = c; if (e > 8) pal[7] = pal[7].map((x, q) => x * .7 + c[q] * .3) } if (K.g?.includes('shield')) S.add('shield') }
+  if (king && v && e < 7) { const c = col(v.col); pal[5] = c.map(x => x * .8) }
+  if (p.job === 'jagen' && !kid && e < 7 && id % 2) S.add('quiver');
+  // Haare und Bart: Unter Kapuze, Kopftuch und Topfhelm ist nichts zu sehen, unter anderen Hüten nur flache Frisuren
+  if (!(hut && ZU.test(hut))) { const P = HAAR[g][e < 3 ? 0 : e < 7 ? 1 : e < 9 ? 2 : 3]; let k = P[L.hs % P.length]; if (p.age < 4) k = g === 'm' ? 'kurz' : 'pixie'; else if (kid) k = g === 'm' ? ['kurz', 'seite', 'locken', 'mittel'][L.hs % 4] : ['zoepfe', 'bob', 'schwanz', 'lang', 'zopf'][L.hs % 5]; else if (g === 'm' && p.age > 50 && L.hs % 3 === 0) k = 'kranz'; if (hut && !/binde|federn|visier|lorbeer|kranz|krone/.test(hut)) k = g === 'm' ? 'stoppel' : /^(lang|wellen|zopf|zoepfe|mittel|schwanz)$/.test(k) ? k === 'wellen' ? 'lang' : k : 'pixie'; if (h['f_' + k] === undefined) k = 'kurz'; S.add('f_' + k) }
+  if (g === 'm' && p.age > 19) { const q = L.beard; if (q) S.add('b_' + (p.age > 58 && q < 3 && e < 7 ? 'lang' : ['', 'stopp', 'voll', e > 6 ? 'schnauz' : 'kinn', e === 7 || e === 8 ? 'kotel' : ''][q] || 'stopp')) }
+  const bs = new Array(MI.length).fill(0); for (const n of S) { const q = h[n]; if (q !== undefined) bs[q / 24 | 0] += 2 ** (q % 24) }
+  const gr = Math.max(0, Math.min(1, (p.age - 42) / 24)); pal[3] = col(L.hair).map((c, q) => c + ([.62, .61, .6][q] - c) * gr); p.vk = bs; p.pal = pal; p.la = la; p.mu = null; return true
+}
