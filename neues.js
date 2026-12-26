@@ -1,5 +1,6 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
+  { v: '0.41.0', d: '26. Dezember 2026', n: ['Neues Zeitalter Antike zwischen Handwerkszeit und Marktzeit: Forum, Tempel, Therme, Weingut und Ölmühle, dazu Wein und Olivenöl', 'Die Stadt feiert Spiele mit Wettlauf, der Sieger trägt einen Tag lang den Lorbeerkranz', 'Legionäre mit Kurzschwert, Wurfspeer und Turmschild, alle anderen tragen Tunika, Toga oder Stola', 'Neues Zeitalter Zukunft nach der Moderne: Forschungslabor, Fusionskraftwerk, Gewächsturm und Drohnenhafen', 'Drohnen fliegen Waren in die Nachbarorte und bringen etwas zurück, nachts blinken ihre Lichter', 'Lichtschau: 48 Drohnen zeichnen Kreis, Herz und Stern an den Nachthimmel', 'Beide Zeitalter gibt es auch als Start für eine neue Welt'], b: ['Alte Spielstände laden weiter, eure Orte erreichen die neuen Zeitalter von selbst'], f: [] },
   {
     v: '0.40.0', d: '26. Dezember 2026',
     n: ['Bäume, Büsche, Blumen, Farn, Schilf, Getreide, Pilze und Steine neu aus der Bauapp, mit dichtem Laub und eigenen Blättern je Baumart', 'Gärten und Rundbeete neu'],

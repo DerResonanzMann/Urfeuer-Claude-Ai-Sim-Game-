@@ -52,7 +52,7 @@ vec3 ce_=floor(vOp*vec3(.55,.4,.55)+vec3(.5,.1,.5));gAn=step(h1(ce_+floor(zf*57.
       .replace('#include <normal_fragment_maps>', `if(art!=1&&art!=2&&la>.5){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec3 c1=cross(q1,normal),c0=cross(normal,q0);vec3 tT=c1*dU.x+c0*dV.x,tB=c1*dU.y+c0*dV.y;float dt=max(dot(tT,tT),dot(tB,tB));float sc=dt==0.?0.:inversesqrt(dt);vec3 mn=vec3(gN.xy*2.-1.,0.);mn.xy*=1.-gM*.7;mn.z=sqrt(max(.05,1.-dot(mn.xy,mn.xy)));normal=normalize(mat3(tT*sc,tB*sc,normal)*mn);}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp((la>.5&&art!=1?gN.b:1.)*vMa.y,.1,1.);roughnessFactor=mix(mix(roughnessFactor,.92,gM),.5,uWet*smoothstep(0.,.8,vOn.y)*.6);`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMa.z*.35*(1.-gM);')
-      .replace('#include <emissivemap_fragment>', `if(art==3)totalEmissiveRadiance+=vec3(1.,.55,.2)*(.12+uNight*2.6)*step(.999,vP.x);
+      .replace('#include <emissivemap_fragment>', `if(art==3)totalEmissiveRadiance+=vCo.rgb*vCo.rgb*(.12+uNight*2.4)*step(.999,vP.x);
 if(art==2){float an_=gAn*uNight;if(vd<uRaum){${RAUMGL}totalEmissiveRadiance*=mix(mix(.85,.05,uNight),1.15,an_);}else totalEmissiveRadiance+=mix(vec3(.05,.07,.09)*(1.-uNight*.8),vec3(1.5,.95,.5),an_);}
 totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.5,.18)*texture2D(uGlow,(vWp.xz+uMap.x)/uMap.y).r*uNight*3.3*exp(-max(0.,vHo-1.2)*.55);`) };
   m.customProgramCacheKey = () => 'nh4'; mats.add(m);

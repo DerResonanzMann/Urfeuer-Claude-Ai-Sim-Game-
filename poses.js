@@ -173,7 +173,7 @@ export function humanPose(p, t, ph) {
   if (p.tool === 'spear' && (a === 'walk' || a === 'idle')) { arm(-1, .35, .15, 1.2, -1.45) } else if (p.tool === 'spear' && a === 'run') arm(-1, .3, .15, 1.0, -.1);
   if (p.tool === 'bow' && (a === 'walk' || a === 'run' || a === 'idle')) arm(1, .5, .12, 1.0, -.4);
   if (!p.army && p.job === 'soldat' && p.tool && !p.car && (a === 'walk' || a === 'run' || a === 'idle')) { const R = ['musket', 'rifle', 'xbow'].includes(p.tool); arm(-1, R ? .75 : .35, .12, R ? 1.2 : 1.25, R ? -.9 : -1.35); if (R) arm(1, .95, -.3, .9) }
-  if (p.army && !p.army.out && (a === 'walk' || a === 'run' || a === 'idle')) { const R = p.army.k === 'muskete' || p.army.k === 'gewehr' || p.army.k === 'armbrust'; arm(-1, R ? .75 : .35, .12, R ? 1.2 : 1.25, R ? -.9 : -1.35); if (R) arm(1, .95, -.3, .9) }
+  if (p.army && !p.army.out && (a === 'walk' || a === 'run' || a === 'idle')) { const R = p.army.k === 'muskete' || p.army.k === 'gewehr' || p.army.k === 'puls' || p.army.k === 'armbrust'; arm(-1, R ? .75 : .35, .12, R ? 1.2 : 1.25, R ? -.9 : -1.35); if (R) arm(1, .95, -.3, .9) }
   if (p.mount) { leg(1, 1.05, .95, .5); leg(-1, 1.05, .95, .5); out.off = 0; b(0, a === 'run' || a === 'march' || a === 'galopp' ? .12 : 0); if (!['slash', 'stab', 'hieb', 'seit', 'stich', 'stoss'].includes(a)) arm(1, .75, .02, .7) }
   if (p.wagon) { leg(1, 1.5, 1.35, .1, .1); leg(-1, 1.5, 1.35, .1, .1); out.off = 0; b(0, 0); b(1, .12); arm(1, .8, -.05, .55); arm(-1, .8, -.05, .55) }
   // Hand in Hand: 1 Kind, 3 großer Mensch, 2 stützt, 4 wird gestützt

@@ -42,6 +42,7 @@ export function epochenBild(V, dt) {
   for (const a of s.animals) if (a.k === 'horse' && a.vis && a.busy) { const p = s.byId.get(a.busy); if (!p || p.mount !== a.id || !(p.lz || p.army && KIT[p.army.k].rst)) continue; if (Math.hypot(a.sx - cp.x, a.sz - cp.z) > W) continue; N.ding('decke' + (p.lz ? p.lz - 1 : s.wap(s.V(p))), a.sx, w.hy(a.sx, a.sz) + 1.42 * a.s, a.sz, a.sr, { id: a.id, fein: 1, s: a.s * .98, rx: Math.sin(a.ph || 0) * .02 }) }
   if (s.wk && (s.wk.ph !== 'aus' || s.wk.g)) front(V, s.wk, N, w, s, nah, dt); if (s.wk && s.wk.ph !== 'aus') { for (const p of s.people) if (p.uni === 'wko0' || p.uni === 'wko1') { if (!p.vis || p.anim !== 'zielen') continue; const q = koerper(V, p, w); if (q) N.ding('pistole', p.sx + (q.S * .66 - q.C * .2) * q.ht, q.b.y + .16 * q.ht, p.sz + (q.C * .66 + q.S * .2) * q.ht, p.sr, { id: p.id, fein: 1, s: 1.15 }) }
     for (const v of s.villages) if (s.wkOrt(v)) { const b = v.b.find(b => b.done && (b.k === 'halle' || b.k === 'rathaus' || b.k === 'markt')) || v.b.find(b => b.done); if (!b) continue; const d = s.door(b, 2.2, 3.1); if (w.walk(d.x, d.z) && nah(d.x, d.z, V.mobile ? 260 : 500)) N.ding('plakat', d.x, w.h(d.x, d.z), d.z, b.rot, { id: b.id }) } }
+  for (const v of s.villages) if (v.dr?.length) drohnen(V, v, dt, s, N, w, nah);
   for (const v of s.villages) if (!v.dead) { // Übungspuppen auf dem neuen Truppenplatz, Fahne der Besatzer
     for (const b of v.b) if (b.k === 'truppenplatz' && b.done && (b.za ?? 1) >= 4 && nah(b.x, b.z, V.mobile ? 260 : 500)) for (const [u, q] of [[-2.6, 2.4], [-.6, 2.4], [-2.6, -.2]]) { const p = s.local(b, u, q); N.ding('strohpuppe', p.x, w.h(p.x, p.z), p.z, b.rot, { id: u }) }
     if (v.bes && s.t - v.bes.t < 1800 && nah(v.x, v.z, 2000)) for (const [x, z] of [[2.6, 1.4], [-2.6, 1.6]]) N.ding('banner' + (v.bes.fr !== undefined ? v.bes.fr + 1 : v.bes.wa || 0), v.x + x, w.h(v.x + x, v.z + z), v.z + z, .4, { id: x }) }
@@ -50,6 +51,19 @@ export function epochenBild(V, dt) {
   for (const q of s.wars) if (q.vt) sperren(q.vt, N, w, nah, 2000);
   // Katapulte: Der Arm liegt gespannt am Boden und schwingt beim Schuss nach oben
   for (const q of s.wars) for (const A of [q.A, q.B]) if (A?.can?.treb && ['sammeln', 'marsch', 'stellung', 'schlacht', 'heim'].includes(q.ph)) { const c = A.can, x = q.ph === 'schlacht' ? c.x : A.x - Math.sin(A.rot) * 9, z = q.ph === 'schlacht' ? c.z : A.z - Math.cos(A.rot) * 9; if (nah(x, z, 2000)) { const r = q.ph === 'schlacht' && c.rot ? c.rot : A.rot; katapult(V, x, z, r, c.t) } }
+}
+// Drohnen: tragen eine Kiste, neigen sich in Flugrichtung, nachts blinken ihre Lichter
+const licht = (V, x, y, z, c, r) => V.part.add({ x, y, z, vx: 0, vy: 0, vz: 0, l: .07, s: r, s1: r * .9, c, al: .95, add: 1, q: 25 });
+function drohnen(V, v, dt, s, N, w, nah) {
+  for (const d of v.dr) {
+    if (d.sx === undefined || Math.hypot(d.sx - d.x, d.sz - d.z) > 40) { d.sx = d.x; d.sz = d.z; d.sy = d.y; d.sa = d.a; d.sv = 0 } const k = Math.min(1, dt * 7), ox = d.sx, oz = d.sz; d.sx += (d.x - d.sx) * k; d.sz += (d.z - d.sz) * k; d.sy += (d.y - d.sy) * k; const da = Math.atan2(Math.sin(d.a - d.sa), Math.cos(d.a - d.sa)); d.sa += da * Math.min(1, dt * 3); d.sv += ((Math.hypot(d.x - d.sx, d.z - d.sz) > .15 ? 1 : 0) - d.sv) * Math.min(1, dt * 3);
+    if (!nah(d.sx, d.sz, V.mobile ? 420 : 900) && !V.seenB(d.sx, d.sy, d.sz)) continue; const y = d.sy + Math.sin(s.t * 2.1 + d.id) * .08, rx = d.sv * .2, S = Math.sin(d.sa), C = Math.cos(d.sa); N.ding('drohne', d.sx, y, d.sz, d.sa, { id: d.id, rx, rz: Math.sin(s.t * 1.7 + d.id) * .03 }); if (d.n > 0) N.ding('x_kiste', d.sx, y - .3, d.sz, d.sa, { id: d.id, rx, s: .75 });
+    if (s.night) { const an = (s.t * 1.2 + d.id) % 1 < .5; licht(V, d.sx + C * .7, y + .3, d.sz - S * .7, [.2, 1, .35], .08); licht(V, d.sx - C * .7, y + .3, d.sz + S * .7, [1, .2, .15], .08); if (an) licht(V, d.sx, y + .45, d.sz, [1, 1, 1], .1) }
+  }
+}
+export function lichtschauBild(V, Z, N, w, s) {
+  if (Z.ph !== 'schau') return; const t = Z.t, f = [[.35, .75, 1], [1, .3, .42], [1, .82, .35]], i0 = Math.floor(t / 9) % 3, k = Math.min(1, (t % 9) / 2.2), a = f[(i0 + 2) % 3], b = f[i0], c = a.map((x, i) => x + (b[i] - x) * k), auf = Math.min(1, t / 4) * Math.min(1, Math.max(0, (56 - t) / 3)); const h = w.h(Z.x, Z.z);
+  for (let i = 0; i < 48; i++) { const p = s.lichtPunkt(Z, i, t); p.y = h + 1.5 + (p.y - h - 1.5) * auf; const q = .8 + .2 * Math.sin(t * 5 + i); licht(V, p.x, p.y, p.z, c, .62 * q); licht(V, p.x, p.y, p.z, [1, 1, 1], .2); if (V.quality > 1 && !V.mobile) N.ding('drohne', p.x, p.y + .1, p.z, i, { id: i, s: .4 }) }
 }
 export function katapult(V, x, z, r, t) { const y = V.sim.w.h(x, z), N = V.nh, u = t < 1.6 ? 1 - Math.pow(Math.max(0, Math.min(1, t / 1.6)), 2) * .15 : Math.max(0, .85 - (t - 1.6) * .22); N.ding('trebuchet', x, y, z, r, { id: 3 }); N.ding('trebarm', x, y + 3.35, z, r + Math.PI, { id: 3, rx: lerp(.72, -1.25, u) }) }
 export function splitter(V, e) { const h = V.sim.w.h(e.x, e.z); for (let i = 0; i < 26; i++) V.part.add({ x: e.x, y: h + 2, z: e.z, vx: (Math.random() - .5) * 7, vy: Math.random() * 5, vz: (Math.random() - .5) * 7, l: .9 + Math.random() * .5, s: .05, c: i % 3 ? [.6, .42, .22] : [.9, .85, .7], al: 1, g: 9 }) }

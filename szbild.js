@@ -1,6 +1,10 @@
 // Je Art der Szene: welche Dinge dabeistehen
 const WINK = 6.4;
+import { lichtschauBild } from './epochenbild.js';
 export const SZBILD = {
+  lichtschau: lichtschauBild,
+  // Laufbahn der Spiele: Banner am Ziel und an den Seiten
+  spiele(V, Z, N, w, s) { const v = s.villages.find(v => (v.sz || []).includes(Z)), k = s.wap(v), S = Math.sin(Z.r), C = Math.cos(Z.r), at = (n, u, q, r) => { const x = Z.x + S * u + C * q, z = Z.z + C * u - S * q; N.ding(n, x, w.h(x, z), z, Z.r + r, { id: Z.id + u + q }) }; for (const u of [-18, 0, 18]) for (const q of [-4.7, 4.7]) at('banner' + k, u, q, Math.PI / 2) },
   turnier(V, Z, N, w, s) {
     const S = Math.sin(Z.r), C = Math.cos(Z.r), at = (n, u, q, r, o = {}) => { const x = Z.x + S * u + C * q, z = Z.z + C * u - S * q; N.ding(n, x, w.h(x, z) + (o.y || 0), z, Z.r + r, { id: Z.id + u, ...o }) }, H = Math.PI / 2, v = s.villages.find(v => (v.sz || []).includes(Z)), k = s.wap(v); for (let u = -13; u <= 13; u += 2) at('schranke', u, 0, H); at('tribuene', -5.4, 8.7, -H); at('tribuene', 5.4, 8.7, -H); at('thron', 0, 7.7, -H); at('banner' + k, -2.0, 8.4, H); at('banner' + k, 2.0, 8.4, H); at('banner' + (k + 1) % 4, -16, 5, H); at('banner' + (k + 1) % 4, 16, 5, H); at('ritterzelt' + k, -21, -7.4, 0); at('ritterzelt' + (k + 1) % 4, 21, -7.4, 0)
   },

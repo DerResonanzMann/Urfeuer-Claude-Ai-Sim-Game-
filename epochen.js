@@ -1,5 +1,5 @@
 // Antike und Zukunft: Regeln für die zwei neuen Epochen. Wie die Ritterzeit sind sie ein Abschnitt innerhalb eines Zeitalters,
-// die Zählung 0 bis 5 bleibt also gleich und alte Spielstände laden wie bisher. Solange die Modelle fehlen, ist beides ausgeschaltet
+// die Zählung 0 bis 5 bleibt also gleich und alte Spielstände laden wie bisher. Beide lassen sich über freigeben einzeln einschalten, sim.js schaltet sie für das Spiel ein
 import { clamp, dist } from './world.js';
 import { BD, RES, JOBS, JOBF } from './data.js';
 import { DAY } from './time.js';
@@ -11,11 +11,11 @@ const bau = (n, age, w, d, cost, o = {}) => ({ n, age, m: [], w, d, cost, wp: [0
 // Bauten mit Grundfläche und Material. Die Modelle dazu kommen aus der Bauapp und heißen genauso
 const BAUTEN = {
   antike: {
-    forum: bau('Forum', 2, 11, 9, { quader: 30, ziegel: 8, bretter: 6 }), tempel: bau('Tempel', 2, 8, 11, { quader: 34, ziegel: 8 }), therme: bau('Therme', 2, 10, 9, { quader: 26, ziegel: 16, holz: 10 }),
-    weingut: bau('Weingut', 2, 9, 7, { bretter: 6, ziegel: 6, stein: 10 }, { job: 'winzer' }), oelmuehle: bau('Ölmühle', 2, 7, 6, { quader: 10, bretter: 5, ziegel: 5 }, { job: 'oeler' })
+    forum: bau('Forum', 2, 11, 9, { quader: 30, ziegel: 8, bretter: 6 }), tempel: bau('Tempel', 2, 14, 17, { quader: 34, ziegel: 8 }), therme: bau('Therme', 2, 14, 11, { quader: 26, ziegel: 16, holz: 10 }),
+    weingut: bau('Weingut', 2, 9, 9, { bretter: 6, ziegel: 6, stein: 10 }, { job: 'winzer' }), oelmuehle: bau('Ölmühle', 2, 9, 9, { quader: 10, bretter: 5, ziegel: 5 }, { job: 'oeler' })
   },
   zukunft: {
-    labor: bau('Forschungslabor', 5, 11, 9, { quader: 18, glas: 12, eisen: 14 }, { job: 'forscher' }), fusion: bau('Fusionskraftwerk', 5, 13, 11, { quader: 26, eisen: 22, glas: 8 }, { job: 'technik' }),
+    labor: bau('Forschungslabor', 5, 14, 10, { quader: 18, glas: 12, eisen: 14 }, { job: 'forscher' }), fusion: bau('Fusionskraftwerk', 5, 11, 10, { quader: 26, eisen: 22, glas: 8 }, { job: 'technik' }),
     drohnenhafen: bau('Drohnenhafen', 5, 9, 9, { quader: 14, eisen: 14, glas: 5 }, { job: 'pilot' }), gewaechsturm: bau('Gewächsturm', 5, 8, 8, { quader: 14, eisen: 12, glas: 16 }, { job: 'gruen' })
   }
 };
@@ -35,11 +35,17 @@ export function freigeben(e) {
 }
 const EIGEN = new Set(Object.values(BAUTEN).flatMap(Object.keys)), low = (x, t) => clamp(1.15 - x / t, 0, 1.15), RUHE = DAY * 6, GEDULD = DAY * 16;
 export function extendEpochen(Sim) {
-  const P = Sim.prototype, { advance, epoche, kits, demand, villageTick, surplus, berufSoll } = P;
+  const P = Sim.prototype, { advance, epoche, kits, demand, villageTick, surplus, berufSoll, start } = P, laden = Sim.load;
+  // Alte Spielstände kennen die neuen Waren und Berufe noch nicht
+  Sim.load = d => { const s = laden.call(Sim, d); for (const e of ['antike', 'zukunft']) if (FREI[e]) { for (const v of s.villages) for (const k in WAREN[e]) v.store[k] = v.store[k] || 0; for (const p of s.people) if (p.skill) for (const j in BERUFE[e]) p.skill[j] = p.skill[j] || 0 } return s };
   Object.assign(P, {
     an(v) { return v.age === 2 && !!v.anT }, zu(v) { return v.age === 5 && !!v.zuT },
     epoche(v) { const e = epoche.call(this, v); return e === 'Weltkriegszeit' ? e : this.an(v) ? 'Antike' : this.zu(v) ? 'Zukunft' : e },
     kits(v, a) { return a === undefined && this.an(v) ? HEERE.antike : a === undefined && this.zu(v) ? HEERE.zukunft : kits.call(this, v, a) },
+    // Neue Welt, die gleich in der Antike oder Zukunft beginnt: Die wichtigen Bauten stehen schon
+    start(mode, c) {
+      const r = start.call(this, mode, c), A = mode === 'antike'; if (!A && mode !== 'zukunft') return r; for (const v of this.villages) if (v.age === (A ? 2 : 5) && (A || !v.zuT)) { this.epocheStart(v, mode); v.wissen = Math.max(v.wissen, A ? 260 : 2500); for (const b of v.b) if (!A && BD[b.k].w > 3) b.sm = this.r() * .12; for (const b of v.b) if (b.k === 'haus' || b.k === 'stadthaus' || !A && ['villa', 'wohnblock', 'hochhaus'].includes(b.k)) b.ep = A ? 4 : 10; const n = this.of(v).length; for (const k of A ? ['forum', 'tempel', 'weingut', 'therme', 'oelmuehle'].slice(0, n > 20 ? 5 : 3) : ['labor', 'fusion', 'drohnenhafen', 'gewaechsturm']) { const b = this.epochenBau(v, k); if (b) this.finish(b, v) } Object.assign(v.store, A ? { wein: 12, oel: 10 } : { chips: 14, energie: Math.max(v.store.energie || 0, 80) }) } return r
+    },
     // Waren und Können auch bei Orten und Menschen aus alten Spielständen anlegen
     epochenLager(v, e) { for (const k in WAREN[e]) v.store[k] = v.store[k] || 0; for (const p of this.of(v)) for (const j in BERUFE[e]) p.skill[j] = p.skill[j] || 0 },
     epocheStart(v, e) { const A = e === 'antike'; v[A ? 'anT' : 'zuT'] = this.t; v.epF = this.t + DAY * 1.5; this.epochenLager(v, e); for (const p of this.of(v)) { p.sk = null; p.vk = null; p.mood = clamp(p.mood + 8, 0, 100) } this.chron(v, A ? `Das Forum von ${v.name} steht. Die Antike beginnt!` : `${v.name} erforscht die Welt von morgen. Die Zukunft beginnt!`, 'krone', v); this.emit('age', { v }) },
@@ -52,10 +58,10 @@ export function extendEpochen(Sim) {
       if (FREI.antike && v.age === 2 && !v.anW0) { v.anW = v.anW ?? this.t; if (!v.anT) { if (this.t - v.anW < GEDULD) return; v.anW0 = 1 } else if (this.t - v.anT < (['forum', 'therme', 'tempel', 'weingut', 'oelmuehle'].filter(k => this.has(v, k)).length > 3 ? RUHE : GEDULD)) return } advance.call(this, v)
     },
     demand(v) {
-      const D = demand.call(this, v), n = this.of(v).length, S = v.store; if (this.an(v) && !v.crisis) { D.winzer = this.has(v, 'weingut') && this.season < 3 ? low(S.wein, 6 + n * .35) * .6 : 0; D.oeler = this.has(v, 'oelmuehle') ? low(S.oel, 6 + n * .3) * .55 : 0 }
-      if (this.zu(v)) { D.forscher = this.has(v, 'labor') ? low(S.chips, 10 + n * .2) * .7 : 0; D.pilot = this.has(v, 'drohnenhafen') ? .5 : 0; D.gruen = this.has(v, 'gewaechsturm') ? .5 + low(S.essen, n * 4) * .8 : 0 } return D
+      const D = demand.call(this, v), n = this.of(v).length, S = v.store; if (FREI.antike && !v.crisis) { D.winzer = this.has(v, 'weingut') && this.season < 3 ? low(S.wein, 6 + n * .35) * .6 : 0; D.oeler = this.has(v, 'oelmuehle') ? low(S.oel, 6 + n * .3) * .55 : 0 }
+      if (FREI.zukunft) { D.forscher = this.has(v, 'labor') ? low(S.chips, 10 + n * .2) * .7 : 0; D.pilot = this.has(v, 'drohnenhafen') ? .5 : 0; D.gruen = this.has(v, 'gewaechsturm') ? .5 + low(S.essen, n * 4) * .8 : 0 } return D
     },
-    berufSoll(v) { const X = berufSoll.call(this, v), n = v.ad || 0; if (!v.anT && !v.zuT) return X; for (const j of ['winzer', 'oeler', 'forscher', 'pilot', 'gruen']) if (X[j]) X[j] = Math.min(X[j], j === 'pilot' ? 2 + n / 50 : 2 + n / 28); return X },
+    berufSoll(v) { const X = berufSoll.call(this, v), n = v.ad || 0; for (const j of ['winzer', 'oeler', 'forscher', 'pilot', 'gruen']) if (X[j]) X[j] = Math.min(X[j], j === 'pilot' ? 2 + n / 50 : 2 + n / 28); return X },
     // Am Betrieb ernten oder herstellen und die Ware ins Lager tragen
     erzeugen(p, v, k, was, n, dauer, anim, why, o = {}) {
       const b = this.has(v, k); if (!b || v.store[was] >= this.cap(v) - 2) return false; const D = BD[k], u = (this.r() - .5) * D.w * .6, q = this.local(b, u, D.d / 2 + 1), f = this.local(b, u, 0), j = D.job; if (!this.w.walk(q.x, q.z)) return false; this.go(p, q.x, q.z, 0, .4);
@@ -88,17 +94,17 @@ export function extendEpochen(Sim) {
     // Wettlauf zu Ehren der Stadt, der Sieger bekommt den Lorbeerkranz
     spiele(v) {
       if (this.szStoert(v) || (v.sz || []).length) return null; const pl = this.festwiese(v, 40, 14, 16, 130); if (!pl) return null; const K = this.frisch(v, pl, 160).filter(p => p.age > 16 && p.age < 38 && !p.preg && p.hp > 60 && p.id !== v.king).sort((a, b) => b.tal.kraft - a.tal.kraft).slice(0, 5); if (K.length < 3) return null;
-      const Z = this.szene(v, 'spiele', { ...pl, max: DAY * .7 }); this.szHol(Z, 'laeufer', K, 'Tritt bei den Spielen an', (p, i) => this.aufW(pl, -18, (i - (K.length - 1) / 2) * 1.5), { run: 1.3 }); const G = this.frisch(v, pl, 120, 4).filter(p => p.age > 4 && !K.includes(p)).slice(0, 18); this.szHol(Z, 'gast', G, 'Schaut bei den Spielen zu', (p, i) => this.aufW(pl, (i - G.length / 2) * 1.6, 5.6 + (i % 2) * .9), { run: 1.2 }); this.chron(v, `${v.name} feiert Spiele zu Ehren der Stadt!`, 'krone', pl); this.emit('horn', pl); return Z
+      const Z = this.szene(v, 'spiele', { ...pl, max: DAY * .7 }); for (let u = -20; u <= 20; u += 2) for (const q of [-3, 0, 3]) { const c = this.aufW(pl, u, q); this.kuerzen(c.x, c.z, 2.2, 16, 1) } this.w.fleck?.(pl.x, pl.z, 22); this.szHol(Z, 'laeufer', K, 'Tritt bei den Spielen an', (p, i) => this.aufW(pl, -18, (i - (K.length - 1) / 2) * 1.5), { run: 1.3 }); const G = this.frisch(v, pl, 120, 4).filter(p => p.age > 4 && !K.includes(p)).slice(0, 18); this.szHol(Z, 'gast', G, 'Schaut bei den Spielen zu', (p, i) => this.aufW(pl, (i - G.length / 2) * 1.6, 5.6 + (i % 2) * .9), { run: 1.2 }); this.chron(v, `${v.name} feiert Spiele zu Ehren der Stadt!`, 'krone', pl); this.emit('horn', pl); return Z
     },
     // Lichtschau: Drohnen zeichnen nachts Figuren an den Himmel. Gibt den Ort der Drohne i zur Zeit t
-    lichtPunkt(Z, i, t) { const n = 48, f = Math.floor(t / 9) % 3, k = clamp((t % 9) / 2.2), P = q => { const a = i / n * 6.283; return q === 0 ? [Math.sin(a) * 9, Math.cos(a) * 9] : q === 1 ? [Math.sin(a) ** 3 * 9.5, 7.6 * Math.cos(a) - 3 * Math.cos(2 * a) - 1.2 * Math.cos(3 * a) - .6 * Math.cos(4 * a)] : [Math.sin(a) * (i % 2 ? 10 : 4.4), Math.cos(a) * (i % 2 ? 10 : 4.4)] }, A = P((f + 2) % 3), B = P(f), e = k * k * (3 - 2 * k), u = A[0] + (B[0] - A[0]) * e; return { x: Z.x + Math.sin(Z.r) * u, z: Z.z + Math.cos(Z.r) * u, y: this.w.h(Z.x, Z.z) + 24 + A[1] + (B[1] - A[1]) * e } },
+    lichtPunkt(Z, i, t) { const n = 48, f = Math.floor(t / 9) % 3, k = clamp((t % 9) / 2.2), P = q => { const a = i / n * 6.283; return q === 0 ? [Math.sin(a) * 9, Math.cos(a) * 9] : q === 1 ? [Math.sin(a) ** 3 * 9.5, 7.6 * Math.cos(a) - 3 * Math.cos(2 * a) - 1.2 * Math.cos(3 * a) - .6 * Math.cos(4 * a)] : [Math.sin(a) * (i % 2 ? 10 : 4.4), Math.cos(a) * (i % 2 ? 10 : 4.4)] }, A = P((f + 2) % 3), B = P(f), e = k * k * (3 - 2 * k), u = A[0] + (B[0] - A[0]) * e; return { x: Z.x + Math.sin(Z.r) * u, z: Z.z + Math.cos(Z.r) * u, y: this.w.h(Z.x, Z.z) + 17 + A[1] + (B[1] - A[1]) * e } },
     lichtschau(v) { if (this.szStoert(v) || (v.sz || []).length || this.weather.wind > .9 || !this.has(v, 'drohnenhafen')) return null; const pl = this.festwiese(v, 16, 12, 14, 120); if (!pl) return null; const G = this.frisch(v, pl, 120, 4).filter(p => p.age > 4).slice(0, 24); if (G.length < 6) return null; const Z = this.szene(v, 'lichtschau', { ...pl, max: DAY * .5 }); this.szHol(Z, 'gast', G, 'Schaut sich die Lichtschau an', (p, i) => this.kreisum(pl, i, G.length, 3 + (i % 3) * 1.3, 0), { run: 1.2 }); this.chron(v, `Lichtschau über ${v.name}!`, 'stern', pl); return Z },
     villageTick(v, dt) {
-      villageTick.call(this, v, dt); if (v.dead || !FREI.antike && !FREI.zukunft) return; if (v.dr) this.drohnen(v, dt); if ((v.epT = (v.epT || 0) - dt) > 0) return; v.epT = 5; if (v.anT && v.age === 2 || v.zuT) this.besetzen(v); const n = this.of(v).length, ruhig = !v.crisis && !v.b.some(b => !b.done && EIGEN.has(b.k));
+      villageTick.call(this, v, dt); if (v.dead || !FREI.antike && !FREI.zukunft) return; if (v.dr) this.drohnen(v, dt); if ((v.epT = (v.epT || 0) - dt) > 0) return; v.epT = 5; for (const p of this.of(v)) if (p.kranz && p.kranz < this.t) { p.kranz = 0; p.vk = null } this.besetzen(v); const n = this.of(v).length, ruhig = !v.crisis && !v.b.some(b => !b.done && EIGEN.has(b.k));
       if (FREI.antike && v.age === 2) {
         if (!v.anT) { if (v.anW0) return; if (this.has(v, 'forum')) this.epocheStart(v, 'antike'); else if (n > 14 && ruhig && v.wissen > 200 && this.has(v, 'steinmetz') && this.has(v, 'ziegelei') && !(v.foT > this.t)) { v.foT = this.t + DAY * .5; this.epochenBau(v, 'forum') } return }
         if (ruhig && !(v.foT > this.t)) { v.foT = this.t + DAY * .4; const k = ['weingut', 'oelmuehle', 'therme', 'tempel'].find(k => !v.b.some(b => b.k === k)); if (k) this.epochenBau(v, k) } this.thermen(v); if (!this.night && this.hour > 9 && this.hour < 14 && this.season < 3 && this.t > (v.epF || 0) && this.R('feste') !== 0) v.epF = this.t + (this.spiele(v) ? DAY * this.rnd(6, 10) : DAY * .3)
-      } else if (v.age === 2 || v.age > 2 && v.age < 5) { if (v.anT && v.age > 2 && this.has(v, 'therme')) this.thermen(v) }
+      } else if (v.age > 2 && this.has(v, 'therme')) this.thermen(v)
       if (FREI.zukunft && v.age === 5) {
         if (!v.zuT) { if (this.ka(v) < 5 || n < 24 || v.wissen < 2400) return; if (this.has(v, 'labor')) this.epocheStart(v, 'zukunft'); else if (ruhig && !(v.foT > this.t)) { v.foT = this.t + DAY * .5; this.epochenBau(v, 'labor') } return }
         if (this.has(v, 'fusion')) v.store.energie = Math.min(400, v.store.energie + 3.5); if (ruhig && !(v.foT > this.t)) { v.foT = this.t + DAY * .4; const k = ['fusion', 'gewaechsturm', 'drohnenhafen'].find(k => !v.b.some(b => b.k === k)); if (k) this.epochenBau(v, k) } if ((this.hour > 20.5 || this.hour < 1) && this.t > (v.epF || 0) && this.R('feste') !== 0) v.epF = this.t + (this.lichtschau(v) ? DAY * this.rnd(6, 10) : DAY * .3)
@@ -111,7 +117,7 @@ export function extendEpochen(Sim) {
     if (Z.ph === 'start') { zu(); let ok = 1; K.forEach((p, i) => { if (!this.schreite(p, { ...this.aufW(Z, -18, lane(i)), r: Z.r }, dt, 1.6, 'idle')) ok = 0 }); if (ok && Z.t > 3 || Z.t > 25) { this.emit('horn', { x: Z.x, z: Z.z }); Z.tp = K.map(p => 4.6 + p.tal.kraft * 1.1 + p.tr.mut * .3 + this.r() * .7); this.szPh(Z, 'lauf') } return }
     if (Z.ph === 'lauf') { zu(Z.t > 4); Z.bl = -18 + Z.t * 5.2; K.forEach((p, i) => { if (this.schreite(p, { ...this.aufW(Z, 18, lane(i)), r: Z.r }, dt, Z.tp[i] * (.75 + .25 * Math.min(1, Z.t / 1.5)), 'idle', 'run') && !Z.sg) Z.sg = p.id }); if (Z.sg && Z.t > 9 || Z.t > 20) { Z.sg = Z.sg || K[0].id; this.szPh(Z, 'ehre') } return }
     zu(1); const s = this.byId.get(Z.sg); if (!s || s.dn !== Z.id) return this.szEnde(v, Z, 8); this.schreite(s, { ...this.aufW(Z, 0, 3.4), r: Z.r + Math.PI / 2 }, dt, 1.8, 'jubel'); K.forEach((p, i) => { if (p !== s) this.schreite(p, { ...this.aufW(Z, (i - 2) * 1.4, -.5), r: Z.r + Math.PI / 2 }, dt, 1.5, 'klatschen') });
-    if (!Z.eh && Z.t > 11) { Z.eh = 1; s.kranz = this.t + DAY; s.ruf = (s.ruf || 0) + 18; this.note(s, 'Gewinnt den Wettlauf bei den Spielen'); this.chron(v, `${this.full(s)} gewinnt den Wettlauf und trägt den Lorbeerkranz.`, 'krone', s); this.sag(s, ['Für die Stadt!', 'Was für ein Lauf!'], 3); this.emit('konfetti', { x: s.x, z: s.z }) } if (Z.t > 17) this.szEnde(v, Z, 12)
+    if (!Z.eh && Z.t > 11) { Z.eh = 1; s.kranz = this.t + DAY; s.vk = null; s.ruf = (s.ruf || 0) + 18; this.note(s, 'Gewinnt den Wettlauf bei den Spielen'); this.chron(v, `${this.full(s)} gewinnt den Wettlauf und trägt den Lorbeerkranz.`, 'krone', s); this.sag(s, ['Für die Stadt!', 'Was für ein Lauf!'], 3); this.emit('konfetti', { x: s.x, z: s.z }) } if (Z.t > 17) this.szEnde(v, Z, 12)
   };
   SZ.lichtschau = function (v, Z, dt) {
     const G = this.szL(Z, 'gast'), da = G.filter(p => p.da === Z.id); if (Z.ph === 'sammeln') { for (const p of da) this.pose(p, 'watch', Z, dt); if (da.length > G.length * .6 && Z.t > 8 || Z.t > 60) this.szPh(Z, 'schau'); return }
