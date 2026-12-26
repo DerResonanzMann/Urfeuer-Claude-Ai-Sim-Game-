@@ -1,6 +1,12 @@
 // Spielversion und was mit den letzten Updates dazukam. Der oberste Eintrag ist die aktuelle Version
 export const NEUES = [
   {
+    v: '0.38.0', d: '26. Dezember 2026',
+    n: ['Fahrzeuge neu aus der Bauapp: sieben Autos in vielen Farben, Oldtimer, Polizei, Rettungswagen, Feuerwehr, Laster, Bus, Traktor, Bagger, Hubschrauber, Flugzeug, Lok und Wagen', 'Räder drehen sich beim Fahren, auch bei Karren und Planwagen', 'Pferde, Rinder, Schafe, Hirsche, Wildschweine, Wölfe, Füchse, Hasen, Hühner und Enten neu, mit Fell, Mähne und Hörnern', 'Karren und Boote passen zum Zeitalter: Scheibenräder, Handkarren, Hochradkarren, Einbaum, Ruderboot', 'Zäune je Zeitalter: Flechtzaun, Holzzaun, Lattenzaun'],
+    b: ['Neu aus der Bauapp: Waren und Baustoffe am Lager, Möbel in den Häusern, Schmuck am Haus, Marktstände und Weihnachtsbuden, Schneemänner, Schlitten, Lichterketten', 'Alle neuen Dinge haben vier Detailstufen'],
+    f: []
+  },
+  {
     v: '0.37.0', d: '26. Dezember 2026',
     n: ['Alle Häuser neu aus der Bauapp: 162 verschiedene, drei Ausbaustufen in jedem Zeitalter, mit krummen Dächern und schiefen Wänden', 'Jede Ausbaustufe hat drei verschiedene Häuser, auch Zelte wachsen jetzt über drei Stufen', 'Häuser verfallen sichtbar: erst beschädigt, dann verfallen, zuletzt eine überwucherte Ruine mit Schutt', 'Abgebrannte Häuser bleiben als Ruine stehen, bis Bewohner sie Stück für Stück abtragen', 'Familien richten beschädigte Häuser wieder her, bewohnte Häuser ziehen mit dem Zeitalter mit', 'Lichtstrahlen fallen nachts aus beleuchteten Fenstern', 'Beim Bauen sinkt jedes Teil an seinen Platz, dazu wächst ein Gerüst mit und wird wieder abgebaut'],
     b: ['44 Werkstätten, Läden und öffentliche Gebäude neu und viel unterschiedlicher', 'Schärfere Texturen für Wände, Dächer und Böden', 'Vier Detailstufen je Gebäude mit festen Obergrenzen', 'Modelle laden mit etwa halb so viel Daten wie ohne die neue Kompression'],

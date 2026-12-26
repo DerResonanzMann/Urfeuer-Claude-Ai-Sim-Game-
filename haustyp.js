@@ -53,7 +53,7 @@ export const wuchs = b => (b.mo ?? 0) * (ART[b.k] > 2 ? .45 : 1);
 // Garten: Teile je Zeitalter in zwei Fassungen
 const GD = [[5, 4.4], [5.8, 5], [6.2, 5.2], [8.2, 6.2], [8.2, 6.2]], GT = {};
 export function garten(b, k) { const T = typ(b); if (!T) return null; const z = [0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 4][epoche(b)], n = 'g' + z + (h1(b.id + .66) < .5 ? 'a' : 'b') + k, D = BD[b.k], q = GT[n + b.k]; if (q !== undefined) return q; const H = HT[n]; return GT[n + b.k] = H ? { n, H, m: (D.w / GD[z][0] + D.d / GD[z][1]) / 2, y: 1, key: 'nb:' + n + b.k, hoch: H.b[4], trauf: 0, tuer: null, g: 1 } : null }
-export const ding = n => HT[n] ? GT['d' + n] || (GT['d' + n] = { n, H: HT[n], m: 1, y: 1, key: 'nb:d:' + n, hoch: HT[n].b[4], trauf: 0, tuer: null }) : null;
+export const ding = n => HT[n] ? GT['d' + n] || (GT['d' + n] = { n, H: HT[n], m: 1, y: 1, key: 'nb:d:' + n, hoch: HT[n].b[4], trauf: 0, tuer: null, hw: Math.max(-HT[n].b[0], HT[n].b[3]), hd: Math.max(-HT[n].b[2], HT[n].b[5]) }) : null;
 export { h1 as zufall };
 // Arbeitsplatz im Gebäude (Ort, Blickpunkt), passend zum Modell
 export const platzWp = b => { const D = BD[b.k], T = typ(b), q = T?.H.wp; return q ? q.map(x => x * T.m) : [D.wp[0], D.wp[1], D.wp[0], D.wp[1] - 1.4] };
