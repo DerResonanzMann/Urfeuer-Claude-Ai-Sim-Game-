@@ -19,6 +19,13 @@ export function extendVersorgung(Sim) {
       if (k === 'markt' || STAND[k]) { const W = this.w, D = BD[k], S = Math.sin(rot || 0), C = Math.cos(rot || 0), n = k === 'markt' ? 6 : 2; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const u = (i / n - .5) * (D.w + .3), w = (j / n - .5) * (D.d + .3); if (W.rd[W.idx(x + u * C + w * S, z - u * S + w * C)] > .4) return false } if (k === 'markt') { const R = Math.hypot(D.w, D.d) / 2; for (const q of this.villages) if (!q.dead && dist(q, { x, z }) < 160) for (const r of q.roads || []) for (const a of r.pts) { const dx = a.x - x, dz = a.z - z; if (Math.abs(dx) > R + 2 || Math.abs(dz) > R + 2) continue; if (Math.abs(dx * C - dz * S) < D.w / 2 + 1.3 && Math.abs(dx * S + dz * C) < D.d / 2 + 1.3) return false } } }
       return fits.call(this, x, z, k, rot, ...r)
     },
+    // ---------- Baustoff für Haus und Garten: am Lager holen oder Pflanzen ausgraben, zum Haus tragen, dort ablegen. Gibt zurück, was bei Abbruch oder nach Einbau zu tun ist
+    stoff(p, v, art, z, n = 1) {
+      const S = v.store, k = S.bretter > n + 2 ? 'bretter' : 'holz', h = { da: 0, fertig: () => { h.da = 0 } }, weg = h.weg = () => { if (h.da) { this.add(v, k, h.da, 'r'); h.da = 0 } if (h.tr && p.carry === h.tr) p.carry = null; h.tr = null }, o = { free: weg, fail: weg }, nimm = c => { p.carry = h.tr = c };
+      if (art === 'pflanze') { let q = null; if (!(this.season > 2.9 && this.season < 3.9)) for (let i = 0; i < 16 && !q; i++) { const a = this.rnd(6.28), R = this.rnd(12, 32), x = z.x + Math.cos(a) * R, y = z.z + Math.sin(a) * R, id = this.w.idx(x, y); if (this.w.walk(x, y) && !(this.w.rd[id] > .2) && !this.w.soil[id] && !this.w.res[id]) q = { x, z: y } } if (!q) return null; this.go(p, q.x, q.z, 0, .5, o); this.act(p, 'gather', 5, { ...o, tool: 'basket', every: 1.4, on2: () => this.emit('dig', q), end: () => nimm({ k: 'pflanzen', n: 1, site: 1 }) }) }
+      else { if (S[k] < n) return null; const st = this.storeB(v), q = this.storeP(v); this.go(p, q.x, q.z, 0, .5, o); this.act(p, 'pickup', 1, { ...o, face: st, end: () => { if (S[k] < n) { this.abort(p); return } S[k] -= n; this.aus(v, k, n); h.da = n; nimm({ k, n, site: 1 }) } }) }
+      this.go(p, z.x, z.z, 0, .4, o); this.act(p, 'drop', .8, { ...o, end: () => { p.carry = null; h.tr = null } }); return h
+    },
     staende(v, mahl) { return v.b.filter(b => STAND[b.k] && b.done && !(b.fire > 0) && (mahl === undefined || !!STAND[b.k].mahl === !!mahl)) },
     // ---------- Schlange: Jeder bekommt einen Platz hinter dem Vordermann und rückt auf. dran() läuft, wenn man vorn bedient ist
     schlange(p, key, pos, dran, o = {}) {

@@ -1,7 +1,7 @@
 // Alle Gebäude aus der Bauapp zeichnen: ein gemeinsamer Texturstapel, je Modell ein Netz mit vielen Exemplaren. Geladen wird erst, was zu sehen ist
 import * as T from 'three';
 import { hoch, U, schneeLast } from './gfx.js';
-import { SCHICHTEN } from './haustab.js';
+import { SCHICHTEN, HT } from './haustab.js';
 import { pflanzen, rankMat, altBild, NZ } from './ranken.js';
 import { RAUMGL, RAUMKOPF } from './raum.js';
 import { garten, alter, wuchs, zufall, ding, DAUER, AN } from './haustyp.js';
@@ -68,6 +68,8 @@ export function netz(b) {
   const d = new DataView(b), n = d.getUint32(0, true), m = d.getUint32(4, true), F = i => d.getFloat32(8 + i * 4, true); let o = 32; const q = new Uint16Array(b, o, n * 4); o += n * 8; const N = new Int8Array(b, o, n * 4); o += n * 4; const uv = new Int16Array(b, o, n * 2); o += n * 4; const C = new Uint8Array(b, o, n * 4); o += n * 4; const M = new Uint8Array(b, o, n * 4); o += n * 4; const I = new Uint32Array(b, o, m), p = new Float32Array(n * 3), t = new Uint16Array(n), l = [F(0), F(1), F(2)], e = [F(3), F(4), F(5)]; for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) p[i * 3 + j] = l[j] + q[i * 4 + j] / 65535 * e[j]; t[i] = q[i * 4 + 3] }
   const g = new T.BufferGeometry(), A = (k, a, s, z) => g.setAttribute(k, new T.BufferAttribute(a, s, z)); A('position', p, 3); A('normal', new Int8Array(N), 4, true); A('aU', new Int16Array(uv), 2, false); A('aCo', new Uint8Array(C), 4, true); A('aM', new Uint8Array(M), 4, true); A('aT', t, 1, true); g.setIndex(new T.BufferAttribute(n < 65536 ? new Uint16Array(I) : new Uint32Array(I), 1)); A('aSn', schneeLast(g.attributes.position, g.attributes.normal, .9, g.index).array, 1, true); g.computeBoundingSphere(); return g
 }
+// Sehr fern: dieselben Ecken, aber nur der erste Teil der Dreiecke. Der Baukasten sortiert die großen Teile nach vorn
+function teilNetz(g0, k) { const g = new T.BufferGeometry(); for (const a in g0.attributes) g.setAttribute(a, g0.attributes[a]); g.setIndex(new T.BufferAttribute(g0.index.array.slice(0, k * 3), 1)); g.boundingSphere = g0.boundingSphere; return g }
 export class Neubau {
   constructor(V, R) { this.V = V; this.R = R; this.D = new Map(); this.l = 0; this.Q = []; this.aus = !window.DecompressionStream || !window.createImageBitmap; this.stapel() }
   // Größe der Texturen: Handy klein, PC je nach Stufe
@@ -76,14 +78,14 @@ export class Neubau {
   laden() { while (this.l < 3 && this.Q.length) { this.Q.sort((a, b) => a.cd - b.cd); const E = this.Q.shift(); this.l++; this.hole(E).catch(e => { E.st = -1; console.warn('Modell fehlt', E.T.n, e) }).finally(() => { this.l--; this.laden() }) } }
   async hole(E) {
     const V = this.V, u = './b/' + E.T.n, fein = !V.mobile && !V.spar && V.quality > 0, [L, F] = await Promise.all([auspacken(u + '.gz'), fein ? auspacken(u + '_v.gz').catch(() => null) : null]); if (E.st === 9) { for (const g of [...L, ...(F || [])]) g.dispose(); return }
-    const tu = E.T.tuer, m = material({ hoch: E.T.hoch, tuer: tu ? [tu[0], tu[1], tu[2], .51 * E.T.m] : null, drape: E.T.g }), g = [F ? F[0] : L[0], L[0], L[1]]; E.g = g; E.mat = m; E.voll = new Satz(this.R, g[0], m, true, 1); E.grob = F ? new Satz(this.R, g[1], m, true, 1) : E.voll; E.weit = new Satz(this.R, g[2], m, true, 1); E.fern = new Satz(this.R, g[2], m, false, 2); E.st = 2
+    const tu = E.T.tuer, m = material({ hoch: E.T.hoch, tuer: tu ? [tu[0], tu[1], tu[2], .51 * E.T.m] : null, drape: E.T.g }), g = [F ? F[0] : L[0], L[0], L[1]]; if (L[2]) g.push(L[2]); else { const k = (HT[E.T.n]?.n || [])[3]; if (k) g.push(teilNetz(L[1], k)) } E.g = g; E.mat = m; E.voll = new Satz(this.R, g[0], m, true, 1); E.grob = F ? new Satz(this.R, g[1], m, true, 1) : E.voll; E.weit = new Satz(this.R, g[2], m, true, 1); E.fern = new Satz(this.R, g[2], m, false, 2); E.sehr = g[3] ? new Satz(this.R, g[3], m, true, 1) : E.weit; E.sfern = g[3] ? new Satz(this.R, g[3], m, false, 2) : E.fern; E.st = 2
   }
-  frei(E) { if (E.st === 2) { for (const s of new Set([E.voll, E.grob, E.weit, E.fern, E.rk || null])) s?.weg(); mats.delete(E.mat); E.mat.dispose(); E.mat.tief.dispose(); for (const g of new Set(E.g)) g.dispose() } else E.st = 9; this.D.delete(E.key) }
+  frei(E) { if (E.st === 2) { for (const s of new Set([E.voll, E.grob, E.weit, E.fern, E.sehr, E.sfern, E.rk || null])) s?.weg(); mats.delete(E.mat); E.mat.dispose(); E.mat.tief.dispose(); for (const g of new Set(E.g)) g.dispose() } else E.st = 9; this.D.delete(E.key) }
   alles() { for (const E of [...this.D.values()]) this.frei(E); this.Q.length = 0 }
-  begin(D) { this.t = performance.now(); this.S = D; this.anz = 0; const V = this.V; AN.an = this.aus ? 0 : 1; this.lod = (V.mobile ? [10, 17, 26, 48] : [20, 34, 60, 120])[V.quality] * V.g('lod') * (V.spar ? .5 : 1); ST.uRaum.value = (V.mobile ? [0, 9, 14, 24] : [14, 28, 48, 90])[V.quality] * (V.spar ? 0 : 1); if ((this.stT = (this.stT || 0) + 1) % 240 === 1) this.stapel() }
+  begin(D) { this.t = performance.now(); this.S = D; this.anz = 0; const V = this.V; AN.an = this.aus ? 0 : 1; this.lod = (V.mobile ? [10, 17, 26, 48] : [20, 34, 60, 120])[V.quality] * V.g('lod') * (V.spar ? .5 : 1); this.lod4 = V.mobile ? Math.min(110, Math.max(75, this.lod * 4.4)) : Math.min(260, Math.max(150, this.lod * 2.6)); ST.uRaum.value = (V.mobile ? [0, 9, 14, 24] : [14, 28, 48, 90])[V.quality] * (V.spar ? 0 : 1); if ((this.stT = (this.stT || 0) + 1) % 240 === 1) this.stapel() }
   hol(T_, cd) { if (!stG && stV < 2) { this.l0 = 1; return null } this.l0 = 0; let E = this.D.get(T_.key); if (!E) { E = { T: T_, key: T_.key, st: 1, cd }; this.D.set(T_.key, E); this.Q.push(E); this.laden() } E.u = this.t; E.cd = cd; return E.st === 2 ? E : null }
   // In die passende Detailstufe einordnen: nah, mittel, weit, und getrennt davon das Fernbild
-  reihe(E, x, y, z, cd, p, w, R) { const e = this.V.cam.matrixWorld.elements, cp = this.V.cam.position, d = -((x - cp.x) * e[8] + (y - cp.y) * e[9] + (z - cp.z) * e[10]), D = this.S; if (!D || d - R < D) (cd < this.lod || p[2] < -.5 ? E.voll : cd < this.lod * 2.1 ? E.grob : E.weit).put(M4, p, w); if (D && d + R > D * .985) E.fern.put(M4, p, w); return !D || d - R < D }
+  reihe(E, x, y, z, cd, p, w, R) { const e = this.V.cam.matrixWorld.elements, cp = this.V.cam.position, d = -((x - cp.x) * e[8] + (y - cp.y) * e[9] + (z - cp.z) * e[10]), D = this.S; if (!D || d - R < D) (cd < this.lod || p[2] < -.5 ? E.voll : cd < this.lod * 2.1 ? E.grob : cd < this.lod4 ? E.weit : E.sehr).put(M4, p, w); if (D && d + R > D * .985) (cd < this.lod4 ? E.fern : E.sfern).put(M4, p, w); return !D || d - R < D }
   // Gibt false zurück, solange das Modell noch lädt
   put(b, T_, y, cd, pr, lit, st, auf) {
     const E = this.hol(T_, cd); if (!E) return false; const V = this.V, t = V.sim.t; if (b.hu && t - b.hu < DAUER && t >= b.hu) pr = Math.min(pr, .35 + .65 * (t - b.hu) / DAUER); const q = b.sx || 1; M4.compose(P3.set(b.x, y - .02, b.z), Q.setFromAxisAngle(UP, b.rot), S3.set(T_.m * q, T_.y * q, T_.m * q)); const p = [pr, lit, st, auf], w = [T_.g ? .02 : Math.min(1, alter(b) * V.g('al')), T_.g ? 0 : Math.min(1, wuchs(b) * V.g('bw')), zufall(b.id + .4), y]; this.anz++;
@@ -98,6 +100,6 @@ export class Neubau {
   // Garten der Familie: so weit, wie sie ihn schon angelegt hat, neue Teile wachsen auf
   gaerten(b, y, cd) { if (!(b.gs > 0) || cd > this.lod * 3) return; const t = this.V.sim.t; for (let k = 1; k <= b.gs; k++) { const T_ = garten(b, k), f = k === b.gs && b.gz !== undefined ? Math.max(0, Math.min(1, (t - b.gz) / 14)) : 1; if (T_) this.put({ id: b.id, x: b.x, z: b.z, rot: b.rot, sx: 1 }, T_, y, cd * 1.5, f, 0, 0, 0) } }
   end() {
-    const n = this.t, max = this.V.mobile ? 60 : 150; for (const E of this.D.values()) if (E.st === 2) { E.voll.end(this.S); if (E.grob !== E.voll) E.grob.end(this.S); E.weit.end(this.S); E.fern.end(this.S); E.rk && E.rk.end(this.S) } if (n - (this.rt || 0) > 2500) { this.rt = n; const L = [...this.D.values()].filter(E => E.st === 2).sort((a, b) => (n - a.u > 1500) - (n - b.u > 1500) || a.cd - b.cd); L.forEach((E, i) => { if (n - E.u > (i >= max ? 5000 : 60000)) this.frei(E) }) }
+    const n = this.t, max = this.V.mobile ? 60 : 150; for (const E of this.D.values()) if (E.st === 2) { E.voll.end(this.S); if (E.grob !== E.voll) E.grob.end(this.S); E.weit.end(this.S); E.fern.end(this.S); if (E.sehr !== E.weit) { E.sehr.end(this.S); E.sfern.end(this.S) } E.rk && E.rk.end(this.S) } if (n - (this.rt || 0) > 2500) { this.rt = n; const L = [...this.D.values()].filter(E => E.st === 2).sort((a, b) => (n - a.u > 1500) - (n - b.u > 1500) || a.cd - b.cd); L.forEach((E, i) => { if (n - E.u > (i >= max ? 5000 : 60000)) this.frei(E) }) }
   }
 }
