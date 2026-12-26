@@ -71,7 +71,7 @@ export class Haufen {
 
 // Schneekugeln, Feuersteine in der Hand, Schlafsäcke unter freiem Himmel
 export function alltagZeichnen(V) {
-  const s = V.sim, w = s.w, B = V.bp, t = s.t, cp = V.cam.position, D = V.mobile ? 45 : 85, ok = (x, y, z) => Math.hypot(x - cp.x, y - cp.y, z - cp.z) < D, set = (Q, i, c = 1) => { if (i >= 0) { Q.attr(i, 'iA', 1, 1, 1, 1); Q.attr(i, 'iB', 1, 1, 1, 0); Q.attr(i, 'iC', c, c, c, 0) } };
+  const s = V.sim, w = s.w, B = V.bp, t = s.t, cp = V.cam.position, D = V.mobile ? 130 : 240, ok = (x, y, z) => Math.hypot(x - cp.x, y - cp.y, z - cp.z) < D, set = (Q, i, c = 1) => { if (i >= 0) { Q.attr(i, 'iA', 1, 1, 1, 1); Q.attr(i, 'iB', 1, 1, 1, 0); Q.attr(i, 'iC', c, c, c, 0) } };
   for (const o of s.schnee || []) if (o.ph && o.g < 1) { let y = w.h(o.x, o.z) - .06; for (let n = 0; n < Math.min(3, o.ph); n++) { const r = KUGEL[n]; y += r * (n ? .82 : 1); if (ok(o.x, y, o.z)) set(B.kugel, B.kugel.put(o.x, y, o.z, n * 2.1 + o.r, r)); y += r * .82 } }
   for (const p of s.people) {
     if (!p.vis || p.inside || p.flo || p.up) continue; const S = Math.sin(p.sr), C = Math.cos(p.sr), y = w.hy(p.sx, p.sz) + (p.schh || 0);

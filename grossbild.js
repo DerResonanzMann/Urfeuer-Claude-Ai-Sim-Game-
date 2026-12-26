@@ -16,7 +16,7 @@ export function grossBild(V, dt) {
     if (d.k === 'gas' && !d.en) for (let i = mal(6); i-- > 0;) rauch(V, d.x, w.h(d.x, d.z) + 1.5, d.z, 6, .8, [.8, .82, .7], { vy: .5, l: 2.5, al: .12 });
     if (d.k === 'chemie') { const y = w.h(d.x, d.z); for (let i = mal(30 + d.R * 3); i-- > 0;) { const a = R() * 6.28, r = Math.sqrt(R()) * d.R, x = d.x + Math.cos(a) * r, z = d.z + Math.sin(a) * r; rauch(V, x, w.h(x, z) + .5 + R(), z, .5, 1.6, R() < .5 ? [.55, .58, .28] : [.46, .54, .3], { vx: .3 + S.weather.wind, vy: .16, vz: .15, l: 5, s1: 4.6, al: .3 }) } for (let i = 0; i < 5; i++) { const a = d.id + 1 + i * .5, x = d.x + Math.sin(a) * 4.4, z = d.z + Math.cos(a) * 4.4; N.ding('chemiefass', x, w.h(x, z) + (i % 2 ? .28 : 0), z, i, { id: i, rx: i % 2 ? Math.PI / 2 : 0 }) } for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + d.id, x = d.x + Math.sin(a) * 21, z = d.z + Math.cos(a) * 21; if (w.walk(x, z)) N.ding('absperrung', x, w.h(x, z), z, a, { id: i }) } }
   }
-  for (const o of S.natur || []) if (nah(o.x, o.z, V.mobile ? 130 : 260)) N.ding(o.k, o.x, w.h(o.x, o.z) - (o.t || 0), o.z, o.r, { id: o.id, s: o.s, al: .5 });
+  for (const o of S.natur || []) if (nah(o.x, o.z, V.mobile ? 360 : 700)) N.ding(o.k, o.x, w.h(o.x, o.z) - (o.t || 0), o.z, o.r, { id: o.id, s: o.s, al: .5 });
   for (const v of S.villages) for (const b of v.b) if (b.k === 'schaukel' && b.done && nah(b.x, b.z, 70)) for (const q of [-.7, .7]) { const a = b.ss === q ? b.sw || 0 : Math.sin(S.t * 1.3 + b.id + q) * .03 * (1 + S.weather.wind * 2); N.ding('schaukelsitz', b.x + Math.cos(b.rot) * q, w.h(b.x, b.z) + 2.4, b.z - Math.sin(b.rot) * q, b.rot, { id: b.id, rx: -a }) }
   schollen(V, N, w, C); finsternis(V, S)
 }

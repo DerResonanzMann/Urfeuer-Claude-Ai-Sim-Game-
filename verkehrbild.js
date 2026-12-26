@@ -1,9 +1,9 @@
 // Schilder, Parkuhren und Fahrradständer an Parkflächen und Einbahnstraßen, dazu Rauch und Funken am verunglückten Zug
 import { dist } from './world.js';
 export function verkehrBild(V, dt) {
-  const s = V.sim, w = s.w, N = V.nh; if (!N) return; const C = V.C, R = V.mobile ? 70 : 150, nah = (x, z) => Math.abs(x - C.x) < R + C.d && Math.abs(z - C.z) < R + C.d && V.seenB(x, w.h(x, z), z), D = (n, p, r, o) => { if (nah(p.x, p.z)) N.ding(n, p.x, w.h(p.x, p.z), p.z, r, { fein: 1, ...o }) };
-  if (C.d < 130) for (const v of s.villages) {
-    if (v.dead || dist(v, C) > 260) continue; for (const q of v.pk || []) { if (q.f < 1 || !nah(q.x, q.z)) { if (q.f > 0 && q.f < 1 && nah(q.x, q.z)) for (const u of [-1, 1]) D('absperrung', s.pkAt(q, u * (q.k === 'bucht' ? q.n * 2.75 + .6 : 4), q.k === 'bucht' ? 0 : -.2), q.r + (q.k === 'bucht' ? Math.PI / 2 : 0), {}); continue }
+  const s = V.sim, w = s.w, N = V.nh; if (!N) return; const C = V.C, R = V.mobile ? 210 : 420, nah = (x, z) => Math.abs(x - C.x) < R + C.d && Math.abs(z - C.z) < R + C.d && V.seenB(x, w.h(x, z), z), D = (n, p, r, o) => { if (nah(p.x, p.z)) N.ding(n, p.x, w.h(p.x, p.z), p.z, r, { fein: 1, ...o }) };
+  if (C.d < 320) for (const v of s.villages) {
+    if (v.dead || dist(v, C) > 620) continue; for (const q of v.pk || []) { if (q.f < 1 || !nah(q.x, q.z)) { if (q.f > 0 && q.f < 1 && nah(q.x, q.z)) for (const u of [-1, 1]) D('absperrung', s.pkAt(q, u * (q.k === 'bucht' ? q.n * 2.75 + .6 : 4), q.k === 'bucht' ? 0 : -.2), q.r + (q.k === 'bucht' ? Math.PI / 2 : 0), {}); continue }
       if (q.k === 'bucht') { D('parkuhr', s.pkAt(q, q.n * 2.75 - .3, 1.35), q.r + Math.PI, {}); if (q.n > 1) D('parkschild', s.pkAt(q, -q.n * 2.75 + .2, 1.4), q.r - Math.PI / 2, {}) } else { D('parkschild', s.pkAt(q, 2.9, .5), q.r + Math.PI, {}); D('parkuhr', s.pkAt(q, -2.9, .9), q.r + Math.PI / 2, {}); D('fahrradstaender', s.pkAt(q, q.b ? 0 : -1.4, 2.2 + q.n * 2.7), q.r, {}) } }
     for (const r of v.roads || []) { if (!r.ein) continue; const P = r.pts, L = P.length - 1, vor = r.ein > 0, A = [vor ? 5 : L - 5, vor ? 1 : -1], E = [vor ? L - 5 : 5, vor ? -1 : 1]; for (const [[i, k], n] of [[A, 'einbahnschild'], [E, 'einfahrtverbot']]) { const a = P[i], b = P[i + k]; if (!a || !b) continue; const an = Math.atan2(b.x - a.x, b.z - a.z); for (const u of n === 'einfahrtverbot' ? [2.95, -2.95] : [2.95]) D(n, { x: a.x - Math.cos(an) * u, z: a.z + Math.sin(an) * u }, an + (n === 'einbahnschild' ? Math.PI / 2 : Math.PI), {}) } }
   }

@@ -14,7 +14,7 @@ export class Friedhof {
 }
 export function abschiedBild(V, B) {
   const s = V.sim, w = s.w, N = V.nh, C = V.C, cp = V.cam.position, F = V.frh && V.frh.R === V.root ? V.frh : (V.frh = Object.assign(new Friedhof(V.root), { R: V.root })), nah = (x, z, d) => Math.hypot(x - cp.x, z - cp.z) < d && V.seenB(x, w.h(x, z), z); F.k.count = 0; F.h.count = 0; let gn = 0;
-  const sarg = a => a < 1 ? 'buendel' : a < 3 ? 'sarg_a' : 'sarg_b', L = V.mobile ? 70 : 150;
+  const sarg = a => a < 1 ? 'buendel' : a < 3 ? 'sarg_a' : 'sarg_b', L = V.mobile ? 240 : 460;
   for (const v of s.villages) {
     if (v.cem && v.cem.n !== undefined && !v.dead) { const c = v.cem, R = s.friedhofMass(v), m = s.grabAt(v, 0, (VORN - R.l) / 2); if (nah(m.x, m.z, L * 1.6)) { const a = s.ka(v), W2 = R.b, zn = (u0, w0, u1, w1) => { const l = Math.hypot(u1 - u0, w1 - w0), n = Math.max(1, Math.round(l / 1.8)), P = B.fence; for (let i = 0; i < n; i++) { const f0 = i / n, f1 = (i + 1) / n, A = s.grabAt(v, u0 + (u1 - u0) * f0, w0 + (w1 - w0) * f0), E = s.grabAt(v, u0 + (u1 - u0) * f1, w0 + (w1 - w0) * f1), h0 = w.h(A.x, A.z), h1_ = w.h(E.x, E.z), d = Math.hypot(E.x - A.x, E.z - A.z), j = P.put((A.x + E.x) / 2, (h0 + h1_) / 2 - .02, (A.z + E.z) / 2, Math.atan2(-(E.z - A.z), E.x - A.x), 1, { sx: d / 1.8, sy: .8, rz: Math.atan2(h1_ - h0, d) }); if (j >= 0) { const g = a >= 4 ? .32 : .86; P.attr(j, 'iA', g, g, g * 1.02, 1); P.attr(j, 'iB', 1, 1, 1, 0); P.attr(j, 'iC', g, g, g, 0) } } }; if (B.fence) { zn(-W2, VORN, -1.25, VORN); zn(1.25, VORN, W2, VORN); zn(W2, VORN, W2, -R.l); zn(W2, -R.l, -W2, -R.l); zn(-W2, -R.l, -W2, VORN) } const t = s.grabAt(v, 0, VORN); N.ding(a >= 3 ? 'tor_b' : 'tor_a', t.x, w.h(t.x, t.z) - .05, t.z, c.r, { id: v.id, al: .25 }) } }
     // Laufende Beerdigungen
