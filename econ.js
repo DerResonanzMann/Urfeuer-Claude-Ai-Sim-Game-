@@ -1,4 +1,5 @@
 // Werkstätten, Wege, Hausausbau, Laternen, Handel und Eisenbahn
+import { platzWp } from './haustyp.js';
 import { clamp, lerp, smooth, dist, HALF, SIZE } from './world.js';
 import { BD, RES } from './data.js';
 import { DAY } from './time.js';
@@ -11,7 +12,7 @@ export function extend(Sim) {
     // ---------- Werkstatt: Material holen, hintragen, verarbeiten, zurückbringen
     local(b, u, w) { const s = Math.sin(b.rot), c = Math.cos(b.rot); return { x: b.x + u * c + w * s, z: b.z - u * s + w * c } },
     shop(p, v, k, inp, outp, dur, anim, why, o = {}) {
-      const b = this.has(v, k), S = v.store; if (!b) return false; for (const r in inp) if (S[r] < inp[r]) return false; for (const r in outp) if (S[r] >= this.cap(v) - 2) return false; const q = this.storeP(v), D = BD[k], d = this.door(b, .7, clamp(D.wp[0], -D.w * .4, D.w * .4)), w = this.local(b, ...D.wp), f = this.local(b, D.wp[0], D.wp[1] - 1.4), [k1, k2] = Object.keys(inp), O = Object.keys(outp)[0], j = D.job;
+      const b = this.has(v, k), S = v.store; if (!b) return false; for (const r in inp) if (S[r] < inp[r]) return false; for (const r in outp) if (S[r] >= this.cap(v) - 2) return false; const q = this.storeP(v), D = BD[k], P_ = platzWp(b), d = this.door(b, .7, clamp(P_[0], -D.w * .4, D.w * .4)), w = this.local(b, P_[0], P_[1]), f = this.local(b, P_[2], P_[3]), [k1, k2] = Object.keys(inp), O = Object.keys(outp)[0], j = D.job;
       this.go(p, q.x, q.z, 0, .5); this.act(p, 'pickup', 1, { end: () => { for (const r in inp) if (S[r] < inp[r]) { this.abort(p); return } for (const r in inp) S[r] -= inp[r]; p.carry = { k: k1, n: inp[k1], ...(k2 ? { k2, n2: inp[k2] } : {}) } } }); this.go(p, d.x, d.z, 0, .3); this.slide(p, w.x, w.z); this.act(p, 'drop', .8, { face: f, end: () => { p.carry = null; b.inp = { k: k1, n: inp[k1] } } });
       this.act(p, anim, dur / this.work(p, j), { face: f, tool: o.tool, every: o.every || 1, on2: () => { this.emit(o.ev || 'hammer', { x: w.x + (f.x - w.x) * .5, z: w.z + (f.z - w.z) * .5, b: b.id }); b.busy = this.t }, end: () => { b.inp = null; this.learn(p, j, .014) } }); this.act(p, 'pickup', .8, { face: f, end: () => { const m = S.energie > 4 && o.power ? 1.4 : 1; p.carry = { k: O, n: Math.round(outp[O] * (.85 + p.skill[j] * .5) * m) }; if (m > 1) S.energie = Math.max(0, S.energie - 1) } }); this.slide(p, d.x, d.z); this.do(p, () => this.deliver(p, v)); p.why = why; return true;
     },
