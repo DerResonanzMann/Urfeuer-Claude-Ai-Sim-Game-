@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { SIZE, HALF, GN, GRID, clamp, smooth } from './world.js';
 import { U, NB, HEIL, SCHNEE } from './gfx.js';
-export const PUSH = `vec3 pushB(vec3 p,float rr){vec2 o=vec2(0.);float k=0.;for(int i=0;i<${NB};i++){vec4 b=uBody[i];if(b.z<=0.)continue;vec2 d=p.xz-b.xy;float r=b.z*rr,l=length(d);if(l<r){float f=1.-l/r;f=f*f*(3.-2.*f);o+=d/max(l,.05)*f*b.w;k=max(k,f*b.w);}}return vec3(o,k);}`;
+export const PUSH = `vec3 pushB(vec3 p,float rr){vec2 o=vec2(0.);float k=0.;for(int i=0;i<${NB};i++){vec4 b=uBody[i];if(b.z<=0.)continue;vec2 d=p.xz-b.xy;float r=b.z*rr,l=length(d);if(l<r){float f=1.-l/r;f=f*f*(3.-2.*f);o+=d/max(l,.05)*f*b.w;k=max(k,f*b.w);}}o/=max(1.,length(o));return vec3(o,k);}`;
 const rep = (s, m) => { for (const [a, b] of m) { if (!s.includes(a)) console.warn('Stelle fehlt', a); s = s.replace(a, b) } return s };
 // ---------- Gras: läuft als Teppich mit der Kamera mit
 export class Grass {
